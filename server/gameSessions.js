@@ -1,7 +1,9 @@
 import db from './db.js'
 
 const SESSION_COLUMNS =
-  'id, user_id, game, accuracy, best_level, duration_sec, pauses, created_at'
+  'id, user_id, game, accuracy, best_level, duration_sec, pauses, mood, created_at'
+
+const MOODS = ['Calm', 'Okay', 'Frustrated']
 
 export function saveGameSession(userId, result) {
   const { game, accuracy, pauses = 0 } = result ?? {}
@@ -38,6 +40,30 @@ export function saveGameSession(userId, result) {
   const session = db
     .prepare(`SELECT ${SESSION_COLUMNS} FROM game_sessions WHERE id = ?`)
     .get(Number(resultInsert.lastInsertRowid))
+
+  return { session }
+}
+
+export function updateGameSessionMood(userId, sessionId, mood) {
+  if (!MOODS.includes(mood)) {
+    return { error: 'Mood must be Calm, Okay or Frustrated' }
+  }
+
+  if (!Number.isInteger(sessionId) || sessionId < 1) {
+    return { error: 'Session not found' }
+  }
+
+  const result = db
+    .prepare('UPDATE game_sessions SET mood = ? WHERE id = ? AND user_id = ?')
+    .run(mood, sessionId, userId)
+
+  if (Number(result.changes) === 0) {
+    return { error: 'Session not found' }
+  }
+
+  const session = db
+    .prepare(`SELECT ${SESSION_COLUMNS} FROM game_sessions WHERE id = ?`)
+    .get(sessionId)
 
   return { session }
 }

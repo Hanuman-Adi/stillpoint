@@ -53,6 +53,12 @@ export function currentStreak(sessions, today = localDay(new Date())) {
   return streak
 }
 
+export const POINTS_PER_GAME = 10
+
+export function totalPoints(sessions) {
+  return sessions.length * POINTS_PER_GAME
+}
+
 export function summary(sessions) {
   const total = sessions.length
   const avgAccuracy = total

@@ -31,9 +31,16 @@ db.exec(`
     best_level INTEGER NOT NULL,
     duration_sec INTEGER NOT NULL,
     pauses INTEGER NOT NULL DEFAULT 0,
+    mood TEXT,
     created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
     FOREIGN KEY (user_id) REFERENCES users(id)
   );
 `)
+
+// Keep existing databases and data: add the optional reflection column if missing.
+const sessionColumns = db.prepare('PRAGMA table_info(game_sessions)').all()
+if (!sessionColumns.some((column) => column.name === 'mood')) {
+  db.exec('ALTER TABLE game_sessions ADD COLUMN mood TEXT')
+}
 
 export default db

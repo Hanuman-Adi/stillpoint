@@ -2,7 +2,16 @@ import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { api, clearToken, getToken } from '../api'
 import AppHeader from '../components/AppHeader'
-import { badges, currentStreak, formatDay, gameComparison, labelGame, summary } from '../dashboardLogic'
+import {
+  POINTS_PER_GAME,
+  badges,
+  currentStreak,
+  formatDay,
+  gameComparison,
+  labelGame,
+  summary,
+  totalPoints,
+} from '../dashboardLogic'
 import { sampleData } from '../sampleData'
 
 const QUESTION_LABELS = {
@@ -132,6 +141,15 @@ function Dashboard() {
                 <div className="rounded-xl border border-slate-800 bg-slate-950/60 p-4">
                   <p className="text-xs uppercase tracking-widest text-slate-400">Best level</p>
                   <p className="mt-1 text-3xl font-semibold text-slate-100">{stats.bestLevel}</p>
+                </div>
+                <div className="col-span-2 rounded-xl border border-slate-800 bg-slate-950/60 p-4">
+                  <p className="text-xs uppercase tracking-widest text-slate-400">Points</p>
+                  <p className="mt-1 text-3xl font-semibold text-teal-300">
+                    {totalPoints(activeSessions)}
+                  </p>
+                  <p className="mt-1 text-xs text-slate-500">
+                    {POINTS_PER_GAME} points per finished game
+                  </p>
                 </div>
               </div>
 
@@ -310,7 +328,7 @@ function Dashboard() {
                 </p>
               ) : (
                 <ul className="mt-3 space-y-2">
-                  {sessions.slice(0, 5).map((session) => (
+                  {activeSessions.slice(0, 5).map((session) => (
                     <li
                       key={session.id}
                       className="rounded-xl border border-slate-800 bg-slate-950/60 px-4 py-3 text-sm"
@@ -326,8 +344,14 @@ function Dashboard() {
                       <div className="mt-1 text-slate-400">
                         {Math.round(session.accuracy)}% accuracy · level{' '}
                         {session.best_level} · {formatDuration(session.duration_sec)} ·{' '}
-                        {session.pauses} {session.pauses === 1 ? 'pause' : 'pauses'}
+                        {session.pauses} {session.pauses === 1 ? 'pause' : 'pauses'} · +
+                        {POINTS_PER_GAME} pts
                       </div>
+                      {session.mood && (
+                        <p className="mt-1 text-xs text-teal-300">
+                          Felt {session.mood.toLowerCase()}
+                        </p>
+                      )}
                     </li>
                   ))}
                 </ul>

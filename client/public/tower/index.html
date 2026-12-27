@@ -124,6 +124,15 @@ button:disabled{opacity:.4;cursor:default;transform:none}
 <div id="end" class="panel"><div class="card">
   <h2 id="eTitle"></h2>
   <p id="eStats" class="stat"></p>
+  <div id="eReflect" style="display:none;width:100%">
+    <p class="stat" style="font-size:15px!important;margin-bottom:8px">How did you feel? <span style="opacity:.65;font-weight:400">(optional)</span></p>
+    <div class="btns" style="flex-direction:row;gap:8px">
+      <button type="button" id="eCalm" class="gray" style="flex:1;min-height:40px;padding:8px 10px;font-size:14px">Calm</button>
+      <button type="button" id="eOkay" class="gray" style="flex:1;min-height:40px;padding:8px 10px;font-size:14px">Okay</button>
+      <button type="button" id="eFrustrated" class="gray" style="flex:1;min-height:40px;padding:8px 10px;font-size:14px">Frustrated</button>
+    </div>
+    <p id="eMoodMsg" style="margin-top:8px;font-size:13px;min-height:18px;color:#94a3b8"></p>
+  </div>
   <div class="btns h">
     <button id="eNext" class="green">Next Level</button>
     <button id="eRetry">Retry</button>
@@ -1047,6 +1056,7 @@ function startLevel(i) {
 function beginPlay() { audio(); hideAll(); running = true; setHint(G.L.hint); }
 function endGame(win) {
   G.over = true; running = false; ptr.down = false; ptr.mode = null;
+  resetReflection();
   reportSession(win);
   if (win) SFX.win(); else SFX.lose();
   const g0 = G;
@@ -1058,6 +1068,7 @@ function endGame(win) {
       '<br><span style="opacity:.7">Take a breath, then back to your books.</span>';
     $('eNext').textContent = 'New island'; $('eNext').style.display = ''; $('eRetry').textContent = 'Replay this one';
     show('end');
+    $('eReflect').style.display = lastSavedSessionId ? 'block' : 'none';
   }, 900);
 }
 function toMenu() { running = false; G = null; setHint(''); $('hud').style.display = 'none'; resize(); show('menu'); }
@@ -1067,7 +1078,23 @@ function setDiffLabel() { const d = save.diff; $('mDiff').textContent = 'Difficu
 function pauseGame() { if (G && running) { running = false; G.stats.pauses++; show('pause'); } }
 
 /* Save the result to the Think Calm dashboard (only when logged in; offline-safe). */
+let lastSavedSessionId = null;
+const MOOD_BTNS = [['eCalm', 'Calm'], ['eOkay', 'Okay'], ['eFrustrated', 'Frustrated']];
+
+function resetReflection() {
+  lastSavedSessionId = null;
+  $('eReflect').style.display = 'none';
+  $('eMoodMsg').textContent = '';
+  MOOD_BTNS.forEach(function (pair) {
+    const b = $(pair[0]);
+    b.style.background = ''; b.style.borderColor = ''; b.style.color = '';
+  });
+}
+
 function reportSession(win) {
+  lastSavedSessionId = null;
+  $('eReflect').style.display = 'none';
+  const gNow = G;
   try {
     const token = localStorage.getItem('think_calm_token');
     if (!token || !G) return;
@@ -1081,9 +1108,40 @@ function reportSession(win) {
         durationSec: Math.round(G.time),
         pauses: G.stats.pauses
       })
+    }).then(function (r) { return r.ok ? r.json() : null; }).then(function (data) {
+      if (G !== gNow || !data || !data.session || !data.session.id) return;
+      lastSavedSessionId = data.session.id;
+      if ($('end').classList.contains('show')) $('eReflect').style.display = 'block';
     }).catch(function () { });
   } catch (e) { }
 }
+
+function saveMood(mood) {
+  if (!lastSavedSessionId) return;
+  const token = localStorage.getItem('think_calm_token');
+  if (!token) return;
+  $('eMoodMsg').textContent = 'Saving...';
+  fetch('/api/game-sessions/' + lastSavedSessionId + '/mood', {
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token },
+    body: JSON.stringify({ mood: mood })
+  }).then(function (r) {
+    if (!r.ok) throw new Error('save failed');
+    return r.json();
+  }).then(function () {
+    $('eMoodMsg').textContent = 'Reflection saved.';
+    MOOD_BTNS.forEach(function (pair) {
+      const b = $(pair[0]);
+      const on = pair[1] === mood;
+      b.style.background = on ? 'rgba(20,184,166,.2)' : '';
+      b.style.borderColor = on ? '#2dd4bf' : '';
+      b.style.color = on ? '#99f6e4' : '';
+    });
+  }).catch(function () { $('eMoodMsg').textContent = 'Could not save. Tap to try again.'; });
+}
+$('eCalm').onclick = function () { saveMood('Calm'); };
+$('eOkay').onclick = function () { saveMood('Okay'); };
+$('eFrustrated').onclick = function () { saveMood('Frustrated'); };
 
 $('mPlay').onclick = startRandom;
 $('mHow').onclick = () => { audio(); show('how'); };

@@ -19,10 +19,10 @@ export function sampleData() {
     { id: 5, game: 'colour-focus', accuracy: 72, best_level: 2, duration_sec: 118, pauses: 1, created_at: stamp(4, 17) },
     { id: 6, game: 'calm-math', accuracy: 78, best_level: 2, duration_sec: 110, pauses: 1, created_at: stamp(3, 19) },
     { id: 7, game: 'pattern-recall', accuracy: 75, best_level: 4, duration_sec: 88, pauses: 0, created_at: stamp(2, 11) },
-    { id: 8, game: 'calm-math', accuracy: 85, best_level: 3, duration_sec: 98, pauses: 1, created_at: stamp(1, 14) },
-    { id: 9, game: 'colour-focus', accuracy: 90, best_level: 3, duration_sec: 96, pauses: 0, created_at: stamp(1, 20) },
-    { id: 10, game: 'pattern-recall', accuracy: 88, best_level: 5, duration_sec: 76, pauses: 0, created_at: stamp(0, 9) },
-    { id: 11, game: 'calm-math', accuracy: 92, best_level: 3, duration_sec: 84, pauses: 0, created_at: stamp(0, 18) },
+    { id: 8, game: 'calm-math', accuracy: 85, best_level: 3, duration_sec: 98, pauses: 1, mood: 'Okay', created_at: stamp(1, 14) },
+    { id: 9, game: 'colour-focus', accuracy: 90, best_level: 3, duration_sec: 96, pauses: 0, mood: 'Calm', created_at: stamp(1, 20) },
+    { id: 10, game: 'pattern-recall', accuracy: 88, best_level: 5, duration_sec: 76, pauses: 0, mood: 'Calm', created_at: stamp(0, 9) },
+    { id: 11, game: 'calm-math', accuracy: 92, best_level: 3, duration_sec: 84, pauses: 0, mood: 'Okay', created_at: stamp(0, 18) },
   ]
 
   const before = {

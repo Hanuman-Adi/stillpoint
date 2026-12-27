@@ -4,7 +4,7 @@ import bcrypt from 'bcrypt'
 import jwt from 'jsonwebtoken'
 import { fileURLToPath } from 'node:url'
 import db from './db.js'
-import { listGameSessions, saveGameSession } from './gameSessions.js'
+import { listGameSessions, saveGameSession, updateGameSessionMood } from './gameSessions.js'
 
 dotenv.config({
   path: fileURLToPath(new URL('./.env', import.meta.url)),
@@ -200,6 +200,18 @@ app.post('/api/game-sessions', requireAuth, (req, res) => {
   }
 
   res.status(201).json({ session })
+})
+
+app.patch('/api/game-sessions/:id/mood', requireAuth, (req, res) => {
+  const sessionId = Number(req.params.id)
+  const { error, session } = updateGameSessionMood(req.user.id, sessionId, req.body?.mood)
+  if (error) {
+    return res
+      .status(error === 'Session not found' ? 404 : 400)
+      .json({ message: error })
+  }
+
+  res.json({ session })
 })
 
 app.get('/api/game-sessions', requireAuth, (req, res) => {

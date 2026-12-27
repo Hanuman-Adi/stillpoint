@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom'
 import { clearToken } from '../api'
 import AppHeader from '../components/AppHeader'
 import BreathingPause from '../components/BreathingPause'
+import ReflectionQuestion from '../components/ReflectionQuestion'
 import { saveGameResult } from '../gameSessions'
 import {
   BREATH_SECONDS,
@@ -68,7 +69,7 @@ function getKindMessage(accuracy) {
   return 'You stayed with it. That is what matters most.'
 }
 
-function ResultScreen({ state, saveStatus, onRetry }) {
+function ResultScreen({ state, saveStatus, onRetry, sessionId }) {
   return (
     <section className="mt-8 rounded-2xl border border-slate-800 bg-slate-900 p-6 text-center shadow-xl sm:p-8">
       <p className="text-xs font-medium uppercase tracking-[0.2em] text-teal-400">
@@ -117,6 +118,8 @@ function ResultScreen({ state, saveStatus, onRetry }) {
         )}
       </div>
 
+      <ReflectionQuestion sessionId={sessionId} />
+
       <Link
         to="/home"
         className="mt-6 block w-full rounded-xl bg-teal-500 px-4 py-4 text-center text-lg font-semibold text-slate-950 transition hover:bg-teal-400"
@@ -131,6 +134,7 @@ function ColourFocus() {
   const navigate = useNavigate()
   const [state, dispatch] = useReducer(colourFocusReducer, initialColourFocusState)
   const [saveStatus, setSaveStatus] = useState('idle')
+  const [sessionId, setSessionId] = useState(null)
   const savedRef = useRef(false)
 
   useEffect(() => {
@@ -151,13 +155,14 @@ function ColourFocus() {
     setSaveStatus('saving')
 
     try {
-      await saveGameResult({
+      const data = await saveGameResult({
         game: GAME_ID,
         accuracy: state.accuracy,
         bestLevel: state.bestLevel,
         durationSec: state.durationSec,
         pauses: state.pauses,
       })
+      setSessionId(data?.session?.id ?? null)
       setSaveStatus('saved')
     } catch (err) {
       if (err.status === 401) {
@@ -200,7 +205,12 @@ function ColourFocus() {
         )}
 
         {state.phase === 'result' && (
-          <ResultScreen state={state} saveStatus={saveStatus} onRetry={saveResult} />
+          <ResultScreen
+            state={state}
+            saveStatus={saveStatus}
+            onRetry={saveResult}
+            sessionId={sessionId}
+          />
         )}
 
         {isPlaying && state.round && (
