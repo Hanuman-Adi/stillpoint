@@ -4,6 +4,7 @@ import AfterTest from './pages/AfterTest'
 import BeforeTest from './pages/BeforeTest'
 import CalmMath from './pages/CalmMath'
 import ChooseSkill from './pages/ChooseSkill'
+import ColourFocus from './pages/ColourFocus'
 import Dashboard from './pages/Dashboard'
 import FrontPage from './pages/FrontPage'
 import Home from './pages/Home'
@@ -63,6 +64,14 @@ function App() {
           element={
             <ProtectedRoute>
               <AfterTest />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/games/colour-focus"
+          element={
+            <ProtectedRoute>
+              <ColourFocus />
             </ProtectedRoute>
           }
         />

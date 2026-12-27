@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { api, clearToken, getToken } from '../api'
 import AppHeader from '../components/AppHeader'
-import { badges, currentStreak, formatDay, gameComparison, summary } from '../dashboardLogic'
+import { badges, currentStreak, formatDay, gameComparison, labelGame, summary } from '../dashboardLogic'
 import { sampleData } from '../sampleData'
 
 const QUESTION_LABELS = {
@@ -170,7 +170,9 @@ function Dashboard() {
                       className="rounded-xl border border-slate-800 bg-slate-950/60 p-4"
                     >
                       <div className="flex items-center justify-between">
-                        <p className="text-sm font-semibold text-slate-100">{cmp.game}</p>
+                        <p className="text-sm font-semibold text-slate-100">
+                          {labelGame(cmp.game)}
+                        </p>
                         <p className="text-xs text-slate-400">
                           {cmp.count} {cmp.count === 1 ? 'game' : 'games'}
                         </p>
@@ -314,7 +316,9 @@ function Dashboard() {
                       className="rounded-xl border border-slate-800 bg-slate-950/60 px-4 py-3 text-sm"
                     >
                       <div className="flex items-center justify-between gap-2">
-                        <span className="font-semibold text-slate-100">{session.game}</span>
+                        <span className="font-semibold text-slate-100">
+                          {labelGame(session.game)}
+                        </span>
                         <span className="text-slate-400">
                           {formatDay(session.created_at)}
                         </span>

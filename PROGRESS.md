@@ -18,8 +18,19 @@
   (shared assessmentQuestions.js), saves type 'after' via existing POST.
 - Per game: first vs latest accuracy/level/time with simple bar charts.
 - Sample data demo view: clearly labelled, GET-only page — never writes.
+- Colour Focus (/games/colour-focus): Stroop — tap the INK colour of a
+  word shown in a different ink; 20 rounds, 4 colour options, levels
+  1/2/3 give 6s/4s/3s per round, 3-in-a-row level up, 2-wrong-in-a-row
+  20s BreathingPause (timer stopped) then level down. Saves via
+  existing saveGameResult (game: colour-focus).
+- Home: chosen skill's game = main button, other two secondary
+  (gamesList.js: Focus->Colour Focus, Patience->Calm Math, Memory->Pattern).
+- Dashboard shows all three games: labelGame() names in charts/recent,
+  sample data includes colour-focus sessions.
 - Dashboard logic verified by temp script: 25 streak/badge/chart/sample
   checks — all passed (incl. UTC-stamp -> local-day conversion).
+- Colour Focus verified by temp script: 42 checks (3000 rounds, reducer
+  levels/pauses/timeout/20-round finish, home order, dashboard) — all passed.
 
 ## Pending
 - None right now.

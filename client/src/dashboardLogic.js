@@ -109,6 +109,16 @@ export function badges(sessions, afterAssessment, today) {
   ]
 }
 
+const GAME_LABELS = {
+  'calm-math': 'Calm Math Sprint',
+  'pattern-recall': 'Pattern Recall',
+  'colour-focus': 'Colour Focus',
+}
+
+export function labelGame(game) {
+  return GAME_LABELS[game] ?? game
+}
+
 // First vs latest session per game (oldest first), for the charts.
 export function gameComparison(sessions) {
   const byGame = new Map()
