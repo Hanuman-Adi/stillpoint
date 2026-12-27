@@ -1,6 +1,7 @@
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
 import { getToken } from './api'
 import BeforeTest from './pages/BeforeTest'
+import CalmMath from './pages/CalmMath'
 import ChooseSkill from './pages/ChooseSkill'
 import FrontPage from './pages/FrontPage'
 import Home from './pages/Home'
@@ -44,6 +45,14 @@ function App() {
           element={
             <ProtectedRoute>
               <BeforeTest />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/games/calm-math"
+          element={
+            <ProtectedRoute>
+              <CalmMath />
             </ProtectedRoute>
           }
         />

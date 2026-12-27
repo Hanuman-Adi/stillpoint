@@ -3,6 +3,9 @@ import { useNavigate } from 'react-router-dom'
 import { api, clearToken, getToken } from '../api'
 import AppHeader from '../components/AppHeader'
 
+const CALM_MATH = { to: '/games/calm-math', label: "Start Calm Math Sprint (Patience)" }
+const PATTERN_RECALL = { to: '/games/pattern-recall', label: 'Play Pattern Recall (Memory)' }
+
 function Home() {
   const navigate = useNavigate()
   const [user, setUser] = useState(null)
@@ -46,6 +49,11 @@ function Home() {
     }
   }, [navigate])
 
+  const [firstGame, secondGame] =
+    assessment && assessment.skill === 'Memory'
+      ? [PATTERN_RECALL, CALM_MATH]
+      : [CALM_MATH, PATTERN_RECALL]
+
   return (
     <main className="min-h-screen bg-slate-950 px-5 py-8 text-slate-100 sm:py-12">
       <div className="mx-auto w-full max-w-md">
@@ -74,10 +82,18 @@ function Home() {
 
               <button
                 type="button"
-                onClick={() => navigate('/games/pattern-recall')}
+                onClick={() => navigate(firstGame.to)}
                 className="mt-6 w-full rounded-xl bg-teal-500 px-4 py-4 text-lg font-semibold text-slate-950 transition hover:bg-teal-400"
               >
-                Start today's practice
+                {firstGame.label}
+              </button>
+
+              <button
+                type="button"
+                onClick={() => navigate(secondGame.to)}
+                className="mt-3 w-full rounded-xl border border-slate-700 px-4 py-4 text-lg font-semibold text-slate-200 transition hover:border-slate-500 hover:bg-slate-900"
+              >
+                {secondGame.label}
               </button>
             </>
           ) : (
