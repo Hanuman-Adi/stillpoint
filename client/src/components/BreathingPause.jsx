@@ -12,14 +12,18 @@ const DURATIONS = [
 const OUTER_ANGLES = [0, 45, 90, 135, 180, 225, 270, 315]
 const INNER_ANGLES = [22.5, 67.5, 112.5, 157.5, 202.5, 247.5, 292.5, 337.5]
 
+const FLOWER_MIN_SCALE = 0.38
+const FLOWER_OPEN_RADIUS = 82
+const FLOWER_SMALL_RADIUS = Number((FLOWER_OPEN_RADIUS * FLOWER_MIN_SCALE).toFixed(2))
+
 const FLOWER_CSS = `
 @keyframes tc-bloom-in {
-  0% { transform: scale(0.38) rotate(-18deg); }
+  0% { transform: scale(${FLOWER_MIN_SCALE}) rotate(-18deg); }
   100% { transform: scale(1) rotate(0deg); }
 }
 @keyframes tc-bloom-out {
   0% { transform: scale(1) rotate(0deg); }
-  100% { transform: scale(0.38) rotate(-18deg); }
+  100% { transform: scale(${FLOWER_MIN_SCALE}) rotate(-18deg); }
 }
 .tc-bloom-in { animation: tc-bloom-in 5s linear both; }
 .tc-bloom-out { animation: tc-bloom-out 5s linear both; }
@@ -31,7 +35,10 @@ function initialDuration(seconds) {
 
 function Flower({ inhale, animKey, paused }) {
   return (
-    <div className="relative mx-auto mt-4 h-52 w-52" aria-hidden="true">
+    <div
+      className="relative mx-auto mt-4 aspect-square w-full max-w-[208px]"
+      aria-hidden="true"
+    >
       <svg viewBox="0 0 200 200" className="h-full w-full overflow-visible" role="presentation">
         <defs>
           <radialGradient id="tc-flower-glow" cx="50%" cy="54%" r="50%">
@@ -49,7 +56,7 @@ function Flower({ inhale, animKey, paused }) {
           </linearGradient>
         </defs>
 
-        <circle cx="100" cy="108" r="92" fill="url(#tc-flower-glow)" />
+        <circle cx="100" cy="108" r={FLOWER_OPEN_RADIUS} fill="url(#tc-flower-glow)" />
 
         <g
           key={animKey}
@@ -86,6 +93,39 @@ function Flower({ inhale, animKey, paused }) {
           <circle cx="100" cy="108" r="13" fill="#fcd34d" stroke="#fef3c7" strokeWidth="2" />
           <circle cx="96.5" cy="104" r="3.5" fill="#fffbeb" fillOpacity="0.75" />
         </g>
+
+        {/* Fixed guides outside the animated group: full-open boundary and smallest size. */}
+        <circle
+          data-guide="full-open-glow"
+          cx="100"
+          cy="108"
+          r={FLOWER_OPEN_RADIUS}
+          fill="none"
+          stroke="#14b8a6"
+          strokeOpacity="0.18"
+          strokeWidth="7"
+        />
+        <circle
+          data-guide="full-open"
+          cx="100"
+          cy="108"
+          r={FLOWER_OPEN_RADIUS}
+          fill="none"
+          stroke="#5eead4"
+          strokeWidth="2.2"
+          strokeOpacity="0.95"
+        />
+        <circle
+          data-guide="smallest"
+          cx="100"
+          cy="108"
+          r={FLOWER_SMALL_RADIUS}
+          fill="none"
+          stroke="#94a3b8"
+          strokeOpacity="0.35"
+          strokeWidth="1"
+          strokeDasharray="3 4"
+        />
       </svg>
     </div>
   )
