@@ -31,6 +31,26 @@
   checks — all passed (incl. UTC-stamp -> local-day conversion).
 - Colour Focus verified by temp script: 42 checks (3000 rounds, reducer
   levels/pauses/timeout/20-round finish, home order, dashboard) — all passed.
+- Tower Streams (client/public/tower/index.html, backup: index.backup.html):
+  no boss feature existed; removed the ⚡ Boost power-up (3x production 15s:
+  HUD button, how-to line, state, production boost, HUD update, click handler).
+- Tower Streams restyled to Think Calm: slate-950/slate-900 cards, teal-500
+  buttons, sans font, "Think Calm" eyebrow link to /home, teal player towers
+  and dark-teal island. Mobile checked (310px viewport, 47px buttons, no
+  overflow, no console errors).
+- Tower Streams balance: Easy/Medium/Hard (old "Normal" save migrates to
+  Medium). Difficulty dials in DIFF = think time t, skill s, enemy production
+  p, aggression a. Sensible strategy wins Easy 72%, Medium 60%, Hard 36%
+  (50 matches each; targets 75/55/35); random player wins 4/8/4%.
+  Before (original AI, 500 matches each): sensible won 90.8/86.0/80.2% —
+  difficulty barely mattered.
+- Balance sim: tools/tower-sim.mjs + tools/tower-driver.mjs (+ tower-debug,
+  tower-profile helpers). Seeded random fair (mirrored) maps, random and
+  rate-based sensible players vs bots. Spawn cap 500 stops troops piling up.
+- Tower results save to the dashboard: on win/lose the page POSTs to
+  /api/game-sessions (game 'tower-streams', accuracy 100/0, bestLevel =
+  towers captured, duration, pauses) when logged in; dashboard label added;
+  Home has a "Play Tower Streams (bonus game)" link. Build passes (46 modules).
 
 ## Pending
 - None right now.

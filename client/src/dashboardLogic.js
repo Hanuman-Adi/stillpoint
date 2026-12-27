@@ -113,6 +113,7 @@ const GAME_LABELS = {
   'calm-math': 'Calm Math Sprint',
   'pattern-recall': 'Pattern Recall',
   'colour-focus': 'Colour Focus',
+  'tower-streams': 'Tower Streams',
 }
 
 export function labelGame(game) {

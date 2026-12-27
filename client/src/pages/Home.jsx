@@ -95,6 +95,13 @@ function Home() {
                 </button>
               ))}
 
+              <a
+                href="/tower/index.html"
+                className="mt-3 block w-full rounded-xl border border-teal-500/40 bg-teal-500/10 px-4 py-4 text-center text-lg font-semibold text-teal-200 transition hover:border-teal-400 hover:bg-teal-500/20"
+              >
+                Play Tower Streams (bonus game)
+              </a>
+
               <button
                 type="button"
                 onClick={() => navigate('/dashboard')}
