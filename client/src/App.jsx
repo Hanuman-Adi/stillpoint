@@ -2,6 +2,7 @@ import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
 import { getToken } from './api'
 import AfterTest from './pages/AfterTest'
 import BeforeTest from './pages/BeforeTest'
+import Breathing from './pages/Breathing'
 import CalmMath from './pages/CalmMath'
 import ChooseSkill from './pages/ChooseSkill'
 import ColourFocus from './pages/ColourFocus'
@@ -88,6 +89,14 @@ function App() {
           element={
             <ProtectedRoute>
               <PatternRecall />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/breathing"
+          element={
+            <ProtectedRoute>
+              <Breathing />
             </ProtectedRoute>
           }
         />

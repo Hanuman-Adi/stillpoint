@@ -95,6 +95,14 @@ function Home() {
                 </button>
               ))}
 
+              <button
+                type="button"
+                onClick={() => navigate('/breathing')}
+                className="mt-3 w-full rounded-xl border border-slate-700 px-4 py-4 text-lg font-semibold text-slate-200 transition hover:border-slate-500 hover:bg-slate-900"
+              >
+                Breathing
+              </button>
+
               <a
                 href="/tower/index.html"
                 className="mt-3 block w-full rounded-xl border border-teal-500/40 bg-teal-500/10 px-4 py-4 text-center text-lg font-semibold text-teal-200 transition hover:border-teal-400 hover:bg-teal-500/20"
