@@ -1,8 +1,10 @@
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
 import { getToken } from './api'
+import AfterTest from './pages/AfterTest'
 import BeforeTest from './pages/BeforeTest'
 import CalmMath from './pages/CalmMath'
 import ChooseSkill from './pages/ChooseSkill'
+import Dashboard from './pages/Dashboard'
 import FrontPage from './pages/FrontPage'
 import Home from './pages/Home'
 import Login from './pages/Login'
@@ -33,6 +35,14 @@ function App() {
           }
         />
         <Route
+          path="/dashboard"
+          element={
+            <ProtectedRoute>
+              <Dashboard />
+            </ProtectedRoute>
+          }
+        />
+        <Route
           path="/choose-skill"
           element={
             <ProtectedRoute>
@@ -45,6 +55,14 @@ function App() {
           element={
             <ProtectedRoute>
               <BeforeTest />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/after-test"
+          element={
+            <ProtectedRoute>
+              <AfterTest />
             </ProtectedRoute>
           }
         />

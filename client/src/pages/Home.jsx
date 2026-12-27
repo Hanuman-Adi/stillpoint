@@ -95,6 +95,14 @@ function Home() {
               >
                 {secondGame.label}
               </button>
+
+              <button
+                type="button"
+                onClick={() => navigate('/dashboard')}
+                className="mt-3 w-full rounded-xl border border-slate-700 px-4 py-3 text-base font-semibold text-slate-300 transition hover:border-slate-500 hover:bg-slate-900"
+              >
+                View dashboard (streaks &amp; badges)
+              </button>
             </>
           ) : (
             <p className="text-sm text-slate-400">Loading your home...</p>
