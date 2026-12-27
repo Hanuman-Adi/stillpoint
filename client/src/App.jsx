@@ -1,0 +1,64 @@
+import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
+import { getToken } from './api'
+import BeforeTest from './pages/BeforeTest'
+import ChooseSkill from './pages/ChooseSkill'
+import FrontPage from './pages/FrontPage'
+import Home from './pages/Home'
+import Login from './pages/Login'
+import PatternRecall from './pages/PatternRecall'
+import Register from './pages/Register'
+
+function ProtectedRoute({ children }) {
+  if (!getToken()) {
+    return <Navigate to="/login" replace />
+  }
+
+  return children
+}
+
+function App() {
+  return (
+    <BrowserRouter>
+      <Routes>
+        <Route path="/" element={<FrontPage />} />
+        <Route path="/register" element={<Register />} />
+        <Route path="/login" element={<Login />} />
+        <Route
+          path="/home"
+          element={
+            <ProtectedRoute>
+              <Home />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/choose-skill"
+          element={
+            <ProtectedRoute>
+              <ChooseSkill />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/before-test/:skill"
+          element={
+            <ProtectedRoute>
+              <BeforeTest />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/games/pattern-recall"
+          element={
+            <ProtectedRoute>
+              <PatternRecall />
+            </ProtectedRoute>
+          }
+        />
+        <Route path="*" element={<Navigate to="/" replace />} />
+      </Routes>
+    </BrowserRouter>
+  )
+}
+
+export default App
