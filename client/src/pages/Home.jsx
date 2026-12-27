@@ -1,9 +1,10 @@
 import { useEffect, useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import { api, clearToken, getToken } from '../api'
 import AppHeader from '../components/AppHeader'
 import {
   MOODS,
+  breathingHandoff,
   isDailyChallengeDone,
   loadTodayMood,
   localToday,
@@ -148,13 +149,33 @@ function Home() {
                     ? "Today's challenge complete ✓"
                     : "Today's challenge: play this game today."}
                 </p>
-                <button
-                  type="button"
-                  onClick={() => navigate(todayGame.to)}
-                  className="mt-4 w-full rounded-xl bg-teal-500 px-4 py-3.5 text-lg font-semibold text-slate-950 transition hover:bg-teal-400"
-                >
-                  Play {todayGame.name}
-                </button>
+                {mood === 'Frustrated' ? (
+                  <>
+                    <button
+                      type="button"
+                      onClick={() =>
+                        navigate('/breathing', { state: breathingHandoff(todayGame) })
+                      }
+                      className="mt-4 w-full rounded-xl bg-teal-500 px-4 py-3.5 text-lg font-semibold text-slate-950 transition hover:bg-teal-400"
+                    >
+                      Breathe first
+                    </button>
+                    <Link
+                      to={todayGame.to}
+                      className="mt-3 block text-center text-sm font-semibold text-slate-300 underline underline-offset-4 transition hover:text-teal-200"
+                    >
+                      Skip and play
+                    </Link>
+                  </>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => navigate(todayGame.to)}
+                    className="mt-4 w-full rounded-xl bg-teal-500 px-4 py-3.5 text-lg font-semibold text-slate-950 transition hover:bg-teal-400"
+                  >
+                    Play {todayGame.name}
+                  </button>
+                )}
               </section>
 
               <div className="mt-6 rounded-xl border border-teal-500/30 bg-teal-500/10 p-5">

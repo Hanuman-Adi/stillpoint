@@ -111,19 +111,20 @@ function CalmMath() {
   const [state, dispatch] = useReducer(calmMathReducer, initialCalmMathState)
   const [saveStatus, setSaveStatus] = useState('idle')
   const [sessionId, setSessionId] = useState(null)
+  const [infoOpen, setInfoOpen] = useState(false)
   const savedRef = useRef(false)
 
   useEffect(() => {
-    if (state.phase !== 'question') return
+    if (infoOpen || state.phase !== 'question') return
     const timer = setTimeout(() => dispatch({ type: 'TICK' }), 1000)
     return () => clearTimeout(timer)
-  }, [state.phase, state.timeLeft, state.index])
+  }, [state.phase, state.timeLeft, state.index, infoOpen])
 
   useEffect(() => {
-    if (state.phase !== 'feedback') return
+    if (infoOpen || state.phase !== 'feedback') return
     const timer = setTimeout(() => dispatch({ type: 'RESOLVE', now: Date.now() }), FEEDBACK_MS)
     return () => clearTimeout(timer)
-  }, [state.phase, state.index])
+  }, [state.phase, state.index, infoOpen])
 
   async function saveResult() {
     if (savedRef.current) return
@@ -168,13 +169,14 @@ function CalmMath() {
   return (
     <main className="min-h-screen bg-slate-950 px-5 py-8 text-slate-100 sm:py-12">
       <div className="mx-auto w-full max-w-md">
-        <AppHeader />
+        <AppHeader researchId="calm-math" onInfoOpenChange={setInfoOpen} />
 
         {state.phase === 'intro' && <Intro onStart={startGame} />}
 
         {state.phase === 'breathing' && (
           <BreathingPause
             seconds={BREATH_SECONDS}
+            paused={infoOpen}
             onDone={(completed) => dispatch({ type: 'END_BREATHING', completed })}
           />
         )}

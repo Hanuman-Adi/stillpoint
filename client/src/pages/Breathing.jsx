@@ -1,23 +1,28 @@
 import { useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useLocation, useNavigate } from 'react-router-dom'
 import AppHeader from '../components/AppHeader'
 import BreathingPause from '../components/BreathingPause'
+import { nextGameAfterBreathing } from '../dailyChallenge'
 
 function Breathing() {
   const navigate = useNavigate()
+  const location = useLocation()
+  const nextGame = nextGameAfterBreathing(location.state)
   const [round, setRound] = useState(0)
   const [completed, setCompleted] = useState(null)
+  const [infoOpen, setInfoOpen] = useState(false)
 
   return (
     <main className="min-h-screen bg-slate-950 px-5 py-8 text-slate-100 sm:py-12">
       <div className="mx-auto w-full max-w-md">
-        <AppHeader />
+        <AppHeader researchId="breathing" onInfoOpenChange={setInfoOpen} />
 
         {completed === null ? (
           <BreathingPause
             key={round}
             eyebrow="Breathing"
             hint="Come back to this page any time you need a calm pause."
+            paused={infoOpen}
             onDone={(didComplete) => setCompleted(didComplete)}
           />
         ) : (
@@ -34,10 +39,24 @@ function Breathing() {
                 : 'You can return to this breathing space whenever you like.'}
             </p>
 
+            {nextGame && (
+              <button
+                type="button"
+                onClick={() => navigate(nextGame.to)}
+                className="mt-6 w-full rounded-xl bg-teal-500 px-4 py-3.5 font-semibold text-slate-950 transition hover:bg-teal-400"
+              >
+                Go to {nextGame.name}
+              </button>
+            )}
+
             <button
               type="button"
               onClick={() => navigate('/home')}
-              className="mt-6 w-full rounded-xl bg-teal-500 px-4 py-3.5 font-semibold text-slate-950 transition hover:bg-teal-400"
+              className={
+                nextGame
+                  ? 'mt-3 w-full rounded-xl border border-slate-700 px-4 py-3.5 font-semibold text-slate-200 transition hover:border-slate-500 hover:bg-slate-950/60'
+                  : 'mt-6 w-full rounded-xl bg-teal-500 px-4 py-3.5 font-semibold text-slate-950 transition hover:bg-teal-400'
+              }
             >
               Back to Home
             </button>

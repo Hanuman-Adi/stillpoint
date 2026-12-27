@@ -29,7 +29,7 @@ function initialDuration(seconds) {
   return seconds >= 60 ? 60 : 30
 }
 
-function Flower({ inhale, animKey }) {
+function Flower({ inhale, animKey, paused }) {
   return (
     <div className="relative mx-auto mt-4 h-52 w-52" aria-hidden="true">
       <svg viewBox="0 0 200 200" className="h-full w-full overflow-visible" role="presentation">
@@ -54,7 +54,11 @@ function Flower({ inhale, animKey }) {
         <g
           key={animKey}
           className={inhale ? 'tc-bloom-in' : 'tc-bloom-out'}
-          style={{ transformOrigin: '100px 108px', transformBox: 'view-box' }}
+          style={{
+            transformOrigin: '100px 108px',
+            transformBox: 'view-box',
+            animationPlayState: paused ? 'paused' : undefined,
+          }}
         >
           {OUTER_ANGLES.map((angle) => (
             <path
@@ -92,11 +96,13 @@ function BreathingPause({
   onDone,
   eyebrow = 'Breathing pause',
   hint = 'The next round starts automatically when the timer ends.',
+  paused = false,
 }) {
   const [duration, setDuration] = useState(() => initialDuration(seconds))
   const [elapsedMs, setElapsedMs] = useState(0)
   const [session, setSession] = useState(0)
   const startRef = useRef(Date.now())
+  const pausedAtRef = useRef(null)
   const finishedRef = useRef(false)
   const onDoneRef = useRef(onDone)
 
@@ -105,12 +111,22 @@ function BreathingPause({
   }, [onDone])
 
   useEffect(() => {
+    if (paused) {
+      pausedAtRef.current = Date.now()
+    } else if (pausedAtRef.current !== null) {
+      startRef.current += Date.now() - pausedAtRef.current
+      pausedAtRef.current = null
+    }
+  }, [paused])
+
+  useEffect(() => {
+    if (paused) return
     const timer = setInterval(() => {
       const elapsed = Date.now() - startRef.current
       setElapsedMs(Math.min(elapsed, duration * 1000))
     }, TICK_MS)
     return () => clearInterval(timer)
-  }, [duration, session])
+  }, [duration, session, paused])
 
   useEffect(() => {
     if (elapsedMs >= duration * 1000 && !finishedRef.current) {
@@ -158,7 +174,7 @@ function BreathingPause({
         {inhale ? 'Breathe in' : 'Breathe out'}
       </h1>
 
-      <Flower inhale={inhale} animKey={`${session}-${phaseIndex}`} />
+      <Flower inhale={inhale} animKey={`${session}-${phaseIndex}`} paused={paused} />
 
       <p className="mt-4 text-sm leading-6 text-slate-400">
         Watch the flower open for 5 seconds as you breathe in, then close for 5 seconds as you

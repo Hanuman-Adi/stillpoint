@@ -12,6 +12,7 @@ import Home from './pages/Home'
 import Login from './pages/Login'
 import PatternRecall from './pages/PatternRecall'
 import Register from './pages/Register'
+import Research from './pages/Research'
 
 function ProtectedRoute({ children }) {
   if (!getToken()) {
@@ -100,6 +101,7 @@ function App() {
             </ProtectedRoute>
           }
         />
+        <Route path="/research" element={<Research />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </BrowserRouter>

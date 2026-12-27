@@ -77,6 +77,21 @@ export function todayGameFor(skill, mood) {
   return { ...details, reason: pick.reason }
 }
 
+export function breathingHandoff(game) {
+  return { nextGame: game.to, nextGameName: game.name }
+}
+
+export function nextGameAfterBreathing(state) {
+  if (!state || typeof state.nextGame !== 'string' || !state.nextGame.startsWith('/games/')) {
+    return null
+  }
+  const name =
+    typeof state.nextGameName === 'string' && state.nextGameName.trim()
+      ? state.nextGameName
+      : 'your game'
+  return { to: state.nextGame, name }
+}
+
 export function isDailyChallengeDone(sessions, gameId, today = localToday()) {
   return sessions.some(
     (session) => session.game === gameId && formatDay(session.created_at) === today,

@@ -25,7 +25,7 @@ button.gold{background:#f59e0b;border-color:#f59e0b;color:#1c1917}
 button:disabled{opacity:.4;cursor:default;transform:none}
 #hud{position:fixed;left:0;right:0;top:0;z-index:5;display:none;pointer-events:none;padding:calc(env(safe-area-inset-top) + 8px) max(10px,env(safe-area-inset-right)) 6px max(10px,env(safe-area-inset-left))}
 #hudIn{max-width:980px;margin:0 auto}
-#hud .row{display:flex;gap:8px;align-items:center}
+#hud .row{display:flex;gap:8px;align-items:center;padding-right:48px}
 #hud button{pointer-events:auto;padding:6px 13px;min-height:40px;font-size:15px;display:flex;align-items:center;gap:6px;white-space:nowrap}
 #hud button.on{box-shadow:0 0 0 2px #fff,0 0 0 4px #4a8a6a}
 #lvName{flex:1;text-align:center;font-weight:600;font-size:16px;letter-spacing:-.01em;color:#f1f5f9;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -50,6 +50,10 @@ button:disabled{opacity:.4;cursor:default;transform:none}
 .how{text-align:left;margin:0;padding-left:20px;color:#cbd5e1}
 .how li{margin:8px 0;font-size:15px;line-height:1.45}
 .how b{color:var(--txt)}
+#researchBtn{position:fixed;z-index:20;top:calc(env(safe-area-inset-top) + 10px);right:max(10px,env(safe-area-inset-right));width:42px;height:42px;min-height:0;padding:0;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:19px;font-weight:700;line-height:1;background:#0f172a;border:1px solid #334155;color:#e2e8f0;box-shadow:0 8px 24px rgba(2,6,23,.5)}
+#researchBtn:hover{background:#1e293b;border-color:#2dd4bf;color:#99f6e4}
+.cardHead{display:flex;align-items:flex-start;justify-content:space-between;gap:14px}
+.roundClose{width:40px;height:40px;min-height:0;padding:0;border-radius:50%;font-size:22px;line-height:1;display:flex;align-items:center;justify-content:center;flex:none}
 @keyframes fade{from{opacity:0}to{opacity:1}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
@@ -57,6 +61,7 @@ button:disabled{opacity:.4;cursor:default;transform:none}
 <body>
 <canvas id="cv"></canvas>
 <div id="safe"></div>
+<button type="button" id="researchBtn" aria-label="Research note for Tower Streams" title="Research note: Tower Streams">i</button>
 
 <div id="hud"><div id="hudIn">
   <div class="row">
@@ -138,6 +143,20 @@ button:disabled{opacity:.4;cursor:default;transform:none}
     <button id="eRetry">Retry</button>
     <button id="eMenu" class="gray">Menu</button>
   </div>
+</div></div>
+
+<div id="research" class="panel"><div class="card">
+  <div class="cardHead">
+    <div>
+      <p class="eyebrow" style="align-self:flex-start;margin:0 0 4px">Research note</p>
+      <h2 style="text-align:left">Tower Streams</h2>
+    </div>
+    <button type="button" id="rClose" class="roundClose" aria-label="Close research note">×</button>
+  </div>
+  <p style="text-align:left">Tower Streams is planning and decision practice.</p>
+  <p style="text-align:left">You choose paths and where to send troops as the island changes.</p>
+  <p class="stat" style="text-align:left;background:#020617;border:1px solid #334155;border-radius:12px;padding:12px;font-size:14px!important">You can improve at these tasks with practice. Wider real-life benefit is not proven. Not medical advice.</p>
+  <button id="rBack" class="gray">Back to game</button>
 </div></div>
 
 <script>
@@ -1067,7 +1086,8 @@ function endGame(win) {
     $('eStats').innerHTML = (win ? 'Nicely done.' : 'That island got away from you.') + '<br>Time: ' + Math.floor(t / 60) + ':' + String(Math.floor(t % 60)).padStart(2, '0') + '<br>Towers captured: ' + G.stats.caps +
       '<br><span style="opacity:.7">Take a breath, then back to your books.</span>';
     $('eNext').textContent = 'New island'; $('eNext').style.display = ''; $('eRetry').textContent = 'Replay this one';
-    show('end');
+    if ($('research').classList.contains('show')) researchPanel = 'end';
+    else show('end');
     $('eReflect').style.display = lastSavedSessionId ? 'block' : 'none';
   }, 900);
 }
@@ -1076,6 +1096,25 @@ function setSound(m) { muted = m; const t = 'Sound: ' + (m ? 'Off' : 'On'); $('m
 function refreshMenu() { }
 function setDiffLabel() { const d = save.diff; $('mDiff').textContent = 'Difficulty: ' + d[0].toUpperCase() + d.slice(1); }
 function pauseGame() { if (G && running) { running = false; G.stats.pauses++; show('pause'); } }
+
+/* Research note opens in place and freezes play without adding a pause. */
+let researchWasRunning = false, researchPanel = 'menu';
+function openResearch() {
+  const shown = document.querySelector('.panel.show');
+  researchPanel = shown ? shown.id : '';
+  researchWasRunning = !!(G && running);
+  if (G && running) running = false;
+  show('research');
+}
+function closeResearch() {
+  if (researchWasRunning && G && !G.over) { hideAll(); running = true; }
+  else if (researchPanel) show(researchPanel);
+  else hideAll();
+}
+function toggleResearch() {
+  if ($('research').classList.contains('show')) closeResearch();
+  else openResearch();
+}
 
 /* Save the result to the Think Calm dashboard (only when logged in; offline-safe). */
 let lastSavedSessionId = null;
@@ -1151,11 +1190,17 @@ $('lBack').onclick = $('hBack').onclick = () => show('menu');
 $('bStart').onclick = beginPlay;
 $('bMenu').onclick = $('pMenu').onclick = $('eMenu').onclick = toMenu;
 $('bPause').onclick = pauseGame;
+$('researchBtn').onclick = toggleResearch;
+$('rClose').onclick = $('rBack').onclick = closeResearch;
 $('pResume').onclick = () => { hideAll(); running = true; };
 $('bRestart').onclick = $('pRestart').onclick = $('eRetry').onclick = () => startLevel(curLevel);
 $('eNext').onclick = startRandom;
 document.addEventListener('visibilitychange', () => { if (document.hidden) pauseGame(); });
-window.addEventListener('keydown', e => { if (e.key === 'm') setSound(!muted); if (e.key === 'Escape' || e.key === 'p' || e.key === ' ') { if (G && running) pauseGame(); else if ($('pause').classList.contains('show')) { hideAll(); running = true; } } });
+window.addEventListener('keydown', e => {
+  if (e.key === 'm') setSound(!muted);
+  if ($('research').classList.contains('show')) { if (e.key === 'Escape') closeResearch(); return; }
+  if (e.key === 'Escape' || e.key === 'p' || e.key === ' ') { if (G && running) pauseGame(); else if ($('pause').classList.contains('show')) { hideAll(); running = true; } }
+});
 
 /* main loop: variable time-step for smooth motion, with automatic quality fallback on slow devices */
 let last = 0, perfAcc = 0, perfN = 0;

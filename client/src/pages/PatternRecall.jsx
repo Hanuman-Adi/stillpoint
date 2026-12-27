@@ -20,14 +20,14 @@ const FLASH_MS = 500
 const GAP_MS = 220
 const FEEDBACK_MS = 900
 
-function HowToPlay({ onStart }) {
+function HowToPlay({ onStart, paused }) {
   const [secondsLeft, setSecondsLeft] = useState(INTRO_SECONDS)
 
   useEffect(() => {
-    if (secondsLeft <= 0) return
+    if (paused || secondsLeft <= 0) return
     const timer = setTimeout(() => setSecondsLeft((current) => current - 1), 1000)
     return () => clearTimeout(timer)
-  }, [secondsLeft])
+  }, [secondsLeft, paused])
 
   const ready = secondsLeft <= 0
   const progress = ((INTRO_SECONDS - secondsLeft) / INTRO_SECONDS) * 100
@@ -168,10 +168,11 @@ function PatternRecall() {
   const [state, dispatch] = useReducer(patternRecallReducer, initialPatternRecallState)
   const [saveStatus, setSaveStatus] = useState('idle')
   const [sessionId, setSessionId] = useState(null)
+  const [infoOpen, setInfoOpen] = useState(false)
   const savedRef = useRef(false)
 
   useEffect(() => {
-    if (state.phase !== 'showing') return
+    if (infoOpen || state.phase !== 'showing') return
 
     if (state.sequence.length === 0) {
       dispatch({ type: 'LOAD_SEQUENCE', sequence: createSequence(state.level) })
@@ -200,15 +201,15 @@ function PatternRecall() {
 
     showNext()
     return () => timers.forEach((timer) => clearTimeout(timer))
-  }, [state.phase, state.sequence, state.level])
+  }, [state.phase, state.sequence, state.level, infoOpen])
 
   useEffect(() => {
-    if (state.phase !== 'feedback') return
+    if (infoOpen || state.phase !== 'feedback') return
     const timer = setTimeout(() => {
       dispatch({ type: 'RESOLVE_ROUND', now: Date.now() })
     }, FEEDBACK_MS)
     return () => clearTimeout(timer)
-  }, [state.phase, state.round])
+  }, [state.phase, state.round, infoOpen])
 
   async function saveResult() {
     if (savedRef.current) return
@@ -277,13 +278,14 @@ function PatternRecall() {
   return (
     <main className="min-h-screen bg-slate-950 px-5 py-8 text-slate-100 sm:py-12">
       <div className="mx-auto w-full max-w-md">
-        <AppHeader />
+        <AppHeader researchId="pattern-recall" onInfoOpenChange={setInfoOpen} />
 
-        {state.phase === 'intro' && <HowToPlay onStart={startGame} />}
+        {state.phase === 'intro' && <HowToPlay onStart={startGame} paused={infoOpen} />}
 
         {state.phase === 'breathing' && (
           <BreathingPause
             seconds={BREATH_SECONDS}
+            paused={infoOpen}
             onDone={(completed) => dispatch({ type: 'END_BREATHING', completed })}
           />
         )}
