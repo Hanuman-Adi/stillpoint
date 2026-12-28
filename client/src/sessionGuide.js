@@ -3,6 +3,7 @@
 
 import { formatDay } from './dashboardLogic'
 import { localToday } from './dailyChallenge'
+import { filterCurrentSessions } from './gamesList'
 
 export const GUIDE_STEPS = ['Mood', 'Breathe', 'Play', 'Reflect', 'Summary']
 
@@ -69,7 +70,7 @@ export function guideStep({ mood, guide, todaySession }) {
 
 function orderedSessions(sessions) {
   if (!Array.isArray(sessions)) return []
-  return sessions
+  return filterCurrentSessions(sessions)
     .map((session, index) => ({ session, index }))
     .sort((a, b) => {
       const idDiff = Number(b.session.id ?? 0) - Number(a.session.id ?? 0)

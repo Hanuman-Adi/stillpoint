@@ -3,6 +3,7 @@
 
 import { formatDay } from './dashboardLogic'
 import { localToday } from './dailyChallenge'
+import { isCurrentGame } from './gamesList'
 
 const REMINDERS_KEY = 'think_calm_reminders'
 export const DEFAULT_REMINDER_TIME = '19:00'
@@ -121,7 +122,9 @@ export function hasPlayedToday(sessions, today = localToday()) {
     Array.isArray(sessions) &&
     sessions.some(
       (session) =>
-        typeof session?.created_at === 'string' && formatDay(session.created_at) === today,
+        isCurrentGame(session?.game) &&
+        typeof session?.created_at === 'string' &&
+        formatDay(session.created_at) === today,
     )
   )
 }

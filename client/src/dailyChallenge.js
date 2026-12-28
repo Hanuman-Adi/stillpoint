@@ -2,6 +2,7 @@
 // Pure helpers plus tiny localStorage helpers for the once-a-day mood check.
 
 import { formatDay } from './dashboardLogic'
+import { isCurrentGame } from './gamesList'
 
 export const MOODS = ['Calm', 'Okay', 'Frustrated']
 
@@ -93,6 +94,7 @@ export function nextGameAfterBreathing(state) {
 }
 
 export function isDailyChallengeDone(sessions, gameId, today = localToday()) {
+  if (!isCurrentGame(gameId) || !Array.isArray(sessions)) return false
   return sessions.some(
     (session) => session.game === gameId && formatDay(session.created_at) === today,
   )

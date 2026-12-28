@@ -12,6 +12,7 @@ import {
   summary,
   totalPoints,
 } from '../dashboardLogic'
+import { filterCurrentSessions } from '../gamesList'
 import { sampleData } from '../sampleData'
 
 const QUESTION_LABELS = {
@@ -49,7 +50,7 @@ function Dashboard() {
         ])
         if (cancelled) return
 
-        setSessions(sessionData.sessions)
+        setSessions(filterCurrentSessions(sessionData.sessions))
         setBefore(beforeData.assessment)
         setAfter(afterData.assessment)
       } catch (err) {
@@ -71,7 +72,7 @@ function Dashboard() {
   }, [navigate])
 
   const sample = demo ? sampleData() : null
-  const activeSessions = demo ? sample.sessions : sessions
+  const activeSessions = demo ? filterCurrentSessions(sample.sessions) : sessions
   const activeBefore = demo ? sample.before : before
   const activeAfter = demo ? sample.after : after
 

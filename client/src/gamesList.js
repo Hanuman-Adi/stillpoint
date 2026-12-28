@@ -27,6 +27,17 @@ export const GAMES = [
   },
 ]
 
+const GAME_IDS = new Set(GAMES.map((game) => game.id))
+
+export function isCurrentGame(gameId) {
+  return GAME_IDS.has(gameId)
+}
+
+export function filterCurrentSessions(sessions) {
+  if (!Array.isArray(sessions)) return []
+  return sessions.filter((session) => session && isCurrentGame(session.game))
+}
+
 export function mainGameFor(skill) {
   return GAMES.find((game) => game.skill === skill) ?? GAMES[0]
 }

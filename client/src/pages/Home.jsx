@@ -14,7 +14,7 @@ import {
   todayGameFor,
 } from '../dailyChallenge'
 import { POINTS_PER_GAME, currentStreak, streakWeek, totalPoints } from '../dashboardLogic'
-import { mainGameFor, otherGamesFor, skillGamesFor } from '../gamesList'
+import { filterCurrentSessions, mainGameFor, otherGamesFor, skillGamesFor } from '../gamesList'
 import {
   GUIDE_STEPS,
   guideStep,
@@ -155,7 +155,7 @@ function Home() {
 
         setUser(meData.user)
         setAssessment(assessmentData.assessment)
-        setSessions(sessionData.sessions ?? [])
+        setSessions(filterCurrentSessions(sessionData.sessions))
       } catch (err) {
         if (cancelled) return
 

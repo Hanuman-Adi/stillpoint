@@ -1,6 +1,8 @@
 // Streaks, badges and summary stats — pure functions, no I/O.
 // Day boundaries use the browser's LOCAL time (server stamps are UTC).
 
+import { filterCurrentSessions } from './gamesList'
+
 function parseCreatedAt(createdAt) {
   const normalized = createdAt.includes('T') ? createdAt : createdAt.replace(' ', 'T')
   return new Date(normalized.endsWith('Z') ? normalized : `${normalized}Z`)
@@ -28,7 +30,7 @@ function addLocalDays(day, delta) {
 
 function playDays(sessions) {
   const days = new Set()
-  for (const session of sessions) {
+  for (const session of filterCurrentSessions(sessions)) {
     if (typeof session.created_at === 'string') {
       days.add(formatDay(session.created_at))
     }
@@ -75,31 +77,33 @@ export function streakWeek(sessions, today = localDay(new Date())) {
 export const POINTS_PER_GAME = 10
 
 export function totalPoints(sessions) {
-  return sessions.length * POINTS_PER_GAME
+  return filterCurrentSessions(sessions).length * POINTS_PER_GAME
 }
 
 export function summary(sessions) {
-  const total = sessions.length
+  const known = filterCurrentSessions(sessions)
+  const total = known.length
   const avgAccuracy = total
-    ? sessions.reduce((sum, s) => sum + s.accuracy, 0) / total
+    ? known.reduce((sum, s) => sum + s.accuracy, 0) / total
     : 0
-  const bestLevel = total ? Math.max(...sessions.map((s) => s.best_level)) : 0
-  const totalSeconds = sessions.reduce((sum, s) => sum + s.duration_sec, 0)
-  const totalPauses = sessions.reduce((sum, s) => sum + s.pauses, 0)
+  const bestLevel = total ? Math.max(...known.map((s) => s.best_level)) : 0
+  const totalSeconds = known.reduce((sum, s) => sum + s.duration_sec, 0)
+  const totalPauses = known.reduce((sum, s) => sum + s.pauses, 0)
 
   return { total, avgAccuracy, bestLevel, totalSeconds, totalPauses }
 }
 
 export function badges(sessions, afterAssessment, today) {
-  const streak = currentStreak(sessions, today)
-  const days = playDays(sessions).size
+  const known = filterCurrentSessions(sessions)
+  const streak = currentStreak(known, today)
+  const days = playDays(known).size
 
   return [
     {
       id: 'first-game',
       label: 'First Step',
       hint: 'Finish 1 game',
-      earned: sessions.length >= 1,
+      earned: known.length >= 1,
     },
     {
       id: 'days-3',
@@ -117,13 +121,13 @@ export function badges(sessions, afterAssessment, today) {
       id: 'accuracy-80',
       label: 'Sharp Mind',
       hint: 'Score 80%+ in a game',
-      earned: sessions.some((s) => s.accuracy >= 80),
+      earned: known.some((s) => s.accuracy >= 80),
     },
     {
       id: 'level-3',
       label: 'Level Master',
       hint: 'Reach level 3',
-      earned: sessions.some((s) => s.best_level >= 3),
+      earned: known.some((s) => s.best_level >= 3),
     },
     {
       id: 'after-test',
@@ -148,7 +152,7 @@ export function labelGame(game) {
 // First vs latest session per game (oldest first), for the charts.
 export function gameComparison(sessions) {
   const byGame = new Map()
-  const ordered = [...sessions].sort((a, b) => a.id - b.id)
+  const ordered = [...filterCurrentSessions(sessions)].sort((a, b) => a.id - b.id)
 
   for (const session of ordered) {
     if (!byGame.has(session.game)) byGame.set(session.game, [])
