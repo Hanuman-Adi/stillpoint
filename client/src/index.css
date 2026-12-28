@@ -19,6 +19,14 @@
 
   html {
     background-color: var(--np-bg);
+    scroll-padding-top: 84px;
+    /* Root scale: every rem-based size and spacing follows, so cards grow to fit. */
+    font-size: 17px;
+    /* Readability floor: the "small" text utilities match body size. */
+    --text-sm: 1rem;
+    --text-sm--line-height: 1.6rem;
+    --text-xs: 0.85rem;
+    --text-xs--line-height: 1.4rem;
   }
 
   body {
@@ -27,6 +35,8 @@
     background-color: var(--np-bg);
     color: var(--np-text);
     font-family: 'Mukta', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+    font-size: 1rem;
+    line-height: 1.6;
     -webkit-font-smoothing: antialiased;
   }
 
@@ -54,6 +64,36 @@
     cursor: default;
   }
 
+  /* Marathi: slightly larger, airier, always Mukta, no letter spacing or caps. */
+  html[lang="mr"] {
+    font-size: 18px;
+    --text-sm--line-height: 1.75rem;
+  }
+
+  html[lang="mr"] body {
+    font-family: 'Mukta', ui-sans-serif, system-ui, sans-serif;
+    font-size: 1rem;
+    line-height: 1.75;
+    letter-spacing: 0;
+  }
+
+  html[lang="mr"] body * {
+    text-transform: none !important;
+    letter-spacing: 0 !important;
+  }
+
+  /* Cards grow to fit their text at any language size. */
+  .np-card,
+  .np-inset {
+    overflow: visible;
+    min-height: 0;
+  }
+
+  .np-card > *,
+  .np-inset > * {
+    min-width: 0;
+  }
+
   /* Inputs sit pressed into the surface; labels live next to them in the pages. */
   input,
   select,
@@ -62,6 +102,7 @@
     border-radius: 14px;
     background-color: var(--np-bg);
     color: var(--np-text);
+    font-size: 17px;
     box-shadow: inset 4px 4px 8px var(--np-shadow), inset -4px -4px 8px var(--np-highlight);
   }
 
@@ -91,6 +132,19 @@
 }
 
 @layer components {
+  /* Sticky page header: translucent surface with blur and a soft bottom
+     shadow, no hard border. Pages pad their own top spacing so nothing
+     ever sits underneath it. */
+  .np-header {
+    position: sticky;
+    top: 0;
+    z-index: 40;
+    background-color: rgba(220, 227, 240, 0.78);
+    -webkit-backdrop-filter: blur(12px);
+    backdrop-filter: blur(12px);
+    box-shadow: 0 10px 24px rgba(91, 75, 207, 0.12);
+  }
+
   /* Raised card: light from the top-left, shadow to the bottom-right. */
   .np-card {
     border-radius: 24px;

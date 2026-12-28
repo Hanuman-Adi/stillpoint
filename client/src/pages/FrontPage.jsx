@@ -16,7 +16,7 @@ function FrontPage() {
   return (
     <main className="min-h-screen bg-[#DCE3F0] px-6 py-8 text-[#2B2F45] sm:py-12">
       <div className="mx-auto flex min-h-[calc(100vh-4rem)] w-full max-w-md flex-col">
-        <header className="flex items-center justify-between gap-4">
+        <header className="np-header -mx-6 mb-4 flex items-center justify-between gap-4 px-6 pb-3 pt-3">
           <Link
             to="/"
             className="inline-flex items-center gap-2 text-base font-semibold text-[#2B2F45]"

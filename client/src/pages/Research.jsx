@@ -10,7 +10,7 @@ function Research() {
   return (
     <main className="min-h-screen bg-[#DCE3F0] px-5 py-8 text-[#2B2F45] sm:py-12">
       <div className="mx-auto w-full max-w-2xl">
-        <header className="flex flex-wrap items-center justify-between gap-3">
+        <header className="np-header -mx-5 mb-6 flex flex-wrap items-center justify-between gap-3 px-5 pb-3 pt-3">
           <Link
             to="/"
             className="inline-flex items-center gap-2 text-base font-semibold text-[#2B2F45]"

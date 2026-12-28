@@ -35,19 +35,19 @@ function Register() {
   }
 
   return (
-    <main className="flex min-h-screen items-center justify-center bg-[#DCE3F0] px-5 py-10 text-[#2B2F45]">
-      <div className="w-full max-w-sm">
-        <header className="mb-4 flex items-center justify-between gap-4">
-          <Link
-            to="/"
-            className="inline-flex items-center gap-2 text-base font-semibold text-[#2B2F45]"
-          >
-            <Logo className="h-8 w-8" />
-            <span>{t('app.name')}</span>
-          </Link>
-          <LanguageToggle />
-        </header>
+    <main className="min-h-screen bg-[#DCE3F0] px-5 py-8 text-[#2B2F45]">
+      <header className="np-header -mx-5 mb-6 flex items-center justify-between gap-4 px-5 pb-3 pt-3">
+        <Link
+          to="/"
+          className="inline-flex items-center gap-2 text-base font-semibold text-[#2B2F45]"
+        >
+          <Logo className="h-8 w-8" />
+          <span>{t('app.name')}</span>
+        </Link>
+        <LanguageToggle />
+      </header>
 
+      <div className="mx-auto flex w-full max-w-sm min-h-[60vh] items-center">
         <form
           onSubmit={handleSubmit}
           className="w-full rounded-2xl border border-[#B9C3D8] bg-[#DCE3F0] p-6 text-[#2B2F45] shadow-[-8px_-8px_16px_#F4F7FD,8px_8px_16px_#B9C3D8] sm:p-8"

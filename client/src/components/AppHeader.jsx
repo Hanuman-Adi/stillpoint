@@ -48,15 +48,17 @@ function AppHeader({ researchId, onInfoOpenChange }) {
   )
 
   return (
-    <>
+    /* Sticky on every size: translucent blur surface with a soft bottom
+       shadow and no border. Pages add their own padding above content. */
+    <header className="np-header -mx-5 px-5 pb-3 pt-3">
       {/* Phone: compact single row (unchanged layout). */}
-      <header className="flex flex-wrap items-center justify-between gap-3 lg:hidden">
+      <div className="flex flex-wrap items-center justify-between gap-3 lg:hidden">
         {brand}
         {controls}
-      </header>
+      </div>
 
       {/* Desktop: top navigation bar. */}
-      <header className="np-inset mt-2 hidden items-center justify-between gap-6 px-6 py-3 lg:flex">
+      <div className="hidden items-center justify-between gap-6 lg:flex">
         {brand}
         <nav aria-label="Stillpoint" className="flex items-center gap-2">
           {NAV_LINKS.map((link) => {
@@ -76,8 +78,8 @@ function AppHeader({ researchId, onInfoOpenChange }) {
           })}
         </nav>
         {controls}
-      </header>
-    </>
+      </div>
+    </header>
   )
 }
 
