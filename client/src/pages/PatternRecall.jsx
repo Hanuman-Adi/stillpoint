@@ -83,7 +83,10 @@ function MirrorPathBoard({ puzzle, phase, selectedDot, paused, onSelectDot, t })
   }, [path])
 
   return (
-    <div className="np-inset mx-auto mt-4 w-full max-w-[360px] p-3 sm:max-w-[400px] sm:p-4">
+    <div
+      className="np-inset mx-auto mt-3 w-full p-2.5 sm:p-3.5"
+      style={{ maxWidth: 'min(380px, calc(100dvh - 15rem))' }}
+    >
       <style>{RAY_CSS}</style>
       <svg
         viewBox={`0 0 ${viewSize} ${viewSize}`}

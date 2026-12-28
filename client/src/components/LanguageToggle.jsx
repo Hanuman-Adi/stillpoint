@@ -3,15 +3,15 @@ import { useLanguage } from '../LanguageContext'
 function LanguageToggle() {
   const { lang, setLanguage, t } = useLanguage()
   const buttonBase =
-    'min-h-[36px] min-w-[34px] rounded-full px-2.5 py-1 text-sm font-semibold leading-none transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#6F5B7E]'
-  const active = 'bg-[#6F5B7E] text-white'
-  const idle = 'bg-white text-[#2F3033] hover:bg-[#EEE8F2]'
+    'min-h-[36px] min-w-[34px] rounded-full px-2.5 py-1 text-sm font-bold leading-none transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#2A9D8F]'
+  const active = 'bg-[#F6A623] text-[#3A2E2A]'
+  const idle = 'bg-[#FFFBF2] text-[#3A2E2A] hover:bg-[#FBDAC2]'
 
   return (
     <div
       role="group"
       aria-label={t('lang.label')}
-      className="inline-flex shrink-0 items-center gap-0.5 rounded-full border border-[#D9D4C8] bg-[#FFFFFF] p-1"
+      className="inline-flex shrink-0 items-center gap-0.5 rounded-full border-2 border-[#7A5C48] bg-[#FFFBF2] p-1"
     >
       <button
         type="button"

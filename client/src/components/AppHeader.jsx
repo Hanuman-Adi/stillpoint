@@ -41,7 +41,7 @@ function AppHeader({ researchId, onInfoOpenChange }) {
   const brand = (
     <Link
       to={loggedIn ? '/home' : '/'}
-      className="inline-flex min-h-[44px] items-center gap-2.5 text-lg font-bold text-[#2F3033]"
+      className="inline-flex min-h-[44px] items-center gap-2.5 text-lg font-bold text-[#3A2E2A]"
     >
       <Logo className="h-9 w-9 shrink-0" />
       <span>{t('app.name')}</span>
@@ -50,8 +50,8 @@ function AppHeader({ researchId, onInfoOpenChange }) {
 
   const navLinkClass = (active) =>
     active
-      ? 'inline-flex min-h-[44px] items-center rounded-full bg-[#6F5B7E] px-4 py-2 text-sm font-semibold text-white'
-      : 'inline-flex min-h-[44px] items-center rounded-full px-4 py-2 text-sm font-semibold text-[#2F3033] hover:bg-[#EEE8F2]'
+      ? 'inline-flex min-h-[44px] items-center rounded-full border-2 border-[#7A5C48] bg-[#F6A623] px-4 py-2 text-sm font-bold text-[#3A2E2A]'
+      : 'inline-flex min-h-[44px] items-center rounded-full px-4 py-2 text-sm font-bold text-[#3A2E2A] hover:bg-[#FBDAC2]'
 
   // Inside games: show Back, optional "i" research popup button, and म/EN only
   if (isGame) {
