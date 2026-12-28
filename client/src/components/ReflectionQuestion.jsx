@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { MOODS } from '../dailyChallenge'
 import { saveGameMood } from '../gameSessions'
 
-function ReflectionQuestion({ sessionId }) {
+function ReflectionQuestion({ sessionId, onSaved }) {
   const [mood, setMood] = useState(null)
   const [status, setStatus] = useState('idle')
   const [error, setError] = useState('')
@@ -16,6 +16,7 @@ function ReflectionQuestion({ sessionId }) {
     try {
       await saveGameMood(sessionId, option)
       setStatus('saved')
+      onSaved?.(option)
     } catch (err) {
       setStatus('error')
       setError(err.message || 'Could not save your reflection.')

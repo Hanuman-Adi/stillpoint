@@ -137,8 +137,11 @@ function BreathingPause({
   eyebrow = 'Breathing pause',
   hint = 'The next round starts automatically when the timer ends.',
   paused = false,
+  lockDuration = false,
 }) {
-  const [duration, setDuration] = useState(() => initialDuration(seconds))
+  const [duration, setDuration] = useState(() =>
+    lockDuration ? Math.max(1, Math.round(seconds)) : initialDuration(seconds),
+  )
   const [elapsedMs, setElapsedMs] = useState(0)
   const [session, setSession] = useState(0)
   const startRef = useRef(Date.now())
@@ -225,31 +228,33 @@ function BreathingPause({
         Breathe comfortably. Stop if dizzy.
       </p>
 
-      <div className="mt-5 grid grid-cols-2 gap-2" role="group" aria-label="Session length">
-        {DURATIONS.map((option) => {
-          const active = duration === option.seconds
-          return (
-            <button
-              key={option.seconds}
-              type="button"
-              aria-pressed={active}
-              onClick={() => chooseDuration(option.seconds)}
-              className={
-                active
-                  ? 'rounded-xl border border-teal-400 bg-teal-500/15 px-3 py-2.5 text-center text-slate-100 transition'
-                  : 'rounded-xl border border-slate-700 px-3 py-2.5 text-center text-slate-300 transition hover:border-slate-500 hover:bg-slate-950/60'
-              }
-            >
-              <span className="block text-base font-semibold">{option.label}</span>
-              <span
-                className={`mt-0.5 block text-xs ${active ? 'text-teal-200' : 'text-slate-500'}`}
+      {!lockDuration && (
+        <div className="mt-5 grid grid-cols-2 gap-2" role="group" aria-label="Session length">
+          {DURATIONS.map((option) => {
+            const active = duration === option.seconds
+            return (
+              <button
+                key={option.seconds}
+                type="button"
+                aria-pressed={active}
+                onClick={() => chooseDuration(option.seconds)}
+                className={
+                  active
+                    ? 'rounded-xl border border-teal-400 bg-teal-500/15 px-3 py-2.5 text-center text-slate-100 transition'
+                    : 'rounded-xl border border-slate-700 px-3 py-2.5 text-center text-slate-300 transition hover:border-slate-500 hover:bg-slate-950/60'
+                }
               >
-                {option.breaths}
-              </span>
-            </button>
-          )
-        })}
-      </div>
+                <span className="block text-base font-semibold">{option.label}</span>
+                <span
+                  className={`mt-0.5 block text-xs ${active ? 'text-teal-200' : 'text-slate-500'}`}
+                >
+                  {option.breaths}
+                </span>
+              </button>
+            )
+          })}
+        </div>
+      )}
 
       <div className="mt-5">
         <div className="flex items-center justify-between text-sm text-slate-400">

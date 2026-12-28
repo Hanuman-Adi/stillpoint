@@ -53,6 +53,25 @@ export function currentStreak(sessions, today = localDay(new Date())) {
   return streak
 }
 
+// Seven calendar days ending today, oldest first, with local play markers.
+export function streakWeek(sessions, today = localDay(new Date())) {
+  const days = playDays(sessions)
+  const weekdays = ['S', 'M', 'T', 'W', 'T', 'F', 'S']
+
+  return Array.from({ length: 7 }, (_, index) => {
+    const day = addLocalDays(today, index - 6)
+    const [year, month, date] = day.split('-').map(Number)
+    const localDate = new Date(year, month - 1, date)
+    return {
+      day,
+      dayNumber: date,
+      weekday: weekdays[localDate.getDay()],
+      played: days.has(day),
+      isToday: day === today,
+    }
+  })
+}
+
 export const POINTS_PER_GAME = 10
 
 export function totalPoints(sessions) {
