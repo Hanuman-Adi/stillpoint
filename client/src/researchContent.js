@@ -1,47 +1,32 @@
 // Offline research notes shown on /research and in each game's info overlay.
-export const RESEARCH_DISCLAIMER =
-  'You can improve at these tasks with practice. Wider real-life benefit is not proven. Not medical advice.'
+// Copy lives in translations.js under these keys.
+export const RESEARCH_DISCLAIMER_KEY = 'research.disclaimer'
 
 export const RESEARCH_SECTIONS = [
   {
     id: 'colour-focus',
-    title: 'Colour Focus',
-    paragraphs: [
-      'Colour Focus is based on the Stroop task (J. R. Stroop, 1935).',
-      'In the game, you name the ink colour of a word while ignoring what the word says.',
-    ],
+    titleKey: 'research.colour-focus.title',
+    paragraphKeys: ['research.colour-focus.0', 'research.colour-focus.1'],
   },
   {
     id: 'pattern-recall',
-    title: 'Pattern Recall',
-    paragraphs: [
-      'Pattern Recall is similar to the Corsi block memory task.',
-      'You watch a sequence of tiles flash, then tap the tiles in the same order.',
-    ],
+    titleKey: 'research.pattern-recall.title',
+    paragraphKeys: ['research.pattern-recall.0', 'research.pattern-recall.1'],
   },
   {
     id: 'calm-math',
-    title: 'Calm Math Sprint',
-    paragraphs: [
-      'Calm Math Sprint is mental arithmetic practice.',
-      'You solve short sums and choose the answer that fits.',
-    ],
+    titleKey: 'research.calm-math.title',
+    paragraphKeys: ['research.calm-math.0', 'research.calm-math.1'],
   },
   {
     id: 'tower-streams',
-    title: 'Tower Streams',
-    paragraphs: [
-      'Tower Streams is planning and decision practice.',
-      'You choose paths and where to send troops as the island changes.',
-    ],
+    titleKey: 'research.tower-streams.title',
+    paragraphKeys: ['research.tower-streams.0', 'research.tower-streams.1'],
   },
   {
     id: 'breathing',
-    title: 'Breathing',
-    paragraphs: [
-      'Fincham et al., 2023, Scientific Reports, studied breathwork and stress.',
-      'Our short pause was not tested.',
-    ],
+    titleKey: 'research.breathing.title',
+    paragraphKeys: ['research.breathing.0', 'research.breathing.1'],
   },
 ]
 

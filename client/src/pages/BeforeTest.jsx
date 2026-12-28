@@ -3,10 +3,12 @@ import { Navigate, useNavigate, useParams } from 'react-router-dom'
 import { api, clearToken, getToken } from '../api'
 import AppHeader from '../components/AppHeader'
 import { QUESTIONS, RATINGS } from '../assessmentQuestions'
+import { useLanguage } from '../LanguageContext'
 import { SKILLS } from '../skills'
 
 function BeforeTest() {
   const navigate = useNavigate()
+  const { t } = useLanguage()
   const { skill: skillParam } = useParams()
   const skill = SKILLS.find(
     (item) => item.toLowerCase() === String(skillParam).toLowerCase(),
@@ -71,40 +73,36 @@ function BeforeTest() {
   }
 
   return (
-    <main className="min-h-screen bg-slate-950 px-5 py-8 text-slate-100 sm:py-12">
+    <main className="min-h-screen bg-[#F4F8F4] px-5 py-8 text-[#18392B] sm:py-12">
       <div className="mx-auto flex min-h-[calc(100vh-4rem)] w-full max-w-md flex-col">
         <AppHeader />
 
         <section className="mt-8 flex flex-1 flex-col">
-          <div className="flex items-center justify-between gap-3 text-sm text-slate-400">
-            <span>Before test · {skill}</span>
+          <div className="flex items-center justify-between gap-3 text-sm text-[#5E7A6B]">
+            <span>{t('before.label', { skill })}</span>
             <span>
-              Question {step + 1} of {QUESTIONS.length}
+              {t('common.questionOf', { current: step + 1, total: QUESTIONS.length })}
             </span>
           </div>
 
-          <div className="mt-3 h-2 w-full overflow-hidden rounded-full bg-slate-800">
+          <div className="mt-3 h-2 w-full overflow-hidden rounded-full bg-[#E3EEE6]">
             <div
-              className="h-full rounded-full bg-teal-500 transition-all"
+              className="h-full rounded-full bg-[#2E7D5B] transition-all"
               style={{ width: `${((step + 1) / QUESTIONS.length) * 100}%` }}
             />
           </div>
 
           <div className="mt-8 flex-1">
-            <p className="text-sm font-medium uppercase tracking-[0.2em] text-teal-400">
-              {question.label}
-            </p>
-            <h1 className="mt-3 text-3xl font-semibold leading-tight tracking-tight sm:text-4xl">
-              {question.prompt}
+            <p className="text-sm font-semibold text-[#2E7D5B]">{t(question.label)}</p>
+            <h1 className="mt-3 text-3xl font-semibold leading-tight text-[#18392B] sm:text-4xl">
+              {t(question.prompt)}
             </h1>
-            <p className="mt-3 text-sm text-slate-400">
-              Rate from 1 (not at all) to 5 (very much).
-            </p>
+            <p className="mt-3 text-sm text-[#5E7A6B]">{t('before.rate')}</p>
 
             {error && (
               <p
                 role="alert"
-                className="mt-4 rounded-lg border border-red-900 bg-red-950/60 px-3 py-2 text-sm text-red-300"
+                className="mt-4 rounded-lg border border-[#E3B8B8] bg-[#FDF0F0] px-3 py-2 text-sm text-[#8B2E2E]"
               >
                 {error}
               </p>
@@ -122,20 +120,20 @@ function BeforeTest() {
                     aria-pressed={isSelected}
                     className={`flex min-h-16 w-full items-center gap-4 rounded-2xl border px-4 py-3 text-left text-lg font-medium transition active:scale-[0.99] ${
                       isSelected
-                        ? 'border-teal-400 bg-teal-500/15 text-teal-100'
-                        : 'border-slate-800 bg-slate-900 text-slate-200 hover:border-slate-600'
+                        ? 'border-[#2E7D5B] bg-[#EAF3ED] text-[#18392B]'
+                        : 'border-[#DCE9DF] bg-white text-[#18392B] hover:border-[#2E7D5B]'
                     }`}
                   >
                     <span
                       className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-xl font-bold ${
                         isSelected
-                          ? 'bg-teal-400 text-slate-950'
-                          : 'bg-slate-800 text-slate-100'
+                          ? 'bg-[#2E7D5B] text-white'
+                          : 'bg-[#F1F8F3] text-[#18392B]'
                       }`}
                     >
                       {rating.value}
                     </span>
-                    <span>{rating.label}</span>
+                    <span>{t(rating.label)}</span>
                   </button>
                 )
               })}
@@ -147,17 +145,17 @@ function BeforeTest() {
               type="button"
               onClick={goBack}
               disabled={saving}
-              className="flex-1 rounded-xl border border-slate-700 px-4 py-4 text-base font-semibold text-slate-200 transition hover:border-slate-500 hover:bg-slate-900 disabled:opacity-60"
+              className="flex-1 rounded-xl border border-[#CFE0D5] bg-white px-4 py-4 text-base font-semibold text-[#18392B] transition hover:border-[#2E7D5B] hover:bg-[#F1F8F3] disabled:opacity-60"
             >
-              Back
+              {t('common.back')}
             </button>
             <button
               type="button"
               onClick={goNext}
               disabled={!selected || saving}
-              className="flex-[2] rounded-xl bg-teal-500 px-4 py-4 text-base font-semibold text-slate-950 transition hover:bg-teal-400 disabled:cursor-not-allowed disabled:opacity-40"
+              className="flex-[2] rounded-xl bg-[#2E7D5B] px-4 py-4 text-base font-semibold text-white transition hover:bg-[#25684B] disabled:cursor-not-allowed disabled:opacity-40"
             >
-              {saving ? 'Saving...' : isLast ? 'Finish' : 'Next'}
+              {saving ? t('common.saving') : isLast ? t('common.finish') : t('common.next')}
             </button>
           </div>
         </section>

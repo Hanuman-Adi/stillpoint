@@ -13,82 +13,85 @@ import {
   QUESTION_SECONDS,
   TOTAL_QUESTIONS,
 } from '../games/calmMathLogic'
+import { useLanguage } from '../LanguageContext'
 
 const FEEDBACK_MS = 900
 
 function Intro({ onStart }) {
+  const { t } = useLanguage()
+
   return (
-    <section className="mt-8 rounded-2xl border border-slate-800 bg-slate-900 p-6 shadow-xl sm:p-8">
-      <p className="text-xs font-medium uppercase tracking-[0.2em] text-teal-400">
-        Calm Math Sprint
-      </p>
-      <h1 className="mt-3 text-3xl font-semibold tracking-tight">Ten quick sums</h1>
-      <ul className="mt-5 space-y-3 text-base leading-7 text-slate-300">
-        <li>10 questions, 4 choices each, 15 seconds per question.</li>
-        <li>Level 1 is add and subtract, level 2 multiply and divide, level 3 two steps in the right order.</li>
-        <li>Three correct in a row moves you up. Two wrong in a row offers a slow breath.</li>
+    <section className="mt-8 rounded-2xl border border-[#DCE9DF] bg-white p-6 text-[#18392B] shadow-[0_10px_30px_rgba(24,57,43,0.06)] sm:p-8">
+      <p className="text-sm font-semibold text-[#2E7D5B]">Calm Math Sprint</p>
+      <h1 className="mt-2 text-3xl font-semibold text-[#18392B]">{t('calmMath.intro.title')}</h1>
+      <ul className="mt-5 space-y-3 text-base leading-7 text-[#3C5A4B]">
+        <li>{t('calmMath.intro.1')}</li>
+        <li>{t('calmMath.intro.2')}</li>
+        <li>{t('game.rules.threeUp')}</li>
       </ul>
       <button
         type="button"
         onClick={onStart}
-        className="mt-6 w-full rounded-xl bg-teal-500 px-4 py-4 text-lg font-semibold text-slate-950 transition hover:bg-teal-400"
+        className="mt-6 w-full rounded-xl bg-[#2E7D5B] px-4 py-4 text-lg font-semibold text-white transition hover:bg-[#25684B]"
       >
-        Start game
+        {t('game.start')}
       </button>
     </section>
   )
 }
 
-function getKindMessage(accuracy) {
-  if (accuracy >= 75) return 'Steady mind, sharp sums. Lovely session.'
-  if (accuracy >= 50) return 'Good effort. Each question is building your calm.'
-  return 'You stayed with it. That is what matters most.'
+function getKindMessage(accuracy, t) {
+  if (accuracy >= 75) return t('calmMath.kind.high')
+  if (accuracy >= 50) return t('calmMath.kind.mid')
+  return t('calmMath.kind.low')
 }
 
 function ResultScreen({ state, saveStatus, onRetry, sessionId }) {
+  const { t } = useLanguage()
+
   return (
-    <section className="mt-8 rounded-2xl border border-slate-800 bg-slate-900 p-6 text-center shadow-xl sm:p-8">
-      <p className="text-xs font-medium uppercase tracking-[0.2em] text-teal-400">
-        Calm Math Sprint complete
-      </p>
-      <h1 className="mt-3 text-3xl font-semibold tracking-tight">A wonderful session</h1>
-      <p className="mt-3 text-base leading-7 text-slate-300">{getKindMessage(state.accuracy)}</p>
+    <section className="mt-8 rounded-2xl border border-[#DCE9DF] bg-white p-6 text-center text-[#18392B] shadow-[0_10px_30px_rgba(24,57,43,0.06)] sm:p-8">
+      <p className="text-sm font-semibold text-[#2E7D5B]">{t('game.complete.calm-math')}</p>
+      <h1 className="mt-2 text-3xl font-semibold text-[#18392B]">{t('game.result.title')}</h1>
+      <p className="mt-3 text-base leading-7 text-[#3C5A4B]">{getKindMessage(state.accuracy, t)}</p>
 
       <div className="mt-6 grid grid-cols-2 gap-3">
-        <div className="rounded-xl border border-slate-800 bg-slate-950/60 p-4">
-          <p className="text-xs font-medium uppercase tracking-[0.15em] text-slate-500">Accuracy</p>
-          <p className="mt-1 text-3xl font-semibold text-teal-300">{state.accuracy}%</p>
+        <div className="rounded-xl border border-[#DCE9DF] bg-[#F8FBF8] p-4">
+          <p className="text-xs font-medium text-[#5E7A6B]">{t('common.accuracy')}</p>
+          <p className="mt-1 text-3xl font-semibold text-[#2E7D5B]">{state.accuracy}%</p>
         </div>
-        <div className="rounded-xl border border-slate-800 bg-slate-950/60 p-4">
-          <p className="text-xs font-medium uppercase tracking-[0.15em] text-slate-500">Best level</p>
-          <p className="mt-1 text-3xl font-semibold text-teal-300">{state.bestLevel}</p>
+        <div className="rounded-xl border border-[#DCE9DF] bg-[#F8FBF8] p-4">
+          <p className="text-xs font-medium text-[#5E7A6B]">{t('common.bestLevel')}</p>
+          <p className="mt-1 text-3xl font-semibold text-[#2E7D5B]">{state.bestLevel}</p>
         </div>
-        <div className="rounded-xl border border-slate-800 bg-slate-950/60 p-4">
-          <p className="text-xs font-medium uppercase tracking-[0.15em] text-slate-500">Time</p>
-          <p className="mt-1 text-3xl font-semibold text-teal-300">{state.durationSec}s</p>
+        <div className="rounded-xl border border-[#DCE9DF] bg-[#F8FBF8] p-4">
+          <p className="text-xs font-medium text-[#5E7A6B]">{t('common.time')}</p>
+          <p className="mt-1 text-3xl font-semibold text-[#2E7D5B]">{state.durationSec}s</p>
         </div>
-        <div className="rounded-xl border border-slate-800 bg-slate-950/60 p-4">
-          <p className="text-xs font-medium uppercase tracking-[0.15em] text-slate-500">Pauses</p>
-          <p className="mt-1 text-3xl font-semibold text-teal-300">{state.pauses}</p>
+        <div className="rounded-xl border border-[#DCE9DF] bg-[#F8FBF8] p-4">
+          <p className="text-xs font-medium text-[#5E7A6B]">{t('common.pauses')}</p>
+          <p className="mt-1 text-3xl font-semibold text-[#2E7D5B]">{state.pauses}</p>
         </div>
       </div>
 
       <div className="mt-4 min-h-6" aria-live="polite">
         {saveStatus === 'saving' && (
-          <p className="text-sm text-slate-400">Saving your result...</p>
+          <p className="text-sm text-[#5E7A6B]">{t('common.savingResult')}</p>
         )}
-        {saveStatus === 'saved' && <p className="text-sm text-teal-300">Result saved.</p>}
+        {saveStatus === 'saved' && (
+          <p className="text-sm text-[#2E7D5B]">{t('common.resultSaved')}</p>
+        )}
         {saveStatus === 'error' && (
           <div className="space-y-2">
-            <p role="alert" className="text-sm text-amber-300">
-              We couldn't save your result.
+            <p role="alert" className="text-sm text-[#8B2E2E]">
+              {t('common.couldNotSave')}
             </p>
             <button
               type="button"
               onClick={onRetry}
-              className="rounded-lg border border-slate-700 px-4 py-2 text-sm font-medium text-slate-200 transition hover:border-slate-500 hover:bg-slate-800"
+              className="rounded-lg border border-[#CFE0D5] bg-white px-4 py-2 text-sm font-medium text-[#18392B] transition hover:border-[#2E7D5B] hover:bg-[#F1F8F3]"
             >
-              Try again
+              {t('common.tryAgain')}
             </button>
           </div>
         )}
@@ -98,9 +101,9 @@ function ResultScreen({ state, saveStatus, onRetry, sessionId }) {
 
       <Link
         to="/home"
-        className="mt-6 block w-full rounded-xl bg-teal-500 px-4 py-4 text-center text-lg font-semibold text-slate-950 transition hover:bg-teal-400"
+        className="mt-6 block w-full rounded-xl bg-[#2E7D5B] px-4 py-4 text-center text-lg font-semibold text-white transition hover:bg-[#25684B]"
       >
-        Back to home
+        {t('common.backToHome')}
       </Link>
     </section>
   )
@@ -108,6 +111,7 @@ function ResultScreen({ state, saveStatus, onRetry, sessionId }) {
 
 function CalmMath() {
   const navigate = useNavigate()
+  const { t } = useLanguage()
   const [state, dispatch] = useReducer(calmMathReducer, initialCalmMathState)
   const [saveStatus, setSaveStatus] = useState('idle')
   const [sessionId, setSessionId] = useState(null)
@@ -167,7 +171,7 @@ function CalmMath() {
   const timerPercent = (state.timeLeft / QUESTION_SECONDS) * 100
 
   return (
-    <main className="min-h-screen bg-slate-950 px-5 py-8 text-slate-100 sm:py-12">
+    <main className="min-h-screen bg-[#F4F8F4] px-5 py-8 text-[#18392B] sm:py-12">
       <div className="mx-auto w-full max-w-md">
         <AppHeader researchId="calm-math" onInfoOpenChange={setInfoOpen} />
 
@@ -194,29 +198,30 @@ function CalmMath() {
           <section className="mt-8">
             <div className="flex items-end justify-between gap-4">
               <div>
-                <p className="text-xs font-medium uppercase tracking-[0.2em] text-teal-400">
-                  Calm Math Sprint
-                </p>
-                <h1 className="mt-1 text-2xl font-semibold tracking-tight">
-                  Question {state.index + 1} of {TOTAL_QUESTIONS}
+                <p className="text-sm font-semibold text-[#2E7D5B]">Calm Math Sprint</p>
+                <h1 className="mt-1 text-2xl font-semibold text-[#18392B]">
+                  {t('common.questionOf', {
+                    current: state.index + 1,
+                    total: TOTAL_QUESTIONS,
+                  })}
                 </h1>
               </div>
-              <div className="rounded-xl border border-slate-800 bg-slate-900 px-3.5 py-2 text-right">
-                <p className="text-xs uppercase tracking-wider text-slate-500">Level</p>
-                <p className="text-xl font-semibold text-teal-300">{state.level}</p>
+              <div className="rounded-xl border border-[#DCE9DF] bg-white px-3.5 py-2 text-right">
+                <p className="text-xs text-[#5E7A6B]">{t('common.level')}</p>
+                <p className="text-xl font-semibold text-[#2E7D5B]">{state.level}</p>
               </div>
             </div>
 
-            <div className="mt-4 h-2 overflow-hidden rounded-full bg-slate-800">
+            <div className="mt-4 h-2 overflow-hidden rounded-full bg-[#E3EEE6]">
               <div
                 className={`h-full rounded-full transition-all duration-1000 ${
-                  state.timeLeft <= 5 ? 'bg-amber-400' : 'bg-teal-500'
+                  state.timeLeft <= 5 ? 'bg-[#F4B23E]' : 'bg-[#2E7D5B]'
                 }`}
                 style={{ width: `${timerPercent}%` }}
               />
             </div>
-            <p className="mt-1.5 text-right text-sm text-slate-500">
-              {state.timeLeft}s left
+            <p className="mt-1.5 text-right text-sm text-[#70897B]">
+              {t('calmMath.timeLeft', { seconds: state.timeLeft })}
             </p>
 
             <div
@@ -225,20 +230,24 @@ function CalmMath() {
               className="mt-4 flex min-h-8 items-center justify-center text-center"
             >
               {state.phase === 'feedback' && state.feedback === 'correct' && (
-                <p className="text-lg font-medium text-teal-300">Correct! Well done.</p>
+                <p className="text-lg font-medium text-[#2E7D5B]">
+                  {t('game.feedback.correct')}
+                </p>
               )}
               {state.phase === 'feedback' && state.feedback === 'wrong' && (
-                <p className="text-lg font-medium text-amber-300">
-                  Not this time — take it gently.
+                <p className="text-lg font-medium text-[#8B2E2E]">
+                  {t('game.feedback.wrong')}
                 </p>
               )}
               {state.phase === 'feedback' && state.feedback === 'timeout' && (
-                <p className="text-lg font-medium text-amber-300">Time's up. Moving on.</p>
+                <p className="text-lg font-medium text-[#7A5210]">
+                  {t('game.feedback.timeout')}
+                </p>
               )}
             </div>
 
-            <div className="mt-4 rounded-2xl border border-slate-800 bg-slate-900 p-8 text-center shadow-xl">
-              <p className="text-4xl font-semibold tracking-tight text-slate-100 sm:text-5xl">
+            <div className="mt-4 rounded-2xl border border-[#DCE9DF] bg-white p-8 text-center shadow-[0_10px_30px_rgba(24,57,43,0.06)]">
+              <p className="text-4xl font-semibold text-[#18392B] sm:text-5xl">
                 {state.question.text}
               </p>
             </div>
@@ -248,14 +257,14 @@ function CalmMath() {
                 const answered = state.phase === 'feedback'
                 const base = 'rounded-xl border px-4 py-5 text-2xl font-semibold transition'
                 let look =
-                  'border-slate-700 bg-slate-800 text-slate-100 hover:border-slate-500 hover:bg-slate-700 active:scale-95 cursor-pointer'
+                  'border-[#CFE0D5] bg-white text-[#18392B] hover:border-[#2E7D5B] hover:bg-[#F1F8F3] active:scale-95 cursor-pointer'
 
                 if (answered && option === state.question.answer) {
-                  look = 'border-teal-300 bg-teal-300 text-slate-950'
+                  look = 'border-[#2E7D5B] bg-[#2E7D5B] text-white'
                 } else if (answered && option === state.selected) {
-                  look = 'border-rose-300 bg-rose-400/80 text-slate-950'
+                  look = 'border-[#E3B8B8] bg-[#F7DADA] text-[#5B1E1E]'
                 } else if (answered) {
-                  look = 'border-slate-800 bg-slate-900 text-slate-500'
+                  look = 'border-[#DCE9DF] bg-[#F8FBF8] text-[#8AA096]'
                 }
 
                 return (
@@ -272,8 +281,8 @@ function CalmMath() {
               })}
             </div>
 
-            <p className="mt-5 text-center text-sm text-slate-500">
-              Pick the answer. Three in a row moves you up a level.
+            <p className="mt-5 text-center text-sm text-[#5E7A6B]">
+              {t('calmMath.instruction')}
             </p>
           </section>
         )}

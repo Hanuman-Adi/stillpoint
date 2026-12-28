@@ -1,12 +1,13 @@
 import { useEffect, useRef, useState } from 'react'
+import { useLanguage } from '../LanguageContext'
 
 const PHASE_MS = 5000 // 5s in + 5s out = one 10s breath (6 breaths per minute)
 const CYCLE_MS = PHASE_MS * 2
 const TICK_MS = 100
 
 const DURATIONS = [
-  { seconds: 30, label: '30 seconds', breaths: '3 breaths' },
-  { seconds: 60, label: '1 minute', breaths: '6 breaths' },
+  { seconds: 30, labelKey: 'breathing.duration.30', breathsKey: 'breathing.breaths.3' },
+  { seconds: 60, labelKey: 'breathing.duration.60', breathsKey: 'breathing.breaths.6' },
 ]
 
 const OUTER_ANGLES = [0, 45, 90, 135, 180, 225, 270, 315]
@@ -42,17 +43,17 @@ function Flower({ inhale, animKey, paused }) {
       <svg viewBox="0 0 200 200" className="h-full w-full overflow-visible" role="presentation">
         <defs>
           <radialGradient id="tc-flower-glow" cx="50%" cy="54%" r="50%">
-            <stop offset="0%" stopColor="#14b8a6" stopOpacity="0.32" />
-            <stop offset="100%" stopColor="#14b8a6" stopOpacity="0" />
+            <stop offset="0%" stopColor="#2E7D5B" stopOpacity="0.22" />
+            <stop offset="100%" stopColor="#2E7D5B" stopOpacity="0" />
           </radialGradient>
           <linearGradient id="tc-petal" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor="#5eead4" />
-            <stop offset="55%" stopColor="#14b8a6" />
-            <stop offset="100%" stopColor="#0f766e" />
+            <stop offset="0%" stopColor="#8FC9AA" />
+            <stop offset="55%" stopColor="#4E9C79" />
+            <stop offset="100%" stopColor="#2E7D5B" />
           </linearGradient>
           <linearGradient id="tc-petal-inner" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor="#ccfbf1" />
-            <stop offset="100%" stopColor="#2dd4bf" />
+            <stop offset="0%" stopColor="#E8F5EC" />
+            <stop offset="100%" stopColor="#8FC9AA" />
           </linearGradient>
         </defs>
 
@@ -72,9 +73,9 @@ function Flower({ inhale, animKey, paused }) {
               key={`outer-${angle}`}
               d="M100 108 C 82 86, 82 52, 100 26 C 118 52, 118 86, 100 108 Z"
               fill="url(#tc-petal)"
-              stroke="#99f6e4"
+              stroke="#D7EBDD"
               strokeWidth="1.4"
-              strokeOpacity="0.5"
+              strokeOpacity="0.7"
               transform={`rotate(${angle} 100 108)`}
             />
           ))}
@@ -84,14 +85,14 @@ function Flower({ inhale, animKey, paused }) {
               d="M100 108 C 90 95, 90 74, 100 56 C 110 74, 110 95, 100 108 Z"
               fill="url(#tc-petal-inner)"
               fillOpacity="0.92"
-              stroke="#f0fdfa"
+              stroke="#FFFFFF"
               strokeWidth="1"
-              strokeOpacity="0.45"
+              strokeOpacity="0.55"
               transform={`rotate(${angle} 100 108)`}
             />
           ))}
-          <circle cx="100" cy="108" r="13" fill="#fcd34d" stroke="#fef3c7" strokeWidth="2" />
-          <circle cx="96.5" cy="104" r="3.5" fill="#fffbeb" fillOpacity="0.75" />
+          <circle cx="100" cy="108" r="13" fill="#F4B23E" stroke="#FFF4D6" strokeWidth="2" />
+          <circle cx="96.5" cy="104" r="3.5" fill="#FFFBEB" fillOpacity="0.8" />
         </g>
 
         {/* Fixed guides outside the animated group: full-open boundary and smallest size. */}
@@ -101,8 +102,8 @@ function Flower({ inhale, animKey, paused }) {
           cy="108"
           r={FLOWER_OPEN_RADIUS}
           fill="none"
-          stroke="#14b8a6"
-          strokeOpacity="0.18"
+          stroke="#2E7D5B"
+          strokeOpacity="0.2"
           strokeWidth="7"
         />
         <circle
@@ -111,9 +112,9 @@ function Flower({ inhale, animKey, paused }) {
           cy="108"
           r={FLOWER_OPEN_RADIUS}
           fill="none"
-          stroke="#5eead4"
+          stroke="#2E7D5B"
           strokeWidth="2.2"
-          strokeOpacity="0.95"
+          strokeOpacity="0.85"
         />
         <circle
           data-guide="smallest"
@@ -121,8 +122,8 @@ function Flower({ inhale, animKey, paused }) {
           cy="108"
           r={FLOWER_SMALL_RADIUS}
           fill="none"
-          stroke="#94a3b8"
-          strokeOpacity="0.35"
+          stroke="#8AA096"
+          strokeOpacity="0.4"
           strokeWidth="1"
           strokeDasharray="3 4"
         />
@@ -134,11 +135,12 @@ function Flower({ inhale, animKey, paused }) {
 function BreathingPause({
   seconds = 30,
   onDone,
-  eyebrow = 'Breathing pause',
-  hint = 'The next round starts automatically when the timer ends.',
+  eyebrow,
+  hint,
   paused = false,
   lockDuration = false,
 }) {
+  const { t } = useLanguage()
   const [duration, setDuration] = useState(() =>
     lockDuration ? Math.max(1, Math.round(seconds)) : initialDuration(seconds),
   )
@@ -201,35 +203,35 @@ function BreathingPause({
   const breathNumber = Math.min(totalBreaths, Math.floor(clamped / CYCLE_MS) + 1)
   const secondsLeft = Math.max(0, Math.ceil((totalMs - clamped) / 1000))
   const progress = (clamped / totalMs) * 100
+  const eyebrowText = eyebrow ?? t('breathing.pause.eyebrow')
+  const hintText = hint ?? t('breathing.pause.hint')
 
   return (
     <section
-      aria-label="Breathing pause"
-      className="mt-8 rounded-2xl border border-slate-800 bg-slate-900 p-6 text-center shadow-xl sm:p-8"
+      aria-label={t('breathing.pause.aria')}
+      className="mt-8 rounded-2xl border border-[#DCE9DF] bg-white p-6 text-center text-[#18392B] shadow-[0_10px_30px_rgba(24,57,43,0.06)] sm:p-8"
     >
       <style>{FLOWER_CSS}</style>
 
-      <p className="text-xs font-medium uppercase tracking-[0.2em] text-teal-400">{eyebrow}</p>
-      <h1
-        className="mt-3 text-3xl font-semibold tracking-tight text-slate-100"
-        aria-live="polite"
-      >
-        {inhale ? 'Breathe in' : 'Breathe out'}
+      <p className="text-sm font-semibold text-[#2E7D5B]">{eyebrowText}</p>
+      <h1 className="mt-3 text-3xl font-semibold text-[#18392B]" aria-live="polite">
+        {inhale ? t('breathing.in') : t('breathing.out')}
       </h1>
 
       <Flower inhale={inhale} animKey={`${session}-${phaseIndex}`} paused={paused} />
 
-      <p className="mt-4 text-sm leading-6 text-slate-400">
-        Watch the flower open for 5 seconds as you breathe in, then close for 5 seconds as you
-        breathe out.
-      </p>
+      <p className="mt-4 text-sm leading-6 text-[#5E7A6B]">{t('breathing.flower')}</p>
 
-      <p className="mx-auto mt-4 w-fit rounded-full border border-amber-400/25 bg-amber-400/10 px-4 py-1.5 text-sm text-amber-100">
-        Breathe comfortably. Stop if dizzy.
+      <p className="mx-auto mt-4 w-fit rounded-full border border-[#F4B23E] bg-[#FFF7E6] px-4 py-1.5 text-sm text-[#18392B]">
+        {t('breathing.comfort')}
       </p>
 
       {!lockDuration && (
-        <div className="mt-5 grid grid-cols-2 gap-2" role="group" aria-label="Session length">
+        <div
+          className="mt-5 grid grid-cols-2 gap-2"
+          role="group"
+          aria-label={t('breathing.sessionLength')}
+        >
           {DURATIONS.map((option) => {
             const active = duration === option.seconds
             return (
@@ -240,15 +242,13 @@ function BreathingPause({
                 onClick={() => chooseDuration(option.seconds)}
                 className={
                   active
-                    ? 'rounded-xl border border-teal-400 bg-teal-500/15 px-3 py-2.5 text-center text-slate-100 transition'
-                    : 'rounded-xl border border-slate-700 px-3 py-2.5 text-center text-slate-300 transition hover:border-slate-500 hover:bg-slate-950/60'
+                    ? 'rounded-xl border border-[#2E7D5B] bg-[#EAF3ED] px-3 py-2.5 text-center text-[#18392B] transition'
+                    : 'rounded-xl border border-[#CFE0D5] bg-white px-3 py-2.5 text-center text-[#18392B] transition hover:border-[#2E7D5B] hover:bg-[#F1F8F3]'
                 }
               >
-                <span className="block text-base font-semibold">{option.label}</span>
-                <span
-                  className={`mt-0.5 block text-xs ${active ? 'text-teal-200' : 'text-slate-500'}`}
-                >
-                  {option.breaths}
+                <span className="block text-base font-semibold">{t(option.labelKey)}</span>
+                <span className={`mt-0.5 block text-xs ${active ? 'text-[#2E7D5B]' : 'text-[#70897B]'}`}>
+                  {t(option.breathsKey)}
                 </span>
               </button>
             )
@@ -257,22 +257,20 @@ function BreathingPause({
       )}
 
       <div className="mt-5">
-        <div className="flex items-center justify-between text-sm text-slate-400">
-          <span>
-            Breath {breathNumber} of {totalBreaths}
-          </span>
-          <span>{secondsLeft}s left</span>
+        <div className="flex items-center justify-between text-sm text-[#5E7A6B]">
+          <span>{t('breathing.breathOf', { current: breathNumber, total: totalBreaths })}</span>
+          <span>{t('breathing.secondsLeft', { seconds: secondsLeft })}</span>
         </div>
         <div
-          className="mt-2 h-2 overflow-hidden rounded-full bg-slate-800"
+          className="mt-2 h-2 overflow-hidden rounded-full bg-[#E3EEE6]"
           role="progressbar"
-          aria-label="Breathing pause progress"
+          aria-label={t('breathing.progress')}
           aria-valuemin={0}
           aria-valuemax={100}
           aria-valuenow={Math.round(progress)}
         >
           <div
-            className="h-full rounded-full bg-teal-500 transition-[width] duration-100 ease-linear"
+            className="h-full rounded-full bg-[#2E7D5B] transition-[width] duration-100 ease-linear"
             style={{ width: `${progress}%` }}
           />
         </div>
@@ -281,11 +279,11 @@ function BreathingPause({
       <button
         type="button"
         onClick={handleSkip}
-        className="mt-6 w-full rounded-xl border border-slate-700 px-4 py-3.5 font-semibold text-slate-200 transition hover:border-slate-500 hover:bg-slate-950/60"
+        className="mt-6 w-full rounded-xl border border-[#CFE0D5] bg-white px-4 py-3.5 font-semibold text-[#18392B] transition hover:border-[#2E7D5B] hover:bg-[#F1F8F3]"
       >
-        Skip pause
+        {t('breathing.skip')}
       </button>
-      <p className="mt-3 text-center text-sm text-slate-500">{hint}</p>
+      <p className="mt-3 text-center text-sm text-[#70897B]">{hintText}</p>
     </section>
   )
 }

@@ -16,28 +16,22 @@ const EMPTY_GUIDE = {
 }
 
 const GAME_TIPS = {
-  'colour-focus':
-    'Read the banner first: INK rounds ask for the swatch colour, and WORD rounds ask for the colour the word names.',
-  'calm-math':
-    'Take one step at a time: three correct in a row moves you up, and the timer is easier when you do not rush.',
-  'pattern-recall':
-    'Watch each tile flash in order and silently name its position before you tap the pattern back.',
-  'tower-streams':
-    'Capture nearby towers first so your troops travel a short, safe path.',
+  'colour-focus': 'guide.tip.colour-focus',
+  'calm-math': 'guide.tip.calm-math',
+  'pattern-recall': 'guide.tip.pattern-recall',
+  'tower-streams': 'guide.tip.tower-streams',
 }
 
 const SKILL_TIPS = {
-  Focus: 'Do one thing at a time and let distractions wait.',
-  Patience: 'Slow your breathing before you answer, not after.',
-  Memory: 'Repeat what you need to remember in small chunks.',
+  Focus: 'guide.tip.Focus',
+  Patience: 'guide.tip.Patience',
+  Memory: 'guide.tip.Memory',
 }
 
 const SKILL_MISSIONS = {
-  Focus:
-    'Pick one small task, put your phone out of reach for 5 minutes, and finish only that task.',
-  Patience:
-    'Next time you notice you are rushing today, pause for one slow breath before you answer or reply.',
-  Memory: 'Name three things you saw or did today, in order, without looking at notes.',
+  Focus: 'guide.mission.Focus',
+  Patience: 'guide.mission.Patience',
+  Memory: 'guide.mission.Memory',
 }
 
 export function loadGuide(today = localToday()) {
@@ -104,7 +98,8 @@ export function scoreSummary(todaySession, previousSession) {
       today,
       previous: null,
       delta: 0,
-      message: `Today's score is ${today}%. This is your first recorded score for this game, so there is no last-time score to compare.`,
+      messageKey: 'guide.score.first',
+      messageParams: { today },
     }
   }
 
@@ -117,7 +112,8 @@ export function scoreSummary(todaySession, previousSession) {
       today,
       previous,
       delta,
-      message: `Your score rose by ${delta} ${delta === 1 ? 'point' : 'points'} from last time: ${previous}% → ${today}%.`,
+      messageKey: delta === 1 ? 'guide.score.up.one' : 'guide.score.up.many',
+      messageParams: { delta, previous, today },
     }
   }
 
@@ -128,7 +124,8 @@ export function scoreSummary(todaySession, previousSession) {
       today,
       previous,
       delta,
-      message: `Your score dropped by ${drop} ${drop === 1 ? 'point' : 'points'} from last time: ${previous}% → ${today}%.`,
+      messageKey: drop === 1 ? 'guide.score.down.one' : 'guide.score.down.many',
+      messageParams: { delta: drop, previous, today },
     }
   }
 
@@ -137,7 +134,8 @@ export function scoreSummary(todaySession, previousSession) {
     today,
     previous,
     delta: 0,
-    message: `Your score is the same as last time: ${today}%.`,
+    messageKey: 'guide.score.same',
+    messageParams: { today },
   }
 }
 

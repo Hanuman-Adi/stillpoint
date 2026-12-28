@@ -1,1 +1,179 @@
 @import "tailwindcss";
+
+@layer base {
+  :root {
+    color-scheme: light;
+    /* Soft neumorphism palette */
+    --np-bg: #E8E8E8;
+    --np-highlight: #FFFFFF;
+    --np-shadow: #D0D0D0;
+    --np-text: #52525B;
+    --np-heading: #3F3F46;
+    --np-accent: #5B4BCF;
+    font-family: 'Mukta', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+  }
+
+  html {
+    background-color: var(--np-bg);
+  }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    background-color: var(--np-bg);
+    color: var(--np-text);
+    font-family: 'Mukta', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    color: var(--np-heading);
+  }
+
+  button,
+  input,
+  select,
+  textarea {
+    font: inherit;
+  }
+
+  button {
+    cursor: pointer;
+  }
+
+  button:disabled {
+    cursor: default;
+  }
+
+  /* Inputs sit pressed into the surface; labels live next to them in the pages. */
+  input,
+  select,
+  textarea {
+    border: 0;
+    border-radius: 14px;
+    background-color: var(--np-bg);
+    color: var(--np-text);
+    box-shadow: inset 4px 4px 8px var(--np-shadow), inset -4px -4px 8px var(--np-highlight);
+  }
+
+  input::placeholder,
+  textarea::placeholder {
+    color: #A1A1AA;
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--np-accent);
+    outline-offset: 2px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      transition-duration: 0.01ms !important;
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+    }
+  }
+}
+
+@layer components {
+  /* Raised card: light from the top-left, shadow to the bottom-right. */
+  .np-card {
+    border-radius: 24px;
+    background-color: var(--np-bg);
+    box-shadow: -8px -8px 16px var(--np-highlight), 8px 8px 16px var(--np-shadow);
+  }
+
+  /* Pressed-in surface for wells, steps and active states. */
+  .np-inset {
+    border-radius: 16px;
+    background-color: var(--np-bg);
+    box-shadow: inset 5px 5px 10px var(--np-shadow), inset -5px -5px 10px var(--np-highlight);
+  }
+
+  /* Pill button; sinks in for 150ms while pressed. */
+  .np-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    border: 0;
+    border-radius: 999px;
+    background-color: var(--np-bg);
+    color: var(--np-text);
+    font-weight: 600;
+    box-shadow: -6px -6px 12px var(--np-highlight), 6px 6px 12px var(--np-shadow);
+    transition: box-shadow 150ms ease, color 150ms ease, background-color 150ms ease;
+  }
+
+  .np-btn:hover {
+    color: var(--np-heading);
+  }
+
+  .np-btn:active {
+    box-shadow: inset 4px 4px 8px var(--np-shadow), inset -4px -4px 8px var(--np-highlight);
+  }
+
+  .np-btn:disabled {
+    opacity: 0.55;
+    box-shadow: none;
+  }
+
+  .np-btn--on {
+    box-shadow: inset 4px 4px 8px var(--np-shadow), inset -4px -4px 8px var(--np-highlight);
+    color: var(--np-accent);
+  }
+
+  .np-btn-primary {
+    background-color: var(--np-accent);
+    color: #FFFFFF;
+    box-shadow: -6px -6px 12px rgba(255, 255, 255, 0.65), 6px 6px 12px #C7BFEF;
+  }
+
+  .np-btn-primary:hover {
+    color: #FFFFFF;
+  }
+
+  .np-btn-primary:active {
+    box-shadow: inset 4px 4px 8px #46389E, inset -4px -4px 8px #7E70DC;
+  }
+
+  /* Small icons and badges only. */
+  .np-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 1.5rem;
+    height: 1.5rem;
+    border-radius: 999px;
+    flex: none;
+    font-size: 0.625rem;
+  }
+
+  .np-icon-blue {
+    background-color: #C8E0F4;
+    color: var(--np-heading);
+  }
+
+  .np-icon-pink {
+    background-color: #F5E0E8;
+    color: var(--np-heading);
+  }
+
+  .np-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+    border-radius: 999px;
+    padding: 0.25rem 0.75rem;
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--np-heading);
+  }
+}

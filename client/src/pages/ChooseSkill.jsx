@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { api, clearToken, getToken } from '../api'
 import AppHeader from '../components/AppHeader'
+import { useLanguage } from '../LanguageContext'
 import {
   QUIZ_OPTIONS,
   QUIZ_QUESTIONS,
@@ -10,9 +11,9 @@ import {
   scoreQuiz,
 } from '../skills'
 
-function joinNames(names) {
+function joinNames(names, andWord) {
   if (names.length < 2) return names[0] ?? ''
-  return `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}`
+  return `${names.slice(0, -1).join(', ')} ${andWord} ${names[names.length - 1]}`
 }
 
 function skillDescription(name) {
@@ -21,6 +22,7 @@ function skillDescription(name) {
 
 function ChooseSkill() {
   const navigate = useNavigate()
+  const { t } = useLanguage()
   const [checking, setChecking] = useState(true)
   const [error, setError] = useState('')
   const [step, setStep] = useState('list')
@@ -112,32 +114,28 @@ function ChooseSkill() {
   }
 
   return (
-    <main className="min-h-screen bg-slate-950 px-5 py-8 text-slate-100 sm:py-12">
+    <main className="min-h-screen bg-[#F4F8F4] px-5 py-8 text-[#18392B] sm:py-12">
       <div className="mx-auto w-full max-w-md">
         <AppHeader />
 
         <section className="mt-8">
-          <p className="text-sm font-medium uppercase tracking-[0.2em] text-teal-400">
-            Your journey
-          </p>
-          <h1 className="mt-2 text-3xl font-semibold tracking-tight sm:text-4xl">
-            Choose your skill
+          <p className="text-sm font-semibold text-[#2E7D5B]">{t('choose.eyebrow')}</p>
+          <h1 className="mt-2 text-3xl font-semibold text-[#18392B] sm:text-4xl">
+            {t('choose.title')}
           </h1>
-          <p className="mt-2 text-base leading-7 text-slate-400">
-            Pick one area to focus on. You'll answer five quick questions before you begin.
-          </p>
+          <p className="mt-2 text-base leading-7 text-[#3C5A4B]">{t('choose.subtitle')}</p>
 
           {error && (
             <p
               role="alert"
-              className="mt-4 rounded-lg border border-red-900 bg-red-950/60 px-3 py-2 text-sm text-red-300"
+              className="mt-4 rounded-lg border border-[#E3B8B8] bg-[#FDF0F0] px-3 py-2 text-sm text-[#8B2E2E]"
             >
               {error}
             </p>
           )}
 
           {checking ? (
-            <p className="mt-8 text-sm text-slate-400">Checking your progress...</p>
+            <p className="mt-8 text-sm text-[#5E7A6B]">{t('choose.checking')}</p>
           ) : step === 'list' ? (
             <div className="mt-6 space-y-3">
               {SKILL_OPTIONS.map((skill) => (
@@ -145,17 +143,17 @@ function ChooseSkill() {
                   key={skill.name}
                   type="button"
                   onClick={() => navigate(`/before-test/${skill.name}`)}
-                  className="flex min-h-24 w-full items-center justify-between gap-4 rounded-2xl border border-slate-800 bg-slate-900 p-5 text-left transition hover:border-teal-400 hover:bg-slate-900/60 active:scale-[0.99]"
+                  className="flex min-h-24 w-full items-center justify-between gap-4 rounded-2xl border border-[#DCE9DF] bg-white p-5 text-left text-[#18392B] shadow-[0_10px_30px_rgba(24,57,43,0.05)] transition hover:border-[#2E7D5B] hover:bg-[#F8FBF8] active:scale-[0.99]"
                 >
                   <span>
-                    <span className="block text-xl font-semibold text-slate-100">
+                    <span className="block text-xl font-semibold text-[#18392B]">
                       {skill.name}
                     </span>
-                    <span className="mt-1 block text-sm text-slate-400">
-                      {skill.description}
+                    <span className="mt-1 block text-sm text-[#5E7A6B]">
+                      {t(skill.description)}
                     </span>
                   </span>
-                  <span aria-hidden="true" className="text-2xl text-teal-400">
+                  <span aria-hidden="true" className="text-2xl text-[#2E7D5B]">
                     →
                   </span>
                 </button>
@@ -164,24 +162,25 @@ function ChooseSkill() {
               <button
                 type="button"
                 onClick={startQuiz}
-                className="w-full rounded-2xl border border-dashed border-teal-500/50 bg-slate-900/60 px-5 py-4 text-center transition hover:border-teal-400 hover:bg-slate-900"
+                className="w-full rounded-2xl border border-dashed border-[#2E7D5B] bg-white px-5 py-4 text-center transition hover:bg-[#F1F8F3]"
               >
-                <span className="block text-base font-semibold text-teal-300">
-                  Help me choose
+                <span className="block text-base font-semibold text-[#18392B]">
+                  {t('choose.helpMeChoose')}
                 </span>
-                <span className="mt-0.5 block text-sm text-slate-400">
-                  Answer six quick questions and we&apos;ll suggest a skill.
+                <span className="mt-0.5 block text-sm text-[#5E7A6B]">
+                  {t('choose.helpDescription')}
                 </span>
               </button>
             </div>
           ) : step === 'quiz' && currentQuestion ? (
-            <div className="mt-6 rounded-2xl border border-slate-800 bg-slate-900 p-5">
+            <div className="mt-6 rounded-2xl border border-[#DCE9DF] bg-white p-5 text-[#18392B] shadow-[0_10px_30px_rgba(24,57,43,0.06)]">
               <div className="flex items-center justify-between gap-3">
-                <p className="text-xs font-medium uppercase tracking-[0.2em] text-teal-400">
-                  Help me choose
-                </p>
-                <p className="text-xs font-medium text-slate-400">
-                  Question {questionIndex + 1} of {QUIZ_QUESTIONS.length}
+                <p className="text-xs font-semibold text-[#2E7D5B]">{t('choose.helpMeChoose')}</p>
+                <p className="text-xs font-medium text-[#5E7A6B]">
+                  {t('common.questionOf', {
+                    current: questionIndex + 1,
+                    total: QUIZ_QUESTIONS.length,
+                  })}
                 </p>
               </div>
 
@@ -190,16 +189,16 @@ function ChooseSkill() {
                   <span
                     key={question.id}
                     className={`h-1.5 flex-1 rounded-full ${
-                      index <= questionIndex ? 'bg-teal-500' : 'bg-slate-800'
+                      index <= questionIndex ? 'bg-[#2E7D5B]' : 'bg-[#E3EEE6]'
                     }`}
                   />
                 ))}
               </div>
 
-              <h2 className="mt-5 text-2xl font-semibold leading-snug tracking-tight">
-                {currentQuestion.text}
+              <h2 className="mt-5 text-2xl font-semibold leading-snug text-[#18392B]">
+                {t(currentQuestion.text)}
               </h2>
-              <p className="mt-2 text-sm text-slate-400">How often is this true for you?</p>
+              <p className="mt-2 text-sm text-[#5E7A6B]">{t('choose.howOften')}</p>
 
               <div className="mt-4 space-y-2">
                 {QUIZ_OPTIONS.map((option) => {
@@ -212,12 +211,12 @@ function ChooseSkill() {
                       onClick={() => answerQuestion(option.value)}
                       className={
                         active
-                          ? 'flex w-full items-center justify-between rounded-xl border border-teal-400 bg-teal-500/15 px-4 py-3.5 text-left text-base font-semibold text-teal-200'
-                          : 'flex w-full items-center justify-between rounded-xl border border-slate-700 bg-slate-950/60 px-4 py-3.5 text-left text-base font-medium text-slate-100 transition hover:border-teal-400 hover:bg-slate-900'
+                          ? 'flex w-full items-center justify-between rounded-xl border border-[#2E7D5B] bg-[#EAF3ED] px-4 py-3.5 text-left text-base font-semibold text-[#18392B]'
+                          : 'flex w-full items-center justify-between rounded-xl border border-[#CFE0D5] bg-[#F8FBF8] px-4 py-3.5 text-left text-base font-medium text-[#18392B] transition hover:border-[#2E7D5B] hover:bg-white'
                       }
                     >
-                      <span>{option.label}</span>
-                      <span aria-hidden="true" className="text-lg text-teal-400">
+                      <span>{t(option.label)}</span>
+                      <span aria-hidden="true" className="text-lg text-[#2E7D5B]">
                         →
                       </span>
                     </button>
@@ -228,37 +227,33 @@ function ChooseSkill() {
               <button
                 type="button"
                 onClick={goBackQuestion}
-                className="mt-4 w-full rounded-xl border border-slate-700 px-4 py-3 text-sm font-semibold text-slate-300 transition hover:border-slate-500 hover:bg-slate-950/60"
+                className="mt-4 w-full rounded-xl border border-[#CFE0D5] bg-white px-4 py-3 text-sm font-semibold text-[#18392B] transition hover:border-[#2E7D5B] hover:bg-[#F1F8F3]"
               >
-                {questionIndex === 0 ? 'Back to all skills' : 'Back'}
+                {questionIndex === 0 ? t('choose.backToAllSkills') : t('common.back')}
               </button>
 
-              <p className="mt-4 text-center text-xs text-slate-500">
-                This quiz is a guide, not a diagnosis.
-              </p>
+              <p className="mt-4 text-center text-xs text-[#70897B]">{t('choose.quizNote')}</p>
             </div>
           ) : result ? (
-            <div className="mt-6 rounded-2xl border border-teal-500/30 bg-slate-900 p-5">
-              <p className="text-xs font-medium uppercase tracking-[0.2em] text-teal-400">
-                Help me choose
-              </p>
-              <h2 className="mt-2 text-2xl font-semibold tracking-tight">
+            <div className="mt-6 rounded-2xl border border-[#DCE9DF] bg-white p-5 text-[#18392B] shadow-[0_10px_30px_rgba(24,57,43,0.06)]">
+              <p className="text-xs font-semibold text-[#2E7D5B]">{t('choose.helpMeChoose')}</p>
+              <h2 className="mt-2 text-2xl font-semibold text-[#18392B]">
                 {result.allNever
-                  ? 'All answers were Never'
+                  ? t('choose.resultAllNever')
                   : result.recommended
-                    ? `Recommended: ${result.recommended}`
-                    : "It's a tie"}
+                    ? t('choose.resultRecommended', { skill: result.recommended })
+                    : t('choose.resultTie')}
               </h2>
-              <p className="mt-2 text-base leading-7 text-slate-300">
+              <p className="mt-2 text-base leading-7 text-[#3C5A4B]">
                 {result.allNever
-                  ? "No skill scored higher. Pick whichever one you'd like to start with."
+                  ? t('choose.allNeverHelp')
                   : result.recommended
-                    ? skillDescription(result.recommended)
-                    : `${joinNames(result.tied)} scored the same. Pick one to start with.`}
+                    ? t(skillDescription(result.recommended))
+                    : t('choose.tieHelp', {
+                        names: joinNames(result.tied, t('common.and')),
+                      })}
               </p>
-              <p className="mt-2 text-sm font-medium text-amber-200">
-                This is a guide, not a diagnosis.
-              </p>
+              <p className="mt-2 text-sm font-medium text-[#7A5210]">{t('choose.guideNote')}</p>
 
               <div className="mt-5 space-y-3">
                 {SKILLS.map((skill) => {
@@ -273,27 +268,27 @@ function ChooseSkill() {
                         <span
                           className={
                             highlighted
-                              ? 'font-semibold text-teal-200'
-                              : 'font-medium text-slate-300'
+                              ? 'font-semibold text-[#18392B]'
+                              : 'font-medium text-[#3C5A4B]'
                           }
                         >
                           {skill}
                         </span>
-                        <span className="text-slate-400">
+                        <span className="text-[#5E7A6B]">
                           {score} / {result.maxScore}
                         </span>
                       </div>
                       <div
-                        className="mt-1.5 h-2.5 overflow-hidden rounded-full bg-slate-800"
+                        className="mt-1.5 h-2.5 overflow-hidden rounded-full bg-[#E3EEE6]"
                         role="progressbar"
-                        aria-label={`${skill} score`}
+                        aria-label={t('choose.ariaScore', { skill })}
                         aria-valuemin={0}
                         aria-valuemax={result.maxScore}
                         aria-valuenow={score}
                       >
                         <div
                           className={`h-full rounded-full ${
-                            highlighted ? 'bg-teal-400' : 'bg-teal-600'
+                            highlighted ? 'bg-[#2E7D5B]' : 'bg-[#8FC9AA]'
                           }`}
                           style={{ width: `${percent}%` }}
                         />
@@ -305,22 +300,20 @@ function ChooseSkill() {
 
               {!result.allNever && (
                 <div className="mt-5">
-                  <p className="text-sm font-medium text-slate-300">
-                    {result.recommended
-                      ? 'Which answers led to this:'
-                      : 'Which answers led to the tie:'}
+                  <p className="text-sm font-medium text-[#3C5A4B]">
+                    {result.recommended ? t('choose.whichAnswers') : t('choose.whichAnswersTie')}
                   </p>
                   <div className="mt-2 space-y-3">
                     {(result.recommended ? [result.recommended] : result.tied).map((skill) => (
                       <div
                         key={skill}
-                        className="rounded-xl border border-slate-800 bg-slate-950/60 p-3"
+                        className="rounded-xl border border-[#DCE9DF] bg-[#F8FBF8] p-3"
                       >
                         {!result.recommended && (
-                          <p className="text-sm font-semibold text-teal-200">{skill}</p>
+                          <p className="text-sm font-semibold text-[#18392B]">{skill}</p>
                         )}
                         <ul
-                          className={`space-y-1.5 text-sm text-slate-300 ${
+                          className={`space-y-1.5 text-sm text-[#3C5A4B] ${
                             !result.recommended ? 'mt-1.5' : ''
                           }`}
                         >
@@ -329,9 +322,9 @@ function ChooseSkill() {
                               key={answer.id}
                               className="flex items-start justify-between gap-3"
                             >
-                              <span>{answer.text}</span>
-                              <span className="shrink-0 font-semibold text-slate-100">
-                                {answer.label}
+                              <span>{t(answer.text)}</span>
+                              <span className="shrink-0 font-semibold text-[#18392B]">
+                                {t(answer.label)}
                               </span>
                             </li>
                           ))}
@@ -343,15 +336,15 @@ function ChooseSkill() {
               )}
 
               {result.allNever && (
-                <p className="mt-5 rounded-xl border border-slate-800 bg-slate-950/60 p-3 text-sm leading-6 text-slate-300">
-                  All {QUIZ_QUESTIONS.length} answers were Never, so no single skill scored higher.
+                <p className="mt-5 rounded-xl border border-[#DCE9DF] bg-[#F8FBF8] p-3 text-sm leading-6 text-[#3C5A4B]">
+                  {t('choose.allNeverCount', { count: QUIZ_QUESTIONS.length })}
                 </p>
               )}
 
               {!result.recommended && (
                 <div className="mt-5">
-                  <p className="text-sm font-medium text-slate-300">
-                    {result.allNever ? 'Pick any skill:' : 'Pick one of the tied skills:'}
+                  <p className="text-sm font-medium text-[#3C5A4B]">
+                    {result.allNever ? t('choose.pickAny') : t('choose.pickTied')}
                   </p>
                   <div className="mt-2 grid grid-cols-1 gap-2 sm:grid-cols-3">
                     {choiceSkills.map((skill) => {
@@ -364,8 +357,8 @@ function ChooseSkill() {
                           onClick={() => setSelectedSkill(skill)}
                           className={
                             active
-                              ? 'rounded-xl border border-teal-400 bg-teal-500/15 px-3 py-2.5 text-sm font-semibold text-teal-200'
-                              : 'rounded-xl border border-slate-700 px-3 py-2.5 text-sm font-semibold text-slate-300 transition hover:border-slate-500 hover:bg-slate-950/60'
+                              ? 'rounded-xl border border-[#2E7D5B] bg-[#EAF3ED] px-3 py-2.5 text-sm font-semibold text-[#18392B]'
+                              : 'rounded-xl border border-[#CFE0D5] bg-white px-3 py-2.5 text-sm font-semibold text-[#18392B] transition hover:border-[#2E7D5B] hover:bg-[#F1F8F3]'
                           }
                         >
                           {skill}
@@ -374,9 +367,7 @@ function ChooseSkill() {
                     })}
                   </div>
                   {chosenSkill && (
-                    <p className="mt-2 text-sm text-slate-400">
-                      {skillDescription(chosenSkill)}
-                    </p>
+                    <p className="mt-2 text-sm text-[#5E7A6B]">{t(skillDescription(chosenSkill))}</p>
                   )}
                 </div>
               )}
@@ -385,20 +376,20 @@ function ChooseSkill() {
                 type="button"
                 disabled={!chosenSkill}
                 onClick={() => chosenSkill && navigate(`/before-test/${chosenSkill}`)}
-                className="mt-5 w-full rounded-xl bg-teal-500 px-4 py-4 text-lg font-semibold text-slate-950 transition hover:bg-teal-400 disabled:cursor-not-allowed disabled:opacity-40"
+                className="mt-5 w-full rounded-xl bg-[#2E7D5B] px-4 py-4 text-lg font-semibold text-white transition hover:bg-[#25684B] disabled:cursor-not-allowed disabled:opacity-40"
               >
-                Start with this
+                {t('choose.startWith')}
               </button>
               <button
                 type="button"
                 onClick={backToList}
-                className="mt-3 w-full rounded-xl border border-slate-700 px-4 py-3 text-sm font-semibold text-slate-300 transition hover:border-slate-500 hover:bg-slate-950/60"
+                className="mt-3 w-full rounded-xl border border-[#CFE0D5] bg-white px-4 py-3 text-sm font-semibold text-[#18392B] transition hover:border-[#2E7D5B] hover:bg-[#F1F8F3]"
               >
-                Choose another
+                {t('choose.chooseAnother')}
               </button>
             </div>
           ) : (
-            <p className="mt-8 text-sm text-slate-400">Loading...</p>
+            <p className="mt-8 text-sm text-[#5E7A6B]">{t('choose.loading')}</p>
           )}
         </section>
       </div>

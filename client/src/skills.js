@@ -1,36 +1,36 @@
 export const SKILLS = ['Focus', 'Patience', 'Memory']
 
 export const SKILL_OPTIONS = [
-  { name: 'Focus', description: 'I get distracted easily' },
-  { name: 'Patience', description: 'I panic or get impatient' },
-  { name: 'Memory', description: 'I forget things quickly' },
+  { name: 'Focus', description: 'skill.Focus.desc' },
+  { name: 'Patience', description: 'skill.Patience.desc' },
+  { name: 'Memory', description: 'skill.Memory.desc' },
 ]
 
 export const QUIZ_OPTIONS = [
-  { label: 'Never', value: 0 },
-  { label: 'Sometimes', value: 1 },
-  { label: 'Often', value: 2 },
+  { label: 'quiz.option.never', value: 0 },
+  { label: 'quiz.option.sometimes', value: 1 },
+  { label: 'quiz.option.often', value: 2 },
 ]
 
 export const QUIZ_QUESTIONS = [
-  { id: 'focus-phone', skill: 'Focus', text: 'I check my phone while studying.' },
+  { id: 'focus-phone', skill: 'Focus', text: 'quiz.q.focus-phone' },
   {
     id: 'focus-reread',
     skill: 'Focus',
-    text: 'I reread a page because my mind wandered.',
+    text: 'quiz.q.focus-reread',
   },
   {
     id: 'patience-hard',
     skill: 'Patience',
-    text: 'I get angry or give up when something is hard.',
+    text: 'quiz.q.patience-hard',
   },
   {
     id: 'patience-react',
     skill: 'Patience',
-    text: 'I answer or react before thinking.',
+    text: 'quiz.q.patience-react',
   },
-  { id: 'memory-read', skill: 'Memory', text: 'I forget what I just read or heard.' },
-  { id: 'memory-tasks', skill: 'Memory', text: 'I forget small tasks I meant to do.' },
+  { id: 'memory-read', skill: 'Memory', text: 'quiz.q.memory-read' },
+  { id: 'memory-tasks', skill: 'Memory', text: 'quiz.q.memory-tasks' },
 ]
 
 export function scoreQuiz(answers = []) {

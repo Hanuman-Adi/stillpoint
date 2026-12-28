@@ -14,7 +14,8 @@ import {
   todayGameFor,
 } from '../dailyChallenge'
 import { POINTS_PER_GAME, currentStreak, streakWeek, totalPoints } from '../dashboardLogic'
-import { filterCurrentSessions, mainGameFor, otherGamesFor, skillGamesFor } from '../gamesList'
+import { filterCurrentSessions, skillGamesFor } from '../gamesList'
+import { useLanguage } from '../LanguageContext'
 import {
   GUIDE_STEPS,
   guideStep,
@@ -27,39 +28,38 @@ import {
   todaySessionForGame,
 } from '../sessionGuide'
 
+const GAME_SKILLS = ['Focus', 'Patience', 'Memory']
+
 function ProgressSteps({ currentStep, done }) {
+  const { t } = useLanguage()
   const allComplete = done && currentStep === 5
 
   return (
     <div className="mt-4">
       <div className="flex items-center justify-between gap-2">
-        <p className="text-xs font-medium uppercase tracking-[0.2em] text-teal-400">
-          Today&apos;s session
+        <p className="text-sm font-semibold text-[#5B4BCF]">{t('guide.today')}</p>
+        <p className="text-xs text-[#A1A1AA]">
+          {t('common.stepOf', { current: currentStep })}
         </p>
-        <p className="text-xs text-slate-400">Step {currentStep} of 5</p>
       </div>
-      <ol className="mt-3 grid grid-cols-5 gap-1.5" aria-label="Session progress">
+      <ol className="mt-3 grid grid-cols-5 gap-1.5" aria-label={t('guide.progressLabel')}>
         {GUIDE_STEPS.map((label, index) => {
           const number = index + 1
           const complete = allComplete || number < currentStep
           const active = number === currentStep
           return (
-            <li
-              key={label}
-              aria-current={active ? 'step' : undefined}
-              className="text-center"
-            >
+            <li key={label} aria-current={active ? 'step' : undefined} className="text-center">
               <div
                 className={`h-1.5 rounded-full ${
-                  complete ? 'bg-teal-400' : active ? 'bg-teal-500' : 'bg-slate-800'
+                  complete ? 'bg-[#5B4BCF]' : active ? 'bg-[#C8E0F4]' : 'bg-[#D0D0D0]'
                 }`}
               />
               <p
                 className={`mt-1.5 text-[11px] font-medium ${
-                  active ? 'text-teal-200' : complete ? 'text-slate-300' : 'text-slate-500'
+                  active ? 'text-[#3F3F46]' : complete ? 'text-[#5B4BCF]' : 'text-[#A1A1AA]'
                 }`}
               >
-                {label}
+                {t(`guide.step.${label.toLowerCase()}`)}
               </p>
             </li>
           )
@@ -70,52 +70,52 @@ function ProgressSteps({ currentStep, done }) {
 }
 
 function StreakCard({ streak, week, playedToday }) {
+  const { t } = useLanguage()
+
   return (
-    <section className="mt-5 rounded-xl border border-slate-800 bg-slate-950/60 p-4" aria-label="Streak">
+    <section
+      className="np-card mt-5 p-4"
+      aria-label={t('streak.aria')}
+    >
       <div className="flex items-center gap-3">
         <StreakFlame lit={playedToday} streak={streak} />
         <div className="min-w-0 flex-1">
-          <p className="text-xs font-medium uppercase tracking-[0.2em] text-teal-400">
-            7-day streak
-          </p>
+          <p className="text-sm font-semibold text-[#3F3F46]">{t('streak.week')}</p>
           <p className="mt-1 flex items-baseline gap-1.5">
-            <span className="text-5xl font-semibold leading-none tracking-tight text-slate-100">
-              {streak}
-            </span>
-            <span className="text-sm font-medium text-slate-300">
-              {streak === 1 ? 'day' : 'days'}
+            <span className="text-5xl font-semibold leading-none text-[#3F3F46]">{streak}</span>
+            <span className="text-sm font-medium text-[#71717A]">
+              {streak === 1 ? t('common.day') : t('common.days')}
             </span>
           </p>
-          <p className="mt-2 text-xs leading-5 text-slate-400">
-            {playedToday ? "Your lamp is glowing — today's game is done." : "Light today's lamp"}
+          <p className="mt-2 text-xs leading-5 text-[#71717A]">
+            {playedToday ? t('streak.lit') : t('streak.unlit')}
           </p>
         </div>
       </div>
-      <ol className="mt-4 grid grid-cols-7 gap-1.5" aria-label="Last 7 days">
+      <ol className="mt-4 grid grid-cols-7 gap-1.5" aria-label={t('streak.last7')}>
         {week.map((day) => (
           <li key={day.day} className="flex flex-col items-center gap-1">
-            <span
-              aria-hidden="true"
-              className="text-[10px] font-medium uppercase text-slate-500"
-            >
+            <span aria-hidden="true" className="text-[10px] font-medium text-[#A1A1AA]">
               {day.weekday}
             </span>
             <span
               aria-hidden="true"
               title={day.day}
-              className={`flex h-8 w-8 items-center justify-center rounded-full border text-xs font-semibold ${
+              className={`flex h-8 w-8 items-center justify-center rounded-full text-xs font-semibold ${
                 day.played
-                  ? 'border-teal-400 bg-teal-500/20 text-teal-200'
-                  : 'border-slate-800 bg-slate-900 text-slate-600'
+                  ? 'bg-[#C8E0F4] text-[#3F3F46]'
+                  : 'np-inset !rounded-full text-[#A1A1AA]'
               } ${
-                day.isToday ? 'ring-2 ring-teal-400/50 ring-offset-2 ring-offset-slate-950' : ''
+                day.isToday
+                  ? 'ring-2 ring-[#5B4BCF] ring-offset-2 ring-offset-[#E8E8E8]'
+                  : ''
               }`}
             >
               {day.played ? '✓' : day.dayNumber}
             </span>
             <span className="sr-only">
-              {day.day}: {day.played ? 'game played' : 'no game'}
-              {day.isToday ? ', today' : ''}
+              {day.day}: {day.played ? t('streak.played') : t('streak.notPlayed')}
+              {day.isToday ? `, ${t('streak.today')}` : ''}
             </span>
           </li>
         ))}
@@ -127,6 +127,7 @@ function StreakCard({ streak, week, playedToday }) {
 function Home() {
   const navigate = useNavigate()
   const location = useLocation()
+  const { t } = useLanguage()
   const [user, setUser] = useState(null)
   const [assessment, setAssessment] = useState(null)
   const [sessions, setSessions] = useState([])
@@ -188,12 +189,7 @@ function Home() {
   const streak = currentStreak(sessions, today)
   const activeGuide = guide.day === today ? guide : { ...loadGuide(today) }
 
-  const mainGame = assessment ? mainGameFor(assessment.skill) : null
-  const extraSkillGames =
-    assessment && mainGame
-      ? skillGamesFor(assessment.skill).filter((game) => game.id !== mainGame.id)
-      : []
-  const otherGames = assessment ? otherGamesFor(assessment.skill) : []
+  const gameGroups = GAME_SKILLS.map((skill) => ({ skill, games: skillGamesFor(skill) }))
   const todayGame = assessment ? todayGameFor(assessment.skill, mood) : null
   const todaySession =
     todayGame && sessions ? todaySessionForGame(sessions, todayGame.id, today) : null
@@ -260,47 +256,49 @@ function Home() {
   }
 
   return (
-    <main className="min-h-screen bg-slate-950 px-5 py-8 text-slate-100 sm:py-12">
+    <main className="min-h-screen bg-[#E8E8E8] px-5 py-8 text-[#52525B] sm:py-12">
       <div className="mx-auto w-full max-w-md">
         <AppHeader />
 
-        <section className="mt-8 rounded-2xl border border-slate-800 bg-slate-900 p-6 shadow-xl sm:p-8">
+        <section className="np-card mt-8 p-6 sm:p-8">
           {error ? (
-            <p role="alert" className="text-sm text-red-300">
+            <p role="alert" className="text-sm text-[#8B2E2E]">
               {error}
             </p>
           ) : user && assessment ? (
             <>
               <div className="flex items-start justify-between gap-3">
                 <div>
-                  <p className="text-sm text-slate-400">Signed in as @{user.username}</p>
-                  <h1 className="mt-2 text-3xl font-semibold tracking-tight sm:text-4xl">
-                    Welcome, {user.name}
+                  <p className="text-sm text-[#71717A]">
+                    {t('guide.signedIn', { username: user.username })}
+                  </p>
+                  <h1 className="mt-2 text-3xl font-semibold sm:text-4xl">
+                    {t('guide.welcome', { name: user.name })}
                   </h1>
                 </div>
-                <div className="shrink-0 rounded-xl border border-slate-800 bg-slate-950/60 px-4 py-2 text-right">
-                  <p className="text-xs font-medium uppercase tracking-widest text-slate-400">
-                    Points
+                <div className="np-inset shrink-0 px-4 py-2 text-right">
+                  <p className="text-xs font-medium text-[#71717A]">{t('guide.points')}</p>
+                  <p className="text-2xl font-semibold text-[#5B4BCF]">{points}</p>
+                  <p className="text-xs text-[#A1A1AA]">
+                    {t('guide.pointsPerGame', { count: POINTS_PER_GAME })}
                   </p>
-                  <p className="text-2xl font-semibold text-teal-300">{points}</p>
-                  <p className="text-xs text-slate-500">{POINTS_PER_GAME} per game</p>
                 </div>
               </div>
 
               {!playedToday && (
                 <section
-                  className="mt-5 flex items-center justify-between gap-3 rounded-2xl border border-amber-400/40 bg-amber-400/10 p-4"
-                  aria-label="Today's session reminder"
+                  className="np-inset mt-5 flex items-center justify-between gap-3 p-4"
+                  aria-label={t('guide.today')}
                 >
-                  <p className="text-sm font-semibold text-amber-100">
-                    {"Today's session is not done yet"}
+                  <p className="text-sm font-semibold text-[#3F3F46]">
+                    {t('guide.todayReminder')}
                   </p>
                   <button
                     type="button"
                     onClick={startGuidedSession}
-                    className="shrink-0 rounded-xl bg-amber-400 px-4 py-2 text-sm font-semibold text-slate-950 transition hover:bg-amber-300"
+                    className="np-btn np-btn-primary shrink-0 px-4 py-2 text-sm"
                   >
-                    Start
+                    {t('guide.start')}
                   </button>
                 </section>
               )}
@@ -310,18 +308,18 @@ function Home() {
               <section
                 ref={guideRef}
                 tabIndex={-1}
-                className="mt-6 scroll-mt-6 rounded-2xl border border-teal-500/30 bg-teal-500/10 p-5 focus:outline-none"
+                className="np-inset mt-6 scroll-mt-6 p-5 focus:outline-none"
               >
                 <ProgressSteps currentStep={currentStep} done={activeGuide.done} />
 
                 <div className="mt-5">
                   {currentStep === 1 && (
                     <div>
-                      <h2 className="text-2xl font-semibold text-teal-100">
-                        How are you feeling right now?
+                      <h2 className="text-2xl font-semibold">
+                        {t('guide.moodQuestion')}
                       </h2>
-                      <p className="mt-1 text-sm leading-6 text-slate-300">
-                        Pick your mood to shape today&apos;s session.
+                      <p className="mt-1 text-sm leading-6 text-[#71717A]">
+                        {t('guide.moodInstruction')}
                       </p>
                       <div className="mt-4 grid grid-cols-1 gap-2 sm:grid-cols-3">
                         {MOODS.map((option) => {
@@ -332,13 +330,9 @@ function Home() {
                               type="button"
                               aria-pressed={active}
                               onClick={() => chooseMood(option)}
-                              className={
-                                active
-                                  ? 'rounded-xl border border-teal-400 bg-teal-500/15 px-3 py-2.5 text-sm font-semibold text-teal-200'
-                                  : 'rounded-xl border border-slate-700 px-3 py-2.5 text-sm font-semibold text-slate-300 transition hover:border-slate-500 hover:bg-slate-900'
-                              }
+                              className={`np-btn px-3 py-2.5 text-sm ${active ? 'np-btn--on' : ''}`}
                             >
-                              {option}
+                              {t(`mood.${option}`)}
                             </button>
                           )
                         })}
@@ -349,27 +343,27 @@ function Home() {
                   {currentStep === 2 && (
                     <div>
                       <div className="flex flex-wrap items-center justify-between gap-2">
-                        <h2 className="text-2xl font-semibold text-teal-100">
-                          Take 30 seconds to breathe
+                        <h2 className="text-2xl font-semibold">
+                          {t('guide.breathTitle')}
                         </h2>
                         {mood === 'Frustrated' && (
-                          <span className="rounded-full border border-amber-400/40 bg-amber-400/10 px-3 py-1 text-xs font-semibold text-amber-200">
-                            Suggested for Frustrated
+                          <span className="np-badge bg-[#C8E0F4]">
+                            {t('guide.suggestedForMood', { mood: t(`mood.${mood}`) })}
                           </span>
                         )}
                       </div>
-                      <p className="mt-1 text-sm leading-6 text-slate-300">
+                      <p className="mt-1 text-sm leading-6 text-[#71717A]">
                         {mood === 'Frustrated'
-                          ? 'You feel frustrated, so a slow 30-second breathing pause is suggested before your game.'
-                          : 'A short 30-second breathing pause can help you settle before you play.'}{' '}
-                        You can skip it if you prefer.
+                          ? t('guide.breathFrustrated')
+                          : t('guide.breathCalm')}{' '}
+                        {t('guide.breathSkip')}
                       </p>
                       <BreathingPause
                         key={`guided-breathing-${mood}`}
                         seconds={30}
                         lockDuration
-                        eyebrow="Breathing pause"
-                        hint="Breathe comfortably. Skip if you prefer — your game is next."
+                        eyebrow={t('guide.breathingEyebrow')}
+                        hint={t('guide.breathingHint')}
                         onDone={handleBreathingDone}
                       />
                     </div>
@@ -378,38 +372,39 @@ function Home() {
                   {currentStep === 3 && todayGame && (
                     <div>
                       <div className="flex flex-wrap items-center gap-2">
-                        <h2 className="text-2xl font-semibold text-teal-100">
+                        <h2 className="text-2xl font-semibold">
                           {todayGame.name}
                         </h2>
-                        <span className="rounded-full border border-slate-700 bg-slate-950/50 px-2.5 py-0.5 text-xs text-slate-300">
-                          Suggested for {mood}
+                        <span className="np-badge bg-[#C8E0F4]">
+                          {t('guide.suggestedForMood', { mood: t(`mood.${mood}`) })}
                         </span>
                       </div>
-                      <p className="mt-2 text-sm leading-6 text-slate-300">
-                        {todayGame.reason}
+                      <p className="mt-2 text-sm leading-6 text-[#71717A]">
+                        {t(todayGame.reason)}
                       </p>
-                      <p className="mt-2 text-xs font-medium uppercase tracking-wider text-slate-400">
-                        Skill: {todayGame.skill}
+                      <p className="mt-2 text-xs font-medium text-[#71717A]">
+                        {t('guide.skill', { skill: todayGame.skill })}
                       </p>
                       <button
                         type="button"
                         onClick={() => navigate(todayGame.to)}
-                        className="mt-4 w-full rounded-xl bg-teal-500 px-4 py-3.5 text-lg font-semibold text-slate-950 transition hover:bg-teal-400"
+                        className="np-btn np-btn-primary mt-4 w-full px-4 py-3.5 text-lg"
                       >
-                        Play {todayGame.name}
+                        {t('guide.playGame', { game: todayGame.name })}
                       </button>
-                      <p className="mt-2 text-xs leading-5 text-slate-400">
-                        Finish the game, answer the quick reflection, then come back here for
-                        your summary.
+                      <p className="mt-2 text-xs leading-5 text-[#A1A1AA]">
+                        {t('guide.finishInstructions')}
                       </p>
                     </div>
                   )}
 
                   {currentStep === 4 && todayGame && (
                     <div>
-                      <h2 className="text-2xl font-semibold text-teal-100">Quick reflection</h2>
-                      <p className="mt-1 text-sm leading-6 text-slate-300">
-                        You played {todayGame.name}. Check in with how you feel now.
+                      <h2 className="text-2xl font-semibold">
+                        {t('guide.reflectionTitle')}
+                      </h2>
+                      <p className="mt-1 text-sm leading-6 text-[#71717A]">
+                        {t('guide.reflectionIntro', { game: todayGame.name })}
                       </p>
                       <ReflectionQuestion
                         sessionId={todaySession?.id}
@@ -418,9 +413,9 @@ function Home() {
                       <button
                         type="button"
                         onClick={() => updateGuide({ reflectionDone: true })}
-                        className="mt-3 w-full rounded-xl border border-slate-700 px-4 py-3 text-sm font-semibold text-slate-200 transition hover:border-slate-500 hover:bg-slate-900"
+                        className="np-btn mt-3 w-full px-4 py-3 text-sm"
                       >
-                        Continue to summary
+                        {t('guide.continueSummary')}
                       </button>
                     </div>
                   )}
@@ -429,16 +424,16 @@ function Home() {
                     <div>
                       <div className="flex items-start justify-between gap-3">
                         <div>
-                          <h2 className="text-2xl font-semibold text-teal-100">
-                            Today&apos;s summary
+                          <h2 className="text-2xl font-semibold">
+                            {t('guide.summaryTitle')}
                           </h2>
-                          <p className="mt-1 text-sm text-slate-300">
+                          <p className="mt-1 text-sm text-[#71717A]">
                             {todayGame.name} · {todayGame.skill}
                           </p>
                         </div>
                         {activeGuide.done && (
-                          <span className="rounded-full border border-teal-400/40 bg-teal-500/15 px-3 py-1 text-xs font-semibold text-teal-200">
-                            Completed
+                          <span className="np-badge bg-[#C8E0F4]">
+                            {t('guide.completed')}
                           </span>
                         )}
                       </div>
@@ -446,52 +441,48 @@ function Home() {
                       {activeGuide.done && (
                         <p
                           role="status"
-                          className="mt-3 rounded-xl border border-teal-500/40 bg-teal-500/10 p-3 text-sm text-teal-200"
+                          className="np-inset mt-3 p-3 text-sm text-[#52525B]"
                         >
-                          Session complete. Nice work showing up today.
+                          {t('guide.sessionComplete')}
                         </p>
                       )}
 
-                      <div className="mt-4 rounded-xl border border-slate-800 bg-slate-950/60 p-4">
-                        <p className="text-xs font-medium uppercase tracking-[0.15em] text-slate-500">
-                          Today&apos;s score vs last time
+                      <div className="np-card mt-4 p-4">
+                        <p className="text-xs font-medium text-[#71717A]">
+                          {t('guide.scoreVsLast')}
                         </p>
                         <div className="mt-1 flex items-baseline gap-3">
-                          <p className="text-2xl font-semibold text-teal-200">
-                            {summary.today}%
-                          </p>
+                          <p className="text-2xl font-semibold text-[#5B4BCF]">{summary.today}%</p>
                           {summary.previous !== null && (
-                            <p className="text-xs text-slate-400">
-                              Last time: {summary.previous}%
+                            <p className="text-xs text-[#A1A1AA]">
+                              {t('guide.lastTime', { score: summary.previous })}
                             </p>
                           )}
                         </div>
-                        <p className="mt-2 text-sm leading-6 text-slate-200">
-                          {summary.message}
+                        <p className="mt-2 text-sm leading-6 text-[#52525B]">
+                          {t(summary.messageKey, summary.messageParams)}
                         </p>
                       </div>
 
-                      <div className="mt-3 rounded-xl border border-slate-800 bg-slate-950/60 p-4">
-                        <p className="text-xs font-medium uppercase tracking-[0.15em] text-slate-500">
-                          One tip
-                        </p>
-                        <p className="mt-1 text-sm leading-6 text-slate-200">{tip}</p>
+                      <div className="np-card mt-3 p-4">
+                        <p className="text-xs font-medium text-[#71717A]">{t('guide.oneTip')}</p>
+                        <p className="mt-1 text-sm leading-6 text-[#52525B]">{t(tip)}</p>
                       </div>
 
-                      <div className="mt-3 rounded-xl border border-slate-800 bg-slate-950/60 p-4">
-                        <p className="text-xs font-medium uppercase tracking-[0.15em] text-slate-500">
-                          Real-life mission for {todayGame.skill}
+                      <div className="np-card mt-3 p-4">
+                        <p className="text-xs font-medium text-[#71717A]">
+                          {t('guide.realMission', { skill: todayGame.skill })}
                         </p>
-                        <p className="mt-1 text-sm leading-6 text-slate-200">{mission}</p>
+                        <p className="mt-1 text-sm leading-6 text-[#52525B]">{t(mission)}</p>
                       </div>
 
                       <button
                         type="button"
                         disabled={activeGuide.done}
                         onClick={finishSession}
-                        className="mt-4 w-full rounded-xl bg-teal-500 px-4 py-3.5 text-lg font-semibold text-slate-950 transition hover:bg-teal-400 disabled:cursor-default disabled:opacity-70"
+                        className="np-btn np-btn-primary mt-4 w-full px-4 py-3.5 text-lg"
                       >
-                        {activeGuide.done ? 'Done ✓' : 'Done'}
+                        {activeGuide.done ? t('guide.doneCheck') : t('guide.done')}
                       </button>
                     </div>
                   )}
@@ -500,68 +491,60 @@ function Home() {
 
               <RemindersCard streak={streak} onOpenSession={startGuidedSession} />
 
-              <section className="mt-8 border-t border-slate-800 pt-6">
+              <section className="mt-8 border-t border-[#D0D0D0] pt-6">
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <h2 className="text-sm font-medium uppercase tracking-[0.2em] text-slate-300">
-                    Play any game
-                  </h2>
-                  <span className="text-xs text-slate-500">
-                    Chosen skill: {assessment.skill}
+                  <h2 className="text-base font-semibold">{t('guide.playAny')}</h2>
+                  <span className="text-xs text-[#A1A1AA]">
+                    {t('guide.chosenSkill', { skill: assessment.skill })}
                   </span>
                 </div>
-                <p className="mt-1 text-xs leading-5 text-slate-500">
-                  Want something else? These are always available.
-                </p>
+                <p className="mt-1 text-xs leading-5 text-[#A1A1AA]">{t('guide.moreGames')}</p>
 
-                <button
-                  type="button"
-                  onClick={() => navigate(mainGame.to)}
-                  className="mt-4 w-full rounded-xl border border-teal-500/40 bg-teal-500/10 px-4 py-4 text-lg font-semibold text-teal-200 transition hover:border-teal-400 hover:bg-teal-500/20"
-                >
-                  {mainGame.label}
-                </button>
-
-                {extraSkillGames.map((game) => (
-                  <button
-                    key={game.id}
-                    type="button"
-                    onClick={() => navigate(game.to)}
-                    className="mt-3 w-full rounded-xl border border-slate-700 px-4 py-4 text-lg font-semibold text-slate-200 transition hover:border-slate-500 hover:bg-slate-900"
-                  >
-                    {game.label}
-                  </button>
-                ))}
-
-                {otherGames.map((game) => (
-                  <button
-                    key={game.id}
-                    type="button"
-                    onClick={() => navigate(game.to)}
-                    className="mt-3 w-full rounded-xl border border-slate-700 px-4 py-4 text-lg font-semibold text-slate-200 transition hover:border-slate-500 hover:bg-slate-900"
-                  >
-                    {game.label}
-                  </button>
+                {gameGroups.map((group) => (
+                  <div key={group.skill} className="mt-5">
+                    <h3 className="flex items-center gap-2 text-sm font-semibold">
+                      <span
+                        aria-hidden="true"
+                        className={`np-icon ${
+                          group.skill === 'Patience' ? 'np-icon-pink' : 'np-icon-blue'
+                        }`}
+                      >
+                        ●
+                      </span>
+                      {t(`skill.${group.skill}`)}
+                    </h3>
+                    {group.games.map((game) => (
+                      <button
+                        key={game.id}
+                        type="button"
+                        onClick={() => navigate(game.to)}
+                        className="np-btn mt-2 w-full px-4 py-4 text-lg"
+                      >
+                        {t(game.label)}
+                      </button>
+                    ))}
+                  </div>
                 ))}
 
                 <button
                   type="button"
                   onClick={() => navigate('/breathing')}
-                  className="mt-3 w-full rounded-xl border border-slate-700 px-4 py-4 text-lg font-semibold text-slate-200 transition hover:border-slate-500 hover:bg-slate-900"
+                  className="np-btn mt-3 w-full px-4 py-4 text-lg"
                 >
-                  Breathing
+                  {t('breathing.page.eyebrow')}
                 </button>
 
                 <button
                   type="button"
                   onClick={() => navigate('/dashboard')}
-                  className="mt-3 w-full rounded-xl border border-slate-700 px-4 py-3 text-base font-semibold text-slate-300 transition hover:border-slate-500 hover:bg-slate-900"
+                  className="np-btn mt-3 w-full px-4 py-3 text-base"
                 >
-                  View dashboard (streaks &amp; badges)
+                  {t('guide.dashboard')}
                 </button>
               </section>
             </>
           ) : (
-            <p className="text-sm text-slate-400">Loading your home...</p>
+            <p className="text-sm text-[#71717A]">{t('guide.loading')}</p>
           )}
         </section>
       </div>

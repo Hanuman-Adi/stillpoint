@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react'
+import { useLanguage } from '../LanguageContext'
 import {
-  BLOCKED_NOTIFICATIONS_MESSAGE,
-  UNSUPPORTED_NOTIFICATIONS_MESSAGE,
   formatReminderTime,
   loadReminderSettings,
   normalizeReminderTime,
@@ -14,9 +13,10 @@ import {
 } from '../reminders'
 
 function RemindersCard({ streak = 0, onOpenSession }) {
+  const { t } = useLanguage()
   const [settings, setSettings] = useState(() => loadReminderSettings())
   const [permission, setPermission] = useState(() => notificationPermission())
-  const [feedback, setFeedback] = useState('')
+  const [feedback, setFeedback] = useState(null)
   const [busy, setBusy] = useState(false)
 
   useEffect(() => {
@@ -39,18 +39,26 @@ function RemindersCard({ streak = 0, onOpenSession }) {
     notifyRemindersChanged()
   }
 
+  function blockedMessage() {
+    setFeedback({ key: 'reminders.blocked' })
+  }
+
+  function unsupportedMessage() {
+    setFeedback({ key: 'reminders.unsupported' })
+  }
+
   async function handleTurnOn() {
     const current = notificationPermission()
     setPermission(current)
-    setFeedback('')
+    setFeedback(null)
 
     if (current === 'unsupported') {
-      setFeedback(UNSUPPORTED_NOTIFICATIONS_MESSAGE)
+      unsupportedMessage()
       return
     }
 
     if (current === 'denied') {
-      setFeedback(BLOCKED_NOTIFICATIONS_MESSAGE)
+      blockedMessage()
       return
     }
 
@@ -64,43 +72,42 @@ function RemindersCard({ streak = 0, onOpenSession }) {
 
     if (result === 'granted') {
       updateSettings({ enabled: true })
-      setFeedback(
-        `Reminders are on for ${formatReminderTime(settings.time)}. Works while Think Calm is open.`,
-      )
+      setFeedback({
+        key: 'reminders.onWithWorks',
+        params: { time: formatReminderTime(settings.time) },
+      })
     } else if (result === 'denied') {
-      setFeedback(BLOCKED_NOTIFICATIONS_MESSAGE)
+      blockedMessage()
     } else if (result === 'unsupported') {
-      setFeedback(UNSUPPORTED_NOTIFICATIONS_MESSAGE)
+      unsupportedMessage()
     } else {
-      setFeedback(
-        "Notifications weren't allowed, so reminders are still off. You can try again whenever you like.",
-      )
+      setFeedback({ key: 'reminders.notAllowedOff' })
     }
   }
 
   function handleTurnOff() {
     updateSettings({ enabled: false })
-    setFeedback('Reminders are off. You can turn them on again anytime.')
+    setFeedback({ key: 'reminders.off' })
   }
 
   function handleTimeChange(event) {
     const nextTime = normalizeReminderTime(event.target.value)
     updateSettings({ time: nextTime })
-    setFeedback(`Reminder time set to ${formatReminderTime(nextTime)}.`)
+    setFeedback({ key: 'reminders.timeSet', params: { time: formatReminderTime(nextTime) } })
   }
 
   async function handleTest() {
     let current = notificationPermission()
     setPermission(current)
-    setFeedback('')
+    setFeedback(null)
 
     if (current === 'unsupported') {
-      setFeedback(UNSUPPORTED_NOTIFICATIONS_MESSAGE)
+      unsupportedMessage()
       return
     }
 
     if (current === 'denied') {
-      setFeedback(BLOCKED_NOTIFICATIONS_MESSAGE)
+      blockedMessage()
       return
     }
 
@@ -112,16 +119,16 @@ function RemindersCard({ streak = 0, onOpenSession }) {
     }
 
     if (current === 'denied') {
-      setFeedback(BLOCKED_NOTIFICATIONS_MESSAGE)
+      blockedMessage()
       return
     }
 
     if (current !== 'granted') {
-      setFeedback(
-        current === 'unsupported'
-          ? UNSUPPORTED_NOTIFICATIONS_MESSAGE
-          : "Notifications weren't allowed, so no test reminder was sent. You can try again whenever you like.",
-      )
+      if (current === 'unsupported') {
+        unsupportedMessage()
+      } else {
+        setFeedback({ key: 'reminders.notAllowedTest' })
+      }
       return
     }
 
@@ -139,43 +146,38 @@ function RemindersCard({ streak = 0, onOpenSession }) {
 
     if (result.ok) {
       setSettings(saveReminderSettings({ ...latest, lastMessageIndex: nextIndex }))
-      setFeedback('Test sent')
+      setFeedback({ key: 'reminders.testSent' })
     } else {
-      setFeedback(`Test failed: ${result.error}`)
+      setFeedback({ key: 'reminders.testFailed', params: { error: result.error } })
     }
   }
 
+  const feedbackText = feedback ? t(feedback.key, feedback.params) : ''
   const statusMessage =
-    feedback ||
+    feedbackText ||
     (active
-      ? `Reminders are on for ${formatReminderTime(settings.time)}.`
+      ? t('reminders.on', { time: formatReminderTime(settings.time) })
       : permission === 'unsupported'
-        ? UNSUPPORTED_NOTIFICATIONS_MESSAGE
+        ? t('reminders.unsupported')
         : permission === 'denied'
-          ? BLOCKED_NOTIFICATIONS_MESSAGE
+          ? t('reminders.blocked')
           : '')
 
   return (
     <section
-      className="mt-6 rounded-2xl border border-slate-800 bg-slate-950/40 p-5"
+      className="mt-6 rounded-2xl border border-[#DCE9DF] bg-white p-5 text-[#18392B] shadow-[0_10px_30px_rgba(24,57,43,0.06)]"
       aria-labelledby="reminders-heading"
     >
-      <h2
-        id="reminders-heading"
-        className="text-sm font-medium uppercase tracking-[0.2em] text-slate-300"
-      >
-        Reminders
+      <h2 id="reminders-heading" className="text-base font-semibold text-[#18392B]">
+        {t('reminders.heading')}
       </h2>
-      <p className="mt-1 text-sm leading-6 text-slate-400">
-        Get a gentle reminder on this device if today&apos;s session is not done. Works while
-        Think Calm is open.
-      </p>
+      <p className="mt-1 text-sm leading-6 text-[#5E7A6B]">{t('reminders.description')}</p>
 
       {statusMessage && (
         <p
           role="status"
           aria-live="polite"
-          className="mt-3 rounded-xl border border-slate-800 bg-slate-900/70 p-3 text-xs leading-5 text-slate-300"
+          className="mt-3 rounded-xl border border-[#DCE9DF] bg-[#F8FBF8] p-3 text-xs leading-5 text-[#3C5A4B]"
         >
           {statusMessage}
         </p>
@@ -183,16 +185,16 @@ function RemindersCard({ streak = 0, onOpenSession }) {
 
       {active && (
         <div className="mt-4">
-          <label htmlFor="reminder-time" className="text-sm font-medium text-slate-200">
-            Reminder time{' '}
-            <span className="text-xs font-normal text-slate-500">(default 7:00 PM)</span>
+          <label htmlFor="reminder-time" className="text-sm font-medium text-[#18392B]">
+            {t('reminders.timeLabel')}{' '}
+            <span className="text-xs font-normal text-[#70897B]">{t('reminders.timeHint')}</span>
           </label>
           <input
             id="reminder-time"
             type="time"
             value={settings.time}
             onChange={handleTimeChange}
-            className="mt-2 w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2.5 text-base text-slate-100 focus:border-teal-400 focus:outline-none"
+            className="mt-2 w-full rounded-xl border border-[#CFE0D5] bg-white px-3 py-2.5 text-base text-[#18392B] focus:border-[#2E7D5B] focus:outline-none focus:ring-2 focus:ring-[#2E7D5B]/20"
           />
         </div>
       )}
@@ -203,17 +205,17 @@ function RemindersCard({ streak = 0, onOpenSession }) {
             type="button"
             disabled={busy}
             onClick={handleTurnOn}
-            className="w-full rounded-xl bg-teal-500 px-4 py-3 text-sm font-semibold text-slate-950 transition hover:bg-teal-400 disabled:cursor-wait disabled:opacity-60"
+            className="w-full rounded-xl bg-[#2E7D5B] px-4 py-3 text-sm font-semibold text-white transition hover:bg-[#25684B] disabled:cursor-wait disabled:opacity-60"
           >
-            Turn on reminders
+            {t('reminders.turnOn')}
           </button>
         ) : (
           <button
             type="button"
             onClick={handleTurnOff}
-            className="w-full rounded-xl border border-slate-700 px-4 py-3 text-sm font-semibold text-slate-200 transition hover:border-slate-500 hover:bg-slate-900"
+            className="w-full rounded-xl border border-[#CFE0D5] bg-white px-4 py-3 text-sm font-semibold text-[#18392B] transition hover:border-[#2E7D5B] hover:bg-[#F1F8F3]"
           >
-            Turn off reminders
+            {t('reminders.turnOff')}
           </button>
         )}
 
@@ -221,13 +223,13 @@ function RemindersCard({ streak = 0, onOpenSession }) {
           type="button"
           disabled={busy}
           onClick={handleTest}
-          className="w-full rounded-xl border border-slate-700 px-4 py-3 text-sm font-semibold text-slate-200 transition hover:border-slate-500 hover:bg-slate-900 disabled:cursor-wait disabled:opacity-60"
+          className="w-full rounded-xl border border-[#CFE0D5] bg-white px-4 py-3 text-sm font-semibold text-[#18392B] transition hover:border-[#2E7D5B] hover:bg-[#F1F8F3] disabled:cursor-wait disabled:opacity-60"
         >
-          Send test reminder
+          {t('reminders.sendTest')}
         </button>
       </div>
 
-      <p className="mt-3 text-xs text-slate-500">Keep Think Calm open to get reminders.</p>
+      <p className="mt-3 text-xs text-[#70897B]">{t('reminders.keepOpen')}</p>
     </section>
   )
 }

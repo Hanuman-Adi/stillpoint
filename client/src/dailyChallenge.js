@@ -32,32 +32,30 @@ const GAME_DETAILS = {
 const MOOD_PICKS = {
   Calm: {
     game: 'colour-focus',
-    reason: 'You feel calm — a steady mind is a good time to sharpen your focus with Colour Focus.',
+    reason: 'challenge.reason.Calm',
   },
   Okay: {
     game: 'pattern-recall',
-    reason:
-      'Feeling okay? A short memory warm-up with Pattern Recall can gently lift your concentration.',
+    reason: 'challenge.reason.Okay',
   },
   Frustrated: {
     game: 'calm-math',
-    reason:
-      'Feeling frustrated? Calm Math Sprint gives you simple, steady sums to settle into a slower rhythm.',
+    reason: 'challenge.reason.Frustrated',
   },
 }
 
 const SKILL_PICKS = {
   Focus: {
     game: 'colour-focus',
-    reason: 'Colour Focus trains Focus, the skill you chose.',
+    reason: 'challenge.reason.Focus',
   },
   Patience: {
     game: 'calm-math',
-    reason: 'Calm Math Sprint trains Patience, the skill you chose.',
+    reason: 'challenge.reason.Patience',
   },
   Memory: {
     game: 'pattern-recall',
-    reason: 'Pattern Recall trains Memory, the skill you chose.',
+    reason: 'challenge.reason.Memory',
   },
 }
 
@@ -72,7 +70,7 @@ export function todayGameFor(skill, mood) {
   const pick = (mood && MOOD_PICKS[mood]) ||
     SKILL_PICKS[skill] || {
       game: 'colour-focus',
-      reason: 'A short focus game is a gentle way to begin today.',
+      reason: 'challenge.reason.default',
     }
   const details = GAME_DETAILS[pick.game]
   return { ...details, reason: pick.reason }
@@ -89,7 +87,7 @@ export function nextGameAfterBreathing(state) {
   const name =
     typeof state.nextGameName === 'string' && state.nextGameName.trim()
       ? state.nextGameName
-      : 'your game'
+      : 'challenge.fallbackGame'
   return { to: state.nextGame, name }
 }
 

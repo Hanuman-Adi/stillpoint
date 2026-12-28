@@ -1,9 +1,13 @@
 import { Link, useNavigate } from 'react-router-dom'
 import { clearToken } from '../api'
+import { useLanguage } from '../LanguageContext'
+import LanguageToggle from './LanguageToggle'
+import Logo from './Logo'
 import ResearchInfoButton from './ResearchInfoButton'
 
 function AppHeader({ researchId, onInfoOpenChange }) {
   const navigate = useNavigate()
+  const { t } = useLanguage()
 
   function handleLogout() {
     clearToken()
@@ -11,23 +15,25 @@ function AppHeader({ researchId, onInfoOpenChange }) {
   }
 
   return (
-    <header className="flex items-center justify-between gap-4">
+    <header className="flex flex-wrap items-center justify-between gap-3">
       <Link
         to="/home"
-        className="text-sm font-semibold uppercase tracking-[0.25em] text-teal-400"
+        className="inline-flex items-center gap-2 text-base font-semibold text-[#18392B] transition hover:text-[#2E7D5B]"
       >
-        Think Calm
+        <Logo className="h-8 w-8" />
+        <span>{t('app.name')}</span>
       </Link>
       <div className="flex items-center gap-2">
+        <LanguageToggle />
         {researchId && (
           <ResearchInfoButton sectionId={researchId} onOpenChange={onInfoOpenChange} />
         )}
         <button
           type="button"
           onClick={handleLogout}
-          className="rounded-lg border border-slate-700 px-3.5 py-2 text-sm font-medium text-slate-200 transition hover:border-slate-500 hover:bg-slate-900"
+          className="rounded-xl border border-[#CFE0D5] bg-white px-3 py-2 text-sm font-medium text-[#18392B] transition hover:border-[#2E7D5B] hover:bg-[#F1F8F3]"
         >
-          Log out
+          {t('header.logout')}
         </button>
       </div>
     </header>

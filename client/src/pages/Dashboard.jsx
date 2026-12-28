@@ -13,14 +13,15 @@ import {
   totalPoints,
 } from '../dashboardLogic'
 import { filterCurrentSessions } from '../gamesList'
+import { useLanguage } from '../LanguageContext'
 import { sampleData } from '../sampleData'
 
 const QUESTION_LABELS = {
-  focus: 'Focus',
-  calmness: 'Calmness',
-  patience: 'Patience',
-  emotionalAwareness: 'Emotional awareness',
-  confidence: 'Confidence',
+  focus: 'assessment.focus.label',
+  calmness: 'assessment.calmness.label',
+  patience: 'assessment.patience.label',
+  emotionalAwareness: 'assessment.emotionalAwareness.label',
+  confidence: 'assessment.confidence.label',
 }
 
 function formatDuration(totalSeconds) {
@@ -31,6 +32,7 @@ function formatDuration(totalSeconds) {
 
 function Dashboard() {
   const navigate = useNavigate()
+  const { t } = useLanguage()
   const [sessions, setSessions] = useState(null)
   const [before, setBefore] = useState(null)
   const [after, setAfter] = useState(null)
@@ -82,25 +84,22 @@ function Dashboard() {
   const comparisons = activeSessions ? gameComparison(activeSessions) : []
 
   return (
-    <main className="min-h-screen bg-slate-950 px-5 py-8 text-slate-100 sm:py-12">
+    <main className="min-h-screen bg-[#F4F8F4] px-5 py-8 text-[#18392B] sm:py-12">
       <div className="mx-auto w-full max-w-md">
         <AppHeader />
 
-        <section className="mt-8 rounded-2xl border border-slate-800 bg-slate-900 p-6 shadow-xl sm:p-8">
-          <p className="text-sm font-medium uppercase tracking-[0.2em] text-teal-400">
-            Your dashboard
-          </p>
-          <h1 className="mt-2 text-3xl font-semibold tracking-tight sm:text-4xl">
-            Progress &amp; badges
+        <section className="mt-8 rounded-2xl border border-[#DCE9DF] bg-white p-6 text-[#18392B] shadow-[0_10px_30px_rgba(24,57,43,0.06)] sm:p-8">
+          <p className="text-sm font-semibold text-[#2E7D5B]">{t('dash.eyebrow')}</p>
+          <h1 className="mt-2 text-3xl font-semibold text-[#18392B] sm:text-4xl">
+            {t('dash.title')}
           </h1>
 
           {demo && (
             <p
               role="status"
-              className="mt-4 rounded-lg border border-amber-500/40 bg-amber-500/10 px-4 py-3 text-sm font-semibold text-amber-200"
+              className="mt-4 rounded-xl border border-[#F4B23E] bg-[#FFF7E6] px-4 py-3 text-sm font-semibold text-[#18392B]"
             >
-              Sample data — demo view only. Nothing on this screen is saved to
-              your account.
+              {t('dash.demoNotice')}
             </p>
           )}
 
@@ -108,120 +107,118 @@ function Dashboard() {
             <button
               type="button"
               onClick={() => setDemo(!demo)}
-              className="mt-4 w-full rounded-xl border border-dashed border-slate-600 px-4 py-2 text-sm font-semibold text-slate-300 transition hover:border-slate-400 hover:text-slate-100"
+              className="mt-4 w-full rounded-xl border border-dashed border-[#CFE0D5] bg-white px-4 py-2 text-sm font-semibold text-[#18392B] transition hover:border-[#2E7D5B] hover:bg-[#F1F8F3]"
             >
-              {demo ? 'Exit sample data' : 'View sample data (demo)'}
+              {demo ? t('dash.exitDemo') : t('dash.viewDemo')}
             </button>
           )}
 
           {error ? (
-            <p role="alert" className="mt-4 text-sm text-red-300">
+            <p role="alert" className="mt-4 text-sm text-[#8B2E2E]">
               {error}
             </p>
           ) : !activeSessions ? (
-            <p className="mt-4 text-sm text-slate-400">Loading your dashboard...</p>
+            <p className="mt-4 text-sm text-[#5E7A6B]">{t('dash.loading')}</p>
           ) : (
             <>
               <div className="mt-6 grid grid-cols-2 gap-3">
-                <div className="rounded-xl border border-teal-500/30 bg-teal-500/10 p-4">
-                  <p className="text-xs uppercase tracking-widest text-teal-400">Streak</p>
-                  <p className="mt-1 text-3xl font-semibold text-teal-200">
-                    {streak} {streak === 1 ? 'day' : 'days'}
+                <div className="rounded-xl border border-[#2E7D5B] bg-[#EAF3ED] p-4">
+                  <p className="text-xs font-medium text-[#2E7D5B]">{t('dash.streak')}</p>
+                  <p className="mt-1 text-3xl font-semibold text-[#18392B]">
+                    {streak} {streak === 1 ? t('common.day') : t('common.days')}
                   </p>
                 </div>
-                <div className="rounded-xl border border-slate-800 bg-slate-950/60 p-4">
-                  <p className="text-xs uppercase tracking-widest text-slate-400">Games</p>
-                  <p className="mt-1 text-3xl font-semibold text-slate-100">{stats.total}</p>
+                <div className="rounded-xl border border-[#DCE9DF] bg-[#F8FBF8] p-4">
+                  <p className="text-xs font-medium text-[#5E7A6B]">{t('dash.games')}</p>
+                  <p className="mt-1 text-3xl font-semibold text-[#18392B]">{stats.total}</p>
                 </div>
-                <div className="rounded-xl border border-slate-800 bg-slate-950/60 p-4">
-                  <p className="text-xs uppercase tracking-widest text-slate-400">Avg accuracy</p>
-                  <p className="mt-1 text-3xl font-semibold text-slate-100">
+                <div className="rounded-xl border border-[#DCE9DF] bg-[#F8FBF8] p-4">
+                  <p className="text-xs font-medium text-[#5E7A6B]">{t('dash.avgAccuracy')}</p>
+                  <p className="mt-1 text-3xl font-semibold text-[#18392B]">
                     {Math.round(stats.avgAccuracy)}%
                   </p>
                 </div>
-                <div className="rounded-xl border border-slate-800 bg-slate-950/60 p-4">
-                  <p className="text-xs uppercase tracking-widest text-slate-400">Best level</p>
-                  <p className="mt-1 text-3xl font-semibold text-slate-100">{stats.bestLevel}</p>
+                <div className="rounded-xl border border-[#DCE9DF] bg-[#F8FBF8] p-4">
+                  <p className="text-xs font-medium text-[#5E7A6B]">{t('dash.bestLevel')}</p>
+                  <p className="mt-1 text-3xl font-semibold text-[#18392B]">{stats.bestLevel}</p>
                 </div>
-                <div className="col-span-2 rounded-xl border border-slate-800 bg-slate-950/60 p-4">
-                  <p className="text-xs uppercase tracking-widest text-slate-400">Points</p>
-                  <p className="mt-1 text-3xl font-semibold text-teal-300">
+                <div className="col-span-2 rounded-xl border border-[#DCE9DF] bg-[#F8FBF8] p-4">
+                  <p className="text-xs font-medium text-[#5E7A6B]">{t('dash.points')}</p>
+                  <p className="mt-1 text-3xl font-semibold text-[#2E7D5B]">
                     {totalPoints(activeSessions)}
                   </p>
-                  <p className="mt-1 text-xs text-slate-500">
-                    {POINTS_PER_GAME} points per finished game
+                  <p className="mt-1 text-xs text-[#70897B]">
+                    {t('dash.pointsPerGame', { count: POINTS_PER_GAME })}
                   </p>
                 </div>
               </div>
 
-              <h2 className="mt-8 text-sm font-medium uppercase tracking-[0.2em] text-teal-400">
-                Badges
-              </h2>
+              <h2 className="mt-8 text-base font-semibold text-[#18392B]">{t('dash.badges')}</h2>
               <div className="mt-3 grid grid-cols-2 gap-3">
                 {badgeList.map((badge) => (
                   <div
                     key={badge.id}
                     className={`rounded-xl border p-4 ${
                       badge.earned
-                        ? 'border-teal-500/40 bg-teal-500/10'
-                        : 'border-slate-800 bg-slate-950/60 opacity-60'
+                        ? 'border-[#2E7D5B] bg-[#EAF3ED]'
+                        : 'border-[#DCE9DF] bg-[#F8FBF8] opacity-65'
                     }`}
                   >
                     <p className="text-lg">{badge.earned ? '🏅' : '🔒'}</p>
-                    <p className="mt-1 text-sm font-semibold text-slate-100">{badge.label}</p>
-                    <p className="text-xs text-slate-400">{badge.hint}</p>
+                    <p className="mt-1 text-sm font-semibold text-[#18392B]">{t(badge.label)}</p>
+                    <p className="text-xs text-[#5E7A6B]">{t(badge.hint)}</p>
                   </div>
                 ))}
               </div>
 
-              <h2 className="mt-8 text-sm font-medium uppercase tracking-[0.2em] text-teal-400">
-                First vs latest per game
+              <h2 className="mt-8 text-base font-semibold text-[#18392B]">
+                {t('dash.comparison')}
               </h2>
               {comparisons.length === 0 ? (
-                <p className="mt-3 rounded-xl border border-slate-800 bg-slate-950/60 p-4 text-sm text-slate-400">
-                  No games yet — play one to see your trend.
+                <p className="mt-3 rounded-xl border border-[#DCE9DF] bg-[#F8FBF8] p-4 text-sm text-[#5E7A6B]">
+                  {t('dash.noGamesTrend')}
                 </p>
               ) : (
                 <div className="mt-3 space-y-3">
                   {comparisons.map((cmp) => (
                     <div
                       key={cmp.game}
-                      className="rounded-xl border border-slate-800 bg-slate-950/60 p-4"
+                      className="rounded-xl border border-[#DCE9DF] bg-[#F8FBF8] p-4"
                     >
                       <div className="flex items-center justify-between">
-                        <p className="text-sm font-semibold text-slate-100">
+                        <p className="text-sm font-semibold text-[#18392B]">
                           {labelGame(cmp.game)}
                         </p>
-                        <p className="text-xs text-slate-400">
-                          {cmp.count} {cmp.count === 1 ? 'game' : 'games'}
+                        <p className="text-xs text-[#5E7A6B]">
+                          {cmp.count} {cmp.count === 1 ? t('common.game') : t('common.games')}
                         </p>
                       </div>
-                      <div className="mt-2 flex gap-4 text-xs text-slate-400">
+                      <div className="mt-2 flex gap-4 text-xs text-[#5E7A6B]">
                         <span className="flex items-center gap-1.5">
-                          <span className="h-2 w-4 rounded bg-slate-600" /> first
+                          <span className="h-2 w-4 rounded bg-[#8AA096]" /> {t('dash.first')}
                         </span>
                         <span className="flex items-center gap-1.5">
-                          <span className="h-2 w-4 rounded bg-teal-500" /> latest
+                          <span className="h-2 w-4 rounded bg-[#2E7D5B]" /> {t('dash.latest')}
                         </span>
                       </div>
 
                       {[
                         {
-                          label: 'Accuracy',
+                          label: t('dash.metric.accuracy'),
                           first: cmp.first.accuracy,
                           latest: cmp.latest.accuracy,
                           scale: 100,
                           format: (value) => `${Math.round(value)}%`,
                         },
                         {
-                          label: 'Level',
+                          label: t('dash.metric.level'),
                           first: cmp.first.bestLevel,
                           latest: cmp.latest.bestLevel,
                           scale: Math.max(3, cmp.first.bestLevel, cmp.latest.bestLevel),
                           format: (value) => String(value),
                         },
                         {
-                          label: 'Time',
+                          label: t('dash.metric.time'),
                           first: cmp.first.durationSec,
                           latest: cmp.latest.durationSec,
                           scale: Math.max(cmp.first.durationSec, cmp.latest.durationSec, 1),
@@ -229,16 +226,16 @@ function Dashboard() {
                         },
                       ].map((metric) => (
                         <div key={metric.label} className="mt-3">
-                          <p className="text-xs uppercase tracking-widest text-slate-400">
-                            {metric.label}
-                          </p>
+                          <p className="text-xs font-medium text-[#5E7A6B]">{metric.label}</p>
                           {[
-                            { tag: 'first', value: metric.first, bar: 'bg-slate-600' },
-                            { tag: 'latest', value: metric.latest, bar: 'bg-teal-500' },
+                            { tag: 'first', value: metric.first, bar: 'bg-[#8AA096]' },
+                            { tag: 'latest', value: metric.latest, bar: 'bg-[#2E7D5B]' },
                           ].map((row) => (
                             <div key={row.tag} className="mt-1 flex items-center gap-2 text-xs">
-                              <span className="w-10 shrink-0 text-slate-500">{row.tag}</span>
-                              <span className="h-3 flex-1 overflow-hidden rounded-full bg-slate-800">
+                              <span className="w-14 shrink-0 text-[#70897B]">
+                                {t(`dash.${row.tag}`)}
+                              </span>
+                              <span className="h-3 flex-1 overflow-hidden rounded-full bg-[#E3EEE6]">
                                 <span
                                   className={`block h-3 rounded-full ${row.bar}`}
                                   style={{
@@ -246,7 +243,7 @@ function Dashboard() {
                                   }}
                                 />
                               </span>
-                              <span className="w-16 shrink-0 text-right text-slate-300">
+                              <span className="w-16 shrink-0 text-right text-[#3C5A4B]">
                                 {metric.format(row.value)}
                               </span>
                             </div>
@@ -259,40 +256,40 @@ function Dashboard() {
               )}
 
               {!demo && sessions && !after && (
-                <div className="mt-8 rounded-xl border border-teal-500/30 bg-teal-500/10 p-4">
-                  <p className="text-sm font-medium uppercase tracking-[0.2em] text-teal-400">
-                    After test
-                  </p>
+                <div className="mt-8 rounded-xl border border-[#2E7D5B] bg-[#EAF3ED] p-4">
+                  <p className="text-sm font-semibold text-[#18392B]">{t('dash.after.title')}</p>
                   {sessions.length >= 3 ? (
                     <>
-                      <p className="mt-2 text-sm text-slate-300">
-                        You have played {sessions.length} games — answer the same 5
-                        questions again to see your progress.
+                      <p className="mt-2 text-sm text-[#3C5A4B]">
+                        {t('dash.after.ready', { count: sessions.length })}
                       </p>
                       <button
                         type="button"
                         onClick={() => navigate('/after-test')}
-                        className="mt-3 w-full rounded-xl bg-teal-500 px-4 py-3 text-base font-semibold text-slate-950 transition hover:bg-teal-400"
+                        className="mt-3 w-full rounded-xl bg-[#2E7D5B] px-4 py-3 text-base font-semibold text-white transition hover:bg-[#25684B]"
                       >
-                        Take the after test
+                        {t('dash.after.take')}
                       </button>
                     </>
                   ) : (
-                    <p className="mt-2 text-sm text-slate-300">
-                      Play {3 - sessions.length} more{' '}
-                      {3 - sessions.length === 1 ? 'game' : 'games'} to unlock the
-                      after test.
+                    <p className="mt-2 text-sm text-[#3C5A4B]">
+                      {t(
+                        3 - sessions.length === 1
+                          ? 'dash.after.remaining.one'
+                          : 'dash.after.remaining.many',
+                        { count: 3 - sessions.length },
+                      )}
                     </p>
                   )}
                 </div>
               )}
 
-              <h2 className="mt-8 text-sm font-medium uppercase tracking-[0.2em] text-teal-400">
-                Before vs after
+              <h2 className="mt-8 text-base font-semibold text-[#18392B]">
+                {t('dash.beforeAfter')}
               </h2>
               {activeAfter ? (
-                <div className="mt-3 rounded-xl border border-slate-800 bg-slate-950/60 p-4">
-                  {Object.entries(QUESTION_LABELS).map(([key, label]) => {
+                <div className="mt-3 rounded-xl border border-[#DCE9DF] bg-[#F8FBF8] p-4">
+                  {Object.entries(QUESTION_LABELS).map(([key, labelKey]) => {
                     const beforeValue = activeBefore?.answers?.[key]
                     const afterValue = activeAfter.answers[key]
                     const delta = beforeValue ? afterValue - beforeValue : 0
@@ -300,57 +297,59 @@ function Dashboard() {
                     return (
                       <div
                         key={key}
-                        className="flex items-center justify-between border-b border-slate-800 py-2 text-sm last:border-b-0"
+                        className="flex items-center justify-between border-b border-[#DCE9DF] py-2 text-sm last:border-b-0"
                       >
-                        <span className="text-slate-300">{label}</span>
-                        <span className="text-slate-400">
+                        <span className="text-[#3C5A4B]">{t(labelKey)}</span>
+                        <span className="text-[#5E7A6B]">
                           {beforeValue ?? '–'} → {afterValue}
-                          {delta > 0 && <span className="ml-2 text-teal-400">+{delta}</span>}
-                          {delta < 0 && <span className="ml-2 text-amber-400">{delta}</span>}
+                          {delta > 0 && <span className="ml-2 text-[#2E7D5B]">+{delta}</span>}
+                          {delta < 0 && <span className="ml-2 text-[#8B2E2E]">{delta}</span>}
                         </span>
                       </div>
                     )
                   })}
                 </div>
               ) : (
-                <p className="mt-3 rounded-xl border border-slate-800 bg-slate-950/60 p-4 text-sm text-slate-400">
-                  {activeBefore
-                    ? 'The after test will appear here once you take it.'
-                    : 'No assessments yet.'}
+                <p className="mt-3 rounded-xl border border-[#DCE9DF] bg-[#F8FBF8] p-4 text-sm text-[#5E7A6B]">
+                  {activeBefore ? t('dash.afterPending') : t('dash.noAssessments')}
                 </p>
               )}
 
-              <h2 className="mt-8 text-sm font-medium uppercase tracking-[0.2em] text-teal-400">
-                Recent games
-              </h2>
+              <h2 className="mt-8 text-base font-semibold text-[#18392B]">{t('dash.recent')}</h2>
               {stats.total === 0 ? (
-                <p className="mt-3 rounded-xl border border-slate-800 bg-slate-950/60 p-4 text-sm text-slate-400">
-                  No games yet — play one to start your streak.
+                <p className="mt-3 rounded-xl border border-[#DCE9DF] bg-[#F8FBF8] p-4 text-sm text-[#5E7A6B]">
+                  {t('dash.noGames')}
                 </p>
               ) : (
                 <ul className="mt-3 space-y-2">
                   {activeSessions.slice(0, 5).map((session) => (
                     <li
                       key={session.id}
-                      className="rounded-xl border border-slate-800 bg-slate-950/60 px-4 py-3 text-sm"
+                      className="rounded-xl border border-[#DCE9DF] bg-[#F8FBF8] px-4 py-3 text-sm"
                     >
                       <div className="flex items-center justify-between gap-2">
-                        <span className="font-semibold text-slate-100">
+                        <span className="font-semibold text-[#18392B]">
                           {labelGame(session.game)}
                         </span>
-                        <span className="text-slate-400">
+                        <span className="text-[#5E7A6B]">
                           {formatDay(session.created_at)}
                         </span>
                       </div>
-                      <div className="mt-1 text-slate-400">
-                        {Math.round(session.accuracy)}% accuracy · level{' '}
-                        {session.best_level} · {formatDuration(session.duration_sec)} ·{' '}
-                        {session.pauses} {session.pauses === 1 ? 'pause' : 'pauses'} · +
-                        {POINTS_PER_GAME} pts
+                      <div className="mt-1 text-[#5E7A6B]">
+                        {t('dash.accuracyLine', {
+                          accuracy: Math.round(session.accuracy),
+                          level: session.best_level,
+                          duration: formatDuration(session.duration_sec),
+                          pauses:
+                            session.pauses === 1
+                              ? t('common.pause')
+                              : t('common.pausesLower'),
+                          points: POINTS_PER_GAME,
+                        })}
                       </div>
                       {session.mood && (
-                        <p className="mt-1 text-xs text-teal-300">
-                          Felt {session.mood.toLowerCase()}
+                        <p className="mt-1 text-xs text-[#2E7D5B]">
+                          {t('dash.felt', { mood: t(`mood.${session.mood}`).toLowerCase() })}
                         </p>
                       )}
                     </li>
@@ -361,9 +360,9 @@ function Dashboard() {
               <button
                 type="button"
                 onClick={() => navigate('/home')}
-                className="mt-8 w-full rounded-xl border border-slate-700 px-4 py-4 text-lg font-semibold text-slate-200 transition hover:border-slate-500 hover:bg-slate-950"
+                className="mt-8 w-full rounded-xl border border-[#CFE0D5] bg-white px-4 py-4 text-lg font-semibold text-[#18392B] transition hover:border-[#2E7D5B] hover:bg-[#F1F8F3]"
               >
-                Back to home
+                {t('dash.backHome')}
               </button>
             </>
           )}

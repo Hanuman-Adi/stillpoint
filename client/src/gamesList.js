@@ -5,25 +5,25 @@ export const GAMES = [
     id: 'colour-focus',
     to: '/games/colour-focus',
     skill: 'Focus',
-    label: 'Play Colour Focus (Focus)',
+    label: 'games.colour-focus.label',
   },
   {
     id: 'tower-streams',
     to: '/games/tower-streams',
     skill: 'Focus',
-    label: 'Play Tower Streams (Focus)',
+    label: 'games.tower-streams.label',
   },
   {
     id: 'calm-math',
     to: '/games/calm-math',
     skill: 'Patience',
-    label: 'Start Calm Math Sprint (Patience)',
+    label: 'games.calm-math.label',
   },
   {
     id: 'pattern-recall',
     to: '/games/pattern-recall',
     skill: 'Memory',
-    label: 'Play Pattern Recall (Memory)',
+    label: 'games.pattern-recall.label',
   },
 ]
 
