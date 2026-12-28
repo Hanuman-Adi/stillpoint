@@ -55,7 +55,26 @@
   research note button. Build passes.
 
 ## Pending
-- None right now.
+- `PerformanceByBlocksChart.jsx` on game report screens.
+- Tower Streams: direct start (skip menu) + auto-difficulty based on previous gameplay.
+
+## Done (Dec 28 Hackathon Polish)
+- Fixed EN/MR toggle font-size jump in `index.css`; locked consistent header nav sizing.
+- Unified frosted glass-dish theme (`np-card` / `np-inset`), soft drifting pastel background glows, and `tc-page-enter` transitions across all tabs (`/`, `/login`, `/register`, `/home`, `/breathing`, `/dashboard`, `/research`, `/choose-skill`, `/before-test`, `/after-test`, and games).
+- Added animated offline SVG animals (`PlayfulAnimals.jsx`) on `/login` and `/register`, plus seamless Login/Register tab switcher and FrontPage login/register cues.
+- Added custom glass `ConfirmModal.jsx` and fading pill `Toast.jsx`; game header now shows `Exit` with confirmation modal.
+- Added `♥ Favorites` navbar dropdown + heart toggles (`favorites.js`), navbar user avatar/menu (**Change password**, **Reset progress**, **Log out**) + running-exit icon button, and `/api/change-password` & `/api/reset-progress` endpoints in `server/index.js`.
+- Scroll-to-top on navbar link & logo clicks; clickable logo returns to `/home` (logged in) or `/` (logged out).
+- Research page redesigned as a 2-column 4-tile grid with offline SVG researcher avatars; Dashboard `First vs latest per game` made collapsible (`<details>`).
+- Fixed real bug in `AfterTest.jsx` (`onClick={choose}` -> `onClick={() => choose(rating.value)}`); restyled 1–5 ratings in BeforeTest & AfterTest into a responsive 5-column colour ramp.
+- Fixed Mirror Path (`PatternRecall.jsx`) Round 1 instant-hide bug (`showLeftMs` starts `null`); redesigned edge dots as glossy glowing orbs (no numbers) with light-beam halo & mirror hit flashes.
+- Upgraded tiny `text-[10px]` game headings across `HowToPlay.jsx`, `CalmMath.jsx`, `ColourFocus.jsx`, and `PatternRecall.jsx`.
+- Added 4th skill **Flexibility** (`लवचिकता`) across client & server; moved `Colour Focus` & `Tower Streams` into Flexibility.
+- Built 4 new offline games (all 8 games live, 2 per skill):
+  - **Focus:** `RedDisk.jsx` (25-trial Go/No-Go shooter) & `ReverseArrow.jsx` (50-trial Reverse Arrow Stroop).
+  - **Patience:** `SteadyDiya.jsx` (winding lamp path, rewards going slowly).
+  - **Memory:** `MarketBag.jsx` (memorize & pick items, EN + MR).
+- `/home` redesigned: centered square-ish Goal skill pallet with bigger emoji tiles on top, remaining 3 skills in compact glass boxes with larger titles and emoji tiles below, highlighted `★ Start today's session`.
 
 ## Bugs
 - None known.

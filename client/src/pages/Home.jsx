@@ -8,6 +8,8 @@ import PixelSparkle from '../components/PixelSparkle'
 import ReflectionQuestion from '../components/ReflectionQuestion'
 import RemindersCard from '../components/RemindersCard'
 import StreakFlame from '../components/StreakFlame'
+import Toast from '../components/Toast'
+import { loadFavorites, toggleFavorite } from '../favorites'
 import {
   MOODS,
   loadTodayMood,
@@ -16,7 +18,7 @@ import {
   todayGameFor,
 } from '../dailyChallenge'
 import { POINTS_PER_GAME, currentStreak, streakWeek, totalPoints } from '../dashboardLogic'
-import { filterCurrentSessions, skillGamesFor } from '../gamesList'
+import { filterCurrentSessions, GAMES, skillGamesFor } from '../gamesList'
 import { useLanguage } from '../LanguageContext'
 import {
   GUIDE_STEPS,
@@ -30,15 +32,19 @@ import {
   todaySessionForGame,
 } from '../sessionGuide'
 
-const GAME_SKILLS = ['Focus', 'Patience', 'Memory']
+const GAME_SKILLS = ['Focus', 'Patience', 'Memory', 'Flexibility']
 
-const SKILL_AREA = { Focus: 'focus', Patience: 'patience', Memory: 'memory' }
+const SKILL_AREA = { Focus: 'focus', Patience: 'patience', Memory: 'memory', Flexibility: 'flexibility' }
 
 const GAME_META = {
-  'colour-focus': { name: 'Colour Focus', brief: 'game.brief.colour-focus' },
-  'tower-streams': { name: 'Tower Streams', brief: 'game.brief.tower-streams' },
-  'calm-math': { name: 'Calm Math Sprint', brief: 'game.brief.calm-math' },
-  'pattern-recall': { name: 'Mirror Path', brief: 'game.brief.pattern-recall' },
+  'red-disk': { nameKey: 'games.red-disk.label', name: 'Red Disk', brief: 'redDisk.subtitle', emoji: '🎯' },
+  'reverse-arrow': { nameKey: 'games.reverse-arrow.label', name: 'Reverse Arrow', brief: 'revArrow.subtitle', emoji: '↕️' },
+  'colour-focus': { name: 'Colour Focus', brief: 'game.brief.colour-focus', emoji: '🎨' },
+  'tower-streams': { name: 'Tower Streams', brief: 'game.brief.tower-streams', emoji: '🏰' },
+  'calm-math': { name: 'Calm Math Sprint', brief: 'game.brief.calm-math', emoji: '➕' },
+  'steady-diya': { nameKey: 'games.steady-diya.label', name: 'Steady Diya', brief: 'game.brief.steady-diya', emoji: '🪔' },
+  'pattern-recall': { name: 'Mirror Path', brief: 'game.brief.pattern-recall', emoji: '🪞' },
+  'market-bag': { nameKey: 'games.market-bag.label', name: 'Market Bag', brief: 'game.brief.market-bag', emoji: '🛍️' },
 }
 
 /* Small pixel icons for the three skill groups, in the area colour. */
@@ -66,6 +72,17 @@ function GroupPixelIcon({ skill }) {
         <rect x="5" y="5" width="2" height="3" fill={color} />
         <rect x="4" y="9" width="4" height="1" fill={color} />
         <rect x="3" y="10" width="6" height="1" fill={color} opacity="0.7" />
+      </svg>
+    )
+  }
+  if (skill === 'Flexibility') {
+    return (
+      <svg viewBox="0 0 12 12" className="h-6 w-6 shrink-0" aria-hidden="true" shapeRendering="crispEdges">
+        <rect x="1" y="2" width="4" height="2" fill={color} />
+        <rect x="5" y="1" width="2" height="4" fill={color} />
+        <rect x="7" y="8" width="4" height="2" fill={color} />
+        <rect x="5" y="7" width="2" height="4" fill={color} />
+        <rect x="4" y="4" width="4" height="4" fill={color} opacity="0.55" />
       </svg>
     )
   }
@@ -112,6 +129,30 @@ function GamePixelIcon({ gameId }) {
         <rect x="3" y="4" width="2" height="6" fill="#6F5B7E" />
         <rect x="10" y="5" width="5" height="2" fill="#FFB84D" />
         <rect x="10" y="9" width="5" height="2" fill="#FFB84D" />
+      </svg>
+    )
+  }
+  if (gameId === 'steady-diya') {
+    return (
+      <svg viewBox="0 0 16 16" className="h-8 w-8" aria-hidden="true" shapeRendering="crispEdges">
+        <rect x="7" y="1" width="2" height="2" fill="#FFF3C4" />
+        <rect x="6" y="3" width="4" height="3" fill="#F2A93B" />
+        <rect x="5" y="6" width="6" height="2" fill="#D96B43" />
+        <rect x="2" y="9" width="12" height="2" fill="#B56E45" />
+        <rect x="3" y="11" width="10" height="2" fill="#8C5332" />
+        <rect x="5" y="13" width="6" height="1" fill="#8C5332" />
+      </svg>
+    )
+  }
+  if (gameId === 'market-bag') {
+    return (
+      <svg viewBox="0 0 16 16" className="h-8 w-8" aria-hidden="true" shapeRendering="crispEdges">
+        <rect x="5" y="2" width="6" height="1" fill="#5E725F" />
+        <rect x="4" y="3" width="1" height="3" fill="#5E725F" />
+        <rect x="11" y="3" width="1" height="3" fill="#5E725F" />
+        <rect x="2" y="6" width="12" height="8" fill="#6F5B7E" />
+        <rect x="5" y="8" width="3" height="3" fill="#F2D8C9" />
+        <rect x="9" y="9" width="2" height="2" fill="#FFB84D" />
       </svg>
     )
   }
@@ -235,8 +276,18 @@ function Home() {
   const [sessions, setSessions] = useState([])
   const [mood, setMood] = useState(() => loadTodayMood())
   const [guide, setGuide] = useState(() => loadGuide())
+  const [favorites, setFavorites] = useState(() => loadFavorites())
+  const [toast, setToast] = useState('')
   const [error, setError] = useState('')
   const guideRef = useRef(null)
+
+  function handleToggleFavorite(gameId) {
+    const isFav = favorites.includes(gameId)
+    const next = toggleFavorite(favorites, gameId)
+    setFavorites(next)
+    window.dispatchEvent(new Event('stillpoint-favorites-changed'))
+    setToast(isFav ? t('home.favRemoved') : t('home.favAdded'))
+  }
 
   useEffect(() => {
     let cancelled = false
@@ -358,49 +409,218 @@ function Home() {
   }
 
   return (
-    <main className="min-h-screen bg-[var(--tc-cream)] px-5 py-8 text-[var(--tc-charcoal)] sm:py-12">
-      <FloatingShapes />
-      <div className="mx-auto w-full max-w-md lg:max-w-[1100px]">
+    <main className="min-h-dvh px-4 pb-10 pt-2 text-[#2F3033] sm:px-8">
+      <div className="mx-auto w-full max-w-5xl">
         <AppHeader />
 
         {error ? (
-          <p role="alert" className="mt-8 text-sm text-[#8B2E2E]">
+          <p role="alert" className="mt-4 text-sm text-[#8B2E2E]">
             {error}
           </p>
         ) : user && assessment ? (
-          <>
-            <section className="np-card relative mt-8 p-6 sm:p-8">
+          <div className="tc-page-enter">
+            <section className="np-card relative mt-3 flex flex-col gap-2.5 p-3.5 sm:flex-row sm:items-center sm:justify-between sm:px-5 sm:py-3.5">
               <AreaBand variant="breathing" />
-              <CornerAccent variant="breathing" />
-              <p className="text-sm text-[var(--tc-muted)]">
-                {t('guide.signedIn', { username: user.username })}
-              </p>
-              <h1 className="mt-2 text-3xl font-semibold sm:text-4xl">
-                {t('guide.welcome', { name: user.name })}
-              </h1>
-
-              {!playedToday && (
-                <p className="np-inset mt-5 p-4 text-sm font-semibold text-[var(--tc-charcoal)]">
-                  {t('guide.todayReminder')}
+              <div className="min-w-0">
+                <p className="text-xs text-[var(--tc-muted)]">
+                  {t('guide.signedIn', { username: user.username })}
                 </p>
-              )}
+                <h1 className="mt-0.5 text-2xl font-semibold sm:text-3xl">
+                  {t('guide.welcome', { name: user.name })}
+                </h1>
+              </div>
 
-              <button
-                type="button"
-                onClick={startGuidedSession}
-                className="np-btn np-btn-primary mt-5 w-full px-4 py-4 text-lg"
-              >
-                {t('guide.startSession')}
-              </button>
+              <div className="flex flex-wrap items-center gap-2 sm:justify-end">
+                <span className="np-inset inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-sm font-semibold text-[var(--tc-plum)]">
+                  ★ {points} {t('guide.points')}
+                </span>
+                <span className="np-inset inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-sm font-semibold text-[var(--tc-charcoal)]">
+                  🔥 {streak} {streak === 1 ? t('common.day') : t('common.days')}
+                </span>
+                <button
+                  type="button"
+                  onClick={startGuidedSession}
+                  className="np-btn np-btn-primary px-4 py-2 text-sm ring-2 ring-[#F2D8C9] ring-offset-2 shadow-md transition hover:scale-[1.03]"
+                >
+                  ★ {t('guide.startSession')}
+                </button>
+              </div>
             </section>
 
-            {/* Desktop: session on the left; points, streak and reminders on the right. */}
-            <div className="mt-6 grid items-start gap-6 lg:grid-cols-[1.5fr_1fr]">
+            {/* Goal skill featured on top; remaining 3 skills in compact glass-box pallets below */}
+            <section className="mt-3 space-y-3">
+              {(() => {
+                const goalGroup = gameGroups.find((g) => g.skill === assessment.skill) ?? gameGroups[0]
+                const otherGroups = gameGroups.filter((g) => g.skill !== goalGroup.skill)
+                const skillTint = (skill) =>
+                  skill === 'Focus'
+                    ? '#E6EEE7'
+                    : skill === 'Patience'
+                      ? '#F2D8C9'
+                      : skill === 'Flexibility'
+                        ? '#E3F0F4'
+                        : '#EEE8F2'
+
+                return (
+                  <>
+                    {/* Centered square-ish Goal Skill Pallet (bigger, same emoji-tile style) */}
+                    <section
+                      aria-label={t(`skill.${goalGroup.skill}`)}
+                      className="np-card mx-auto w-full max-w-sm border-2 !border-[#6F5B7E]/50 p-5 text-center shadow-lg"
+                    >
+                      <div className="flex flex-col items-center gap-1.5 border-b border-[var(--tc-border)]/70 pb-3">
+                        <span
+                          className="flex h-12 w-12 items-center justify-center rounded-2xl shadow-sm"
+                          style={{ backgroundColor: skillTint(goalGroup.skill) }}
+                        >
+                          <GroupPixelIcon skill={goalGroup.skill} />
+                        </span>
+                        <h2
+                          className="text-2xl font-bold tracking-tight"
+                          style={{ color: AREA_COLORS[SKILL_AREA[goalGroup.skill]] }}
+                        >
+                          {t(`skill.${goalGroup.skill}`)}
+                        </h2>
+                        <span className="np-badge !bg-[var(--tc-plum)] !px-3 !py-0.5 !text-xs !text-white">
+                          {t('guide.yourGoal')}
+                        </span>
+                      </div>
+
+                      <div className="mt-4 grid grid-cols-2 gap-3">
+                        {goalGroup.games.map((game) => {
+                          const meta = GAME_META[game.id]
+                          if (!meta) return null
+                          const displayName = meta.nameKey ? t(meta.nameKey) : meta.name
+                          const isFav = favorites.includes(game.id)
+                          return (
+                            <div
+                              key={game.id}
+                              className="np-inset relative flex flex-col items-center rounded-2xl p-3.5 text-center transition hover:-translate-y-0.5 hover:bg-white/85"
+                            >
+                              <button
+                                type="button"
+                                aria-pressed={isFav}
+                                aria-label={isFav ? t('home.favRemoved') : t('home.favAdded')}
+                                onClick={() => handleToggleFavorite(game.id)}
+                                className={`absolute right-1.5 top-1.5 inline-flex h-6 w-6 items-center justify-center rounded-full text-sm transition hover:bg-[#FDF0F0] ${
+                                  isFav ? 'text-[#C94B4B]' : 'text-[#A09B93]'
+                                }`}
+                              >
+                                {isFav ? '♥' : '♡'}
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => navigate(game.to)}
+                                aria-label={t('guide.playGame', { game: displayName })}
+                                className="flex w-full flex-col items-center gap-2 pt-1"
+                              >
+                                <span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-white/90 text-3xl shadow-sm">
+                                  <span aria-hidden="true">{meta.emoji}</span>
+                                </span>
+                                <span className="text-sm font-bold leading-tight text-[var(--tc-charcoal)]">
+                                  {displayName}
+                                </span>
+                              </button>
+                            </div>
+                          )
+                        })}
+                      </div>
+                    </section>
+
+                    {/* Remaining 3 skills: compact glass-box pallets with bigger titles + emoji tiles */}
+                    <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+                      {otherGroups.map((group) => (
+                        <section
+                          key={group.skill}
+                          aria-label={t(`skill.${group.skill}`)}
+                          className="np-card p-3.5"
+                        >
+                          <div className="flex items-center justify-center gap-2 border-b border-[var(--tc-border)]/70 pb-2">
+                            <span
+                              className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg"
+                              style={{ backgroundColor: skillTint(group.skill) }}
+                            >
+                              <GroupPixelIcon skill={group.skill} />
+                            </span>
+                            <h3
+                              className="text-lg font-bold tracking-tight"
+                              style={{ color: AREA_COLORS[SKILL_AREA[group.skill]] }}
+                            >
+                              {t(`skill.${group.skill}`)}
+                            </h3>
+                          </div>
+
+                          <div className="mt-2.5 grid grid-cols-2 gap-2">
+                            {group.games.map((game) => {
+                              const meta = GAME_META[game.id]
+                              if (!meta) return null
+                              const displayName = meta.nameKey ? t(meta.nameKey) : meta.name
+                              const isFav = favorites.includes(game.id)
+                              return (
+                                <div
+                                  key={game.id}
+                                  className="np-inset relative flex flex-col items-center rounded-xl p-2.5 text-center transition hover:-translate-y-0.5 hover:bg-white/80"
+                                >
+                                  <button
+                                    type="button"
+                                    aria-pressed={isFav}
+                                    aria-label={isFav ? t('home.favRemoved') : t('home.favAdded')}
+                                    onClick={() => handleToggleFavorite(game.id)}
+                                    className={`absolute right-1 top-1 inline-flex h-6 w-6 items-center justify-center rounded-full text-xs transition hover:bg-[#FDF0F0] ${
+                                      isFav ? 'text-[#C94B4B]' : 'text-[#A09B93]'
+                                    }`}
+                                  >
+                                    {isFav ? '♥' : '♡'}
+                                  </button>
+                                  <button
+                                    type="button"
+                                    onClick={() => navigate(game.to)}
+                                    aria-label={t('guide.playGame', { game: displayName })}
+                                    className="flex w-full flex-col items-center gap-1.5 pt-1"
+                                  >
+                                    <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-white/85 text-2xl shadow-sm">
+                                      <span aria-hidden="true">{meta.emoji}</span>
+                                    </span>
+                                    <span className="line-clamp-2 text-xs font-bold leading-tight text-[var(--tc-charcoal)]">
+                                      {displayName}
+                                    </span>
+                                  </button>
+                                </div>
+                              )
+                            })}
+                          </div>
+                        </section>
+                      ))}
+                    </div>
+                  </>
+                )
+              })()}
+
+              <div className="grid grid-cols-2 gap-3">
+                <button
+                  type="button"
+                  onClick={() => navigate('/breathing')}
+                  className="np-card px-3 py-2.5 text-sm font-bold text-[#2F3033] transition hover:-translate-y-0.5"
+                >
+                  {t('breathing.page.eyebrow')}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => navigate('/dashboard')}
+                  className="np-card px-3 py-2.5 text-sm font-bold text-[#2F3033] transition hover:-translate-y-0.5"
+                >
+                  {t('guide.dashboard')}
+                </button>
+              </div>
+            </section>
+
+            {/* Desktop: session on the left; streak and reminders on the right. */}
+            <div className="mt-3 grid items-start gap-3 lg:grid-cols-[1.5fr_1fr]">
               <div>
                 <section
                   ref={guideRef}
                   tabIndex={-1}
-                  className="np-card relative scroll-mt-6 p-5 focus:outline-none sm:p-6"
+                  className="np-card relative scroll-mt-20 border-2 !border-[#6F5B7E]/45 p-5 shadow-lg focus:outline-none sm:p-6"
                 >
                   <CornerAccent variant="breathing" className="right-3 top-3" />
                   <ProgressSteps currentStep={currentStep} done={activeGuide.done} />
@@ -583,112 +803,25 @@ function Home() {
                 </section>
               </div>
 
-              <div className="space-y-6">
-                <section className="np-card relative p-4 text-center sm:p-5">
-                  <AreaBand variant="points" />
-                  <CornerAccent variant="points" />
-                  <p className="text-xs font-medium text-[var(--tc-muted)]">{t('guide.points')}</p>
-                  <p className="mt-1 text-4xl font-semibold text-[var(--tc-plum)]">{points}</p>
-                  <p className="mt-1 text-xs text-[var(--tc-faint)]">
-                    {t('guide.pointsPerGame', { count: POINTS_PER_GAME })}
-                  </p>
-                </section>
-
+              <div className="space-y-4">
                 <StreakCard streak={streak} week={week} playedToday={playedToday} />
 
-                <RemindersCard streak={streak} onOpenSession={startGuidedSession} />
+                <details className="np-card p-4">
+                  <summary className="cursor-pointer list-none font-['Baloo_2'] text-base font-bold text-[#17104A]">
+                    {t('reminders.heading')} ▾
+                  </summary>
+                  <div className="mt-2">
+                    <RemindersCard streak={streak} onOpenSession={startGuidedSession} />
+                  </div>
+                </details>
               </div>
             </div>
-
-            <section className="np-card mt-6 p-6 sm:p-8">
-              <h2 className="text-base font-semibold">{t('guide.playAny')}</h2>
-              <p className="mt-1 text-xs leading-5 text-[var(--tc-faint)]">{t('guide.moreGames')}</p>
-
-              <div className="mt-5 space-y-6">
-                {gameGroups.map((group) => {
-                  const isGoal = assessment.skill === group.skill
-                  return (
-                    <section
-                      key={group.skill}
-                      aria-label={t(`skill.${group.skill}`)}
-                      className={`rounded-3xl p-3 ${isGoal ? 'ring-4 ring-[var(--tc-plum)]' : ''}`}
-                    >
-                      <div className="flex flex-wrap items-center gap-2">
-                        <GroupPixelIcon skill={group.skill} />
-                        <h3
-                          className="text-sm font-semibold"
-                          style={{ color: AREA_COLORS[SKILL_AREA[group.skill]] }}
-                        >
-                          {t(`skill.${group.skill}`)}
-                        </h3>
-                        {isGoal && (
-                          <span className="np-badge bg-[var(--tc-plum)] text-white">
-                            {t('guide.yourGoal')}
-                          </span>
-                        )}
-                      </div>
-                      <div className="mt-3 grid grid-cols-1 gap-4 lg:grid-cols-2">
-                        {group.games.map((game) => {
-                          const meta = GAME_META[game.id]
-                          if (!meta) return null
-                          return (
-                            <button
-                              key={game.id}
-                              type="button"
-                              onClick={() => navigate(game.to)}
-                              aria-label={t('guide.playGame', { game: meta.name })}
-                              className="np-card relative flex w-full items-center gap-4 p-4 text-left"
-                            >
-                              <CornerAccent variant={SKILL_AREA[group.skill]} />
-                              <span className="np-inset np-bob flex h-12 w-12 shrink-0 items-center justify-center">
-                                <GamePixelIcon gameId={game.id} />
-                              </span>
-                              <span className="min-w-0 flex-1">
-                                <span className="block text-lg font-semibold text-[var(--tc-charcoal)]">
-                                  {meta.name}
-                                </span>
-                                <span className="mt-0.5 block text-sm leading-5 text-[var(--tc-muted)]">
-                                  {t(meta.brief)}
-                                </span>
-                              </span>
-                              <span
-                                aria-hidden="true"
-                                className="np-btn np-btn-primary h-11 w-11 shrink-0 text-base"
-                              >
-                                ▶
-                              </span>
-                            </button>
-                          )
-                        })}
-                      </div>
-                    </section>
-                  )
-                })}
-              </div>
-
-              <div className="mt-6 grid gap-3 sm:grid-cols-2">
-                <button
-                  type="button"
-                  onClick={() => navigate('/breathing')}
-                  className="np-btn px-4 py-4 text-lg"
-                >
-                  {t('breathing.page.eyebrow')}
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => navigate('/dashboard')}
-                  className="np-btn px-4 py-4 text-lg"
-                >
-                  {t('guide.dashboard')}
-                </button>
-              </div>
-            </section>
-          </>
+          </div>
         ) : (
           <p className="mt-8 text-sm text-[var(--tc-muted)]">{t('guide.loading')}</p>
         )}
       </div>
+      <Toast message={toast} onDone={() => setToast('')} />
     </main>
   )
 }

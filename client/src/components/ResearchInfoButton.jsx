@@ -44,14 +44,14 @@ function ResearchInfoButton({ sectionId, onOpenChange }) {
         onClick={openInfo}
         aria-label={t('info.ariaOpen', { title })}
         title={t('info.title', { title })}
-        className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-[#D9D4C8] bg-[#FFFFFF] text-base font-bold text-[#2F3033] transition hover:bg-[#EEE8F2]"
+        className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-[#E0DBD0] bg-white text-base font-bold text-[#2F3033] hover:bg-[#EEE8F2]"
       >
         i
       </button>
 
       {open && (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-[#2F3033]/50 p-4"
+          className="tc-research-backdrop"
           role="presentation"
           onClick={(event) => {
             if (event.target === event.currentTarget) closeInfo()
@@ -61,15 +61,12 @@ function ResearchInfoButton({ sectionId, onOpenChange }) {
             role="dialog"
             aria-modal="true"
             aria-labelledby={`research-${section.id}-title`}
-            className="np-card max-h-[85vh] w-full max-w-[calc(100vw-2rem)] overflow-y-auto p-5 text-left sm:max-w-md sm:p-6"
+            className="tc-research-dialog"
           >
             <div className="flex items-start justify-between gap-3">
               <div>
                 <p className="text-xs font-semibold text-[#6F5B7E]">{t('info.eyebrow')}</p>
-                <h2
-                  id={`research-${section.id}-title`}
-                  className="mt-1 text-2xl font-bold text-[#2F3033]"
-                >
+                <h2 id={`research-${section.id}-title`} className="mt-1 text-xl font-bold text-[#2F3033]">
                   {title}
                 </h2>
               </div>
@@ -78,7 +75,7 @@ function ResearchInfoButton({ sectionId, onOpenChange }) {
                 type="button"
                 onClick={closeInfo}
                 aria-label={t('info.close')}
-                className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-[#D9D4C8] bg-[#F7F5EF] text-xl leading-none text-[#2F3033] transition hover:bg-[#EEE8F2]"
+                className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl border border-[#E0DBD0] bg-[#F7F5EF] text-xl leading-none text-[#2F3033] hover:bg-[#EEE8F2]"
               >
                 ×
               </button>
@@ -90,7 +87,7 @@ function ResearchInfoButton({ sectionId, onOpenChange }) {
               ))}
             </div>
 
-            <p className="mt-5 rounded-xl border border-[#D9D4C8] bg-[#E6EEE7] p-4 text-sm leading-6 text-[#2F3033]">
+            <p className="mt-5 rounded-xl border border-[#E0DBD0] bg-[#E6EEE7] p-4 text-sm leading-6 text-[#2F3033]">
               {t(RESEARCH_DISCLAIMER_KEY)}
             </p>
 

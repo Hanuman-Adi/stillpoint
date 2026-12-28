@@ -114,16 +114,16 @@ function ChooseSkill() {
   }
 
   return (
-    <main className="min-h-screen bg-[var(--tc-cream)] px-5 py-8 text-[var(--tc-charcoal)] sm:py-12">
-      <div className="mx-auto w-full max-w-md">
+    <main className="min-h-dvh px-4 pb-10 pt-2 text-[#2F3033] sm:px-8">
+      <div className="mx-auto w-full max-w-4xl">
         <AppHeader />
 
-        <section className="mt-8">
+        <section className="np-card tc-page-enter mt-4 p-5 sm:p-7">
           <p className="text-sm font-semibold text-[var(--tc-plum)]">{t('choose.eyebrow')}</p>
-          <h1 className="mt-2 text-3xl font-semibold text-[var(--tc-charcoal)] sm:text-4xl">
+          <h1 className="mt-1 text-2xl font-bold text-[var(--tc-charcoal)] sm:text-3xl">
             {t('choose.title')}
           </h1>
-          <p className="mt-2 text-base leading-7 text-[var(--tc-muted)]">{t('choose.subtitle')}</p>
+          <p className="mt-1 text-sm leading-6 text-[var(--tc-muted)] sm:text-base">{t('choose.subtitle')}</p>
 
           {error && (
             <p
@@ -135,36 +135,48 @@ function ChooseSkill() {
           )}
 
           {checking ? (
-            <p className="mt-8 text-sm text-[var(--tc-muted)]">{t('choose.checking')}</p>
+            <p className="mt-6 text-sm text-[var(--tc-muted)]">{t('choose.checking')}</p>
           ) : step === 'list' ? (
-            <div className="mt-6 space-y-3">
-              {SKILL_OPTIONS.map((skill) => (
-                <button
-                  key={skill.name}
-                  type="button"
-                  onClick={() => navigate(`/before-test/${skill.name}`)}
-                  className="flex min-h-24 w-full items-center justify-between gap-4 rounded-2xl border border-[var(--tc-border)] bg-[var(--tc-cream)] p-5 text-left text-[var(--tc-charcoal)] shadow-[0_10px_30px_rgba(24,57,43,0.05)] transition hover:border-[var(--tc-plum)] hover:bg-[var(--tc-lavender)] active:scale-[0.99]"
-                >
-                  <span>
-                    <span className="block text-xl font-semibold text-[var(--tc-charcoal)]">
-                      {skill.name}
-                    </span>
-                    <span className="mt-1 block text-sm text-[var(--tc-muted)]">
-                      {t(skill.description)}
-                    </span>
-                  </span>
-                  <span aria-hidden="true" className="text-2xl text-[var(--tc-plum)]">
-                    →
-                  </span>
-                </button>
-              ))}
+            <div className="mt-5 space-y-4">
+              <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-4">
+                {SKILL_OPTIONS.map((skill) => {
+                  const tint =
+                    skill.name === 'Focus'
+                      ? 'border-[#C7DBC9] bg-[#E6EEE7]/80 hover:border-[#5E725F]'
+                      : skill.name === 'Patience'
+                        ? 'border-[#EBC8B3] bg-[#F2D8C9]/70 hover:border-[#6F5B7E]'
+                        : skill.name === 'Flexibility'
+                          ? 'border-[#B9D3DB] bg-[#E3F0F4]/80 hover:border-[#4D7C8A]'
+                          : 'border-[#D9CEE6] bg-[#EEE8F2]/80 hover:border-[#6F5B7E]'
+                  return (
+                    <button
+                      key={skill.name}
+                      type="button"
+                      onClick={() => navigate(`/before-test/${skill.name}`)}
+                      className={`flex min-h-[120px] flex-col justify-between rounded-2xl border-2 p-4 text-left text-[var(--tc-charcoal)] transition hover:-translate-y-0.5 hover:shadow-md active:scale-[0.99] ${tint}`}
+                    >
+                      <div>
+                        <span className="block text-xl font-bold text-[var(--tc-charcoal)]">
+                          {t(`skill.${skill.name}`)}
+                        </span>
+                        <span className="mt-1 block text-sm text-[var(--tc-muted)]">
+                          {t(skill.description)}
+                        </span>
+                      </div>
+                      <span aria-hidden="true" className="mt-3 self-end text-xl font-bold text-[var(--tc-plum)]">
+                        →
+                      </span>
+                    </button>
+                  )
+                })}
+              </div>
 
               <button
                 type="button"
                 onClick={startQuiz}
-                className="w-full rounded-2xl border border-dashed border-[var(--tc-plum)] bg-[var(--tc-cream)] px-5 py-4 text-center transition hover:bg-[var(--tc-lavender)]"
+                className="w-full rounded-2xl border-2 border-dashed border-[var(--tc-plum)] bg-white/75 px-5 py-3.5 text-center transition hover:bg-[var(--tc-lavender)]"
               >
-                <span className="block text-base font-semibold text-[var(--tc-charcoal)]">
+                <span className="block text-base font-bold text-[var(--tc-charcoal)]">
                   {t('choose.helpMeChoose')}
                 </span>
                 <span className="mt-0.5 block text-sm text-[var(--tc-muted)]">
@@ -173,7 +185,7 @@ function ChooseSkill() {
               </button>
             </div>
           ) : step === 'quiz' && currentQuestion ? (
-            <div className="mt-6 rounded-2xl border border-[var(--tc-border)] bg-[var(--tc-cream)] p-5 text-[var(--tc-charcoal)] shadow-[var(--tc-shadow)]">
+            <div className="mt-5 rounded-2xl border border-[var(--tc-border)] bg-white/75 p-5 text-[var(--tc-charcoal)]">
               <div className="flex items-center justify-between gap-3">
                 <p className="text-xs font-semibold text-[var(--tc-plum)]">{t('choose.helpMeChoose')}</p>
                 <p className="text-xs font-medium text-[var(--tc-muted)]">
@@ -195,44 +207,46 @@ function ChooseSkill() {
                 ))}
               </div>
 
-              <h2 className="mt-5 text-2xl font-semibold leading-snug text-[var(--tc-charcoal)]">
+              <h2 className="mt-4 text-xl font-bold leading-snug text-[var(--tc-charcoal)] sm:text-2xl">
                 {t(currentQuestion.text)}
               </h2>
-              <p className="mt-2 text-sm text-[var(--tc-muted)]">{t('choose.howOften')}</p>
+              <p className="mt-1 text-sm text-[var(--tc-muted)]">{t('choose.howOften')}</p>
 
-              <div className="mt-4 space-y-2">
+              <div className="mt-4 grid grid-cols-1 gap-2.5 sm:grid-cols-3">
                 {QUIZ_OPTIONS.map((option) => {
                   const active = answers[questionIndex] === option.value
+                  const colorStyle =
+                    option.value === 0
+                      ? 'border-[#5E725F]/40 bg-[#E6EEE7] text-[#2F3033] hover:bg-[#D4E4D6]'
+                      : option.value === 1
+                        ? 'border-[#D69A4A]/50 bg-[#F2D8C9] text-[#2F3033] hover:bg-[#ECC7B2]'
+                        : 'border-[#6F5B7E]/45 bg-[#EEE8F2] text-[#2F3033] hover:bg-[#DFD4E8]'
                   return (
                     <button
                       key={option.label}
                       type="button"
                       aria-pressed={active}
                       onClick={() => answerQuestion(option.value)}
-                      className={
-                        active
-                          ? 'flex w-full items-center justify-between rounded-xl border border-[var(--tc-plum)] bg-[var(--tc-white)] px-4 py-3.5 text-left text-base font-semibold text-[var(--tc-charcoal)]'
-                          : 'flex w-full items-center justify-between rounded-xl border border-[var(--tc-border)] bg-[var(--tc-white)] px-4 py-3.5 text-left text-base font-medium text-[var(--tc-charcoal)] transition hover:border-[var(--tc-plum)] hover:bg-[var(--tc-cream)]'
-                      }
+                      className={`flex min-h-[54px] items-center justify-center rounded-xl border-2 px-4 py-3 text-base font-bold transition hover:-translate-y-0.5 ${colorStyle} ${
+                        active ? 'ring-2 ring-[var(--tc-plum)] ring-offset-1' : ''
+                      }`}
                     >
-                      <span>{t(option.label)}</span>
-                      <span aria-hidden="true" className="text-lg text-[var(--tc-plum)]">
-                        →
-                      </span>
+                      {t(option.label)}
                     </button>
                   )
                 })}
               </div>
 
-              <button
-                type="button"
-                onClick={goBackQuestion}
-                className="mt-4 w-full rounded-xl border border-[var(--tc-border)] bg-[var(--tc-cream)] px-4 py-3 text-sm font-semibold text-[var(--tc-charcoal)] transition hover:border-[var(--tc-plum)] hover:bg-[var(--tc-lavender)]"
-              >
-                {questionIndex === 0 ? t('choose.backToAllSkills') : t('common.back')}
-              </button>
-
-              <p className="mt-4 text-center text-xs text-[var(--tc-faint)]">{t('choose.quizNote')}</p>
+              <div className="mt-4 flex flex-wrap items-center justify-between gap-2">
+                <button
+                  type="button"
+                  onClick={goBackQuestion}
+                  className="np-btn px-4 py-2 text-sm"
+                >
+                  {questionIndex === 0 ? t('choose.backToAllSkills') : t('common.back')}
+                </button>
+                <p className="text-xs text-[var(--tc-faint)]">{t('choose.quizNote')}</p>
+              </div>
             </div>
           ) : result ? (
             <div className="mt-6 rounded-2xl border border-[var(--tc-border)] bg-[var(--tc-cream)] p-5 text-[var(--tc-charcoal)] shadow-[var(--tc-shadow)]">

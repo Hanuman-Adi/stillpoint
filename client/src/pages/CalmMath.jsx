@@ -188,10 +188,10 @@ function CalmMath() {
         )}
 
         {isPlaying && (
-          <section className="mt-8">
+          <section className="np-card tc-page-enter mt-4 p-4 sm:p-6">
             <div className="flex items-end justify-between gap-4">
               <div>
-                <p className="px-font text-[10px] text-[var(--tc-plum)]">Calm Math Sprint</p>
+                <p className="text-xl font-bold text-[var(--tc-plum)] sm:text-2xl">Calm Math Sprint</p>
                 <h1 className="mt-1 text-2xl font-semibold text-[var(--tc-charcoal)]">
                   {t('common.questionOf', {
                     current: state.index + 1,

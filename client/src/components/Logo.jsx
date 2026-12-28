@@ -1,10 +1,10 @@
 function Logo({ className = 'h-9 w-9' }) {
   return (
     <img
-      src="/logo.jpg"
+      src="/logo-final.png"
       alt=""
       aria-hidden="true"
-      className={`${className} shrink-0 rounded-xl object-cover shadow-sm`}
+      className={`${className} shrink-0 object-contain`}
     />
   )
 }

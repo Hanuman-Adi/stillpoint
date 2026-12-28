@@ -13,9 +13,13 @@ import Dashboard from './pages/Dashboard'
 import FrontPage from './pages/FrontPage'
 import Home from './pages/Home'
 import Login from './pages/Login'
+import MarketBag from './pages/MarketBag'
 import PatternRecall from './pages/PatternRecall'
+import RedDisk from './pages/RedDisk'
 import Register from './pages/Register'
 import Research from './pages/Research'
+import ReverseArrow from './pages/ReverseArrow'
+import SteadyDiya from './pages/SteadyDiya'
 import TowerStreams from './pages/TowerStreams'
 
 function ProtectedRoute({ children }) {
@@ -77,6 +81,22 @@ function App() {
           }
         />
         <Route
+          path="/games/red-disk"
+          element={
+            <ProtectedRoute>
+              <RedDisk />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/games/reverse-arrow"
+          element={
+            <ProtectedRoute>
+              <ReverseArrow />
+            </ProtectedRoute>
+          }
+        />
+        <Route
           path="/games/colour-focus"
           element={
             <ProtectedRoute>
@@ -101,10 +121,26 @@ function App() {
           }
         />
         <Route
+          path="/games/steady-diya"
+          element={
+            <ProtectedRoute>
+              <SteadyDiya />
+            </ProtectedRoute>
+          }
+        />
+        <Route
           path="/games/pattern-recall"
           element={
             <ProtectedRoute>
               <PatternRecall />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/games/market-bag"
+          element={
+            <ProtectedRoute>
+              <MarketBag />
             </ProtectedRoute>
           }
         />

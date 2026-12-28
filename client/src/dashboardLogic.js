@@ -139,8 +139,12 @@ export function badges(sessions, afterAssessment, today) {
 }
 
 const GAME_LABELS = {
+  'red-disk': 'Red Disk',
+  'reverse-arrow': 'Reverse Arrow',
   'calm-math': 'Calm Math Sprint',
+  'steady-diya': 'Steady Diya',
   'pattern-recall': 'Mirror Path',
+  'market-bag': 'Market Bag',
   'colour-focus': 'Colour Focus',
   'tower-streams': 'Tower Streams',
 }

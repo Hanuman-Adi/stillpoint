@@ -318,11 +318,11 @@ function ColourFocus() {
         )}
 
         {isPlaying && state.round && (
-          <section className="mt-3 flex min-h-0 flex-1 flex-col">
+          <section className="np-card tc-page-enter mt-3 flex min-h-0 flex-1 flex-col p-4 sm:p-6">
             <style>{BANNER_CSS}</style>
             <div className="flex shrink-0 items-end justify-between gap-4">
               <div>
-                <p className="px-font text-[10px] text-[var(--tc-plum)]">Colour Focus</p>
+                <p className="text-xl font-bold text-[var(--tc-plum)] sm:text-2xl">Colour Focus</p>
                 <h1 className="mt-0.5 text-xl font-semibold text-[var(--tc-charcoal)] sm:mt-1 sm:text-2xl">
                   {t('common.roundOf', {
                     current: state.index + 1,

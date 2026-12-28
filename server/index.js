@@ -107,7 +107,28 @@ app.get('/api/me', requireAuth, (req, res) => {
   res.json({ user: req.user })
 })
 
-const SKILLS = ['Focus', 'Patience', 'Memory']
+app.post('/api/change-password', requireAuth, async (req, res) => {
+  const { currentPassword, newPassword } = req.body ?? {}
+  if (typeof currentPassword !== 'string' || typeof newPassword !== 'string' || newPassword.length < 4) {
+    return res.status(400).json({ message: 'Enter current password and a new password (min 4 chars)' })
+  }
+  const row = db.prepare('SELECT password_hash FROM users WHERE id = ?').get(req.user.id)
+  const valid = row ? await bcrypt.compare(currentPassword, row.password_hash) : false
+  if (!valid) {
+    return res.status(401).json({ message: 'Current password is incorrect' })
+  }
+  const nextHash = await bcrypt.hash(newPassword, 10)
+  db.prepare('UPDATE users SET password_hash = ? WHERE id = ?').run(nextHash, req.user.id)
+  res.json({ ok: true })
+})
+
+app.post('/api/reset-progress', requireAuth, (req, res) => {
+  db.prepare('DELETE FROM game_sessions WHERE user_id = ?').run(req.user.id)
+  db.prepare('DELETE FROM assessments WHERE user_id = ?').run(req.user.id)
+  res.json({ ok: true })
+})
+
+const SKILLS = ['Focus', 'Patience', 'Memory', 'Flexibility']
 const QUESTION_KEYS = ['focus', 'calmness', 'patience', 'emotionalAwareness', 'confidence']
 
 function parseAssessment(row) {
@@ -128,7 +149,7 @@ app.post('/api/assessments', requireAuth, (req, res) => {
       : null
 
   if (!skill) {
-    return res.status(400).json({ message: 'Skill must be Focus, Patience or Memory' })
+    return res.status(400).json({ message: 'Skill must be Focus, Patience, Memory or Flexibility' })
   }
 
   const validAnswers =

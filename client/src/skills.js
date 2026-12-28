@@ -1,9 +1,10 @@
-export const SKILLS = ['Focus', 'Patience', 'Memory']
+export const SKILLS = ['Focus', 'Patience', 'Memory', 'Flexibility']
 
 export const SKILL_OPTIONS = [
   { name: 'Focus', description: 'skill.Focus.desc' },
   { name: 'Patience', description: 'skill.Patience.desc' },
   { name: 'Memory', description: 'skill.Memory.desc' },
+  { name: 'Flexibility', description: 'skill.Flexibility.desc' },
 ]
 
 export const QUIZ_OPTIONS = [
@@ -31,6 +32,8 @@ export const QUIZ_QUESTIONS = [
   },
   { id: 'memory-read', skill: 'Memory', text: 'quiz.q.memory-read' },
   { id: 'memory-tasks', skill: 'Memory', text: 'quiz.q.memory-tasks' },
+  { id: 'flex-switch', skill: 'Flexibility', text: 'quiz.q.flex-switch' },
+  { id: 'flex-multi', skill: 'Flexibility', text: 'quiz.q.flex-multi' },
 ]
 
 export function scoreQuiz(answers = []) {

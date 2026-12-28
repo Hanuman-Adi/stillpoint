@@ -98,34 +98,42 @@ function AfterTest() {
     }
   }
 
+  const RATING_STYLES = {
+    1: { bg: 'bg-[#FDF0F0]', border: 'border-[#E5B8B8]', badge: 'bg-[#C96B6B] text-white', hover: 'hover:border-[#C96B6B]' },
+    2: { bg: 'bg-[#FBE9DD]', border: 'border-[#EAC4A8]', badge: 'bg-[#D68B55] text-white', hover: 'hover:border-[#D68B55]' },
+    3: { bg: 'bg-[#FAF3DC]', border: 'border-[#E5D39C]', badge: 'bg-[#B8923A] text-white', hover: 'hover:border-[#B8923A]' },
+    4: { bg: 'bg-[#EEE8F2]', border: 'border-[#CDBFD8]', badge: 'bg-[#6F5B7E] text-white', hover: 'hover:border-[#6F5B7E]' },
+    5: { bg: 'bg-[#E6EEE7]', border: 'border-[#BDD2BF]', badge: 'bg-[#5E725F] text-white', hover: 'hover:border-[#5E725F]' },
+  }
+
   return (
-    <main className="min-h-screen bg-[var(--tc-cream)] px-5 py-8 text-[var(--tc-charcoal)] sm:py-12">
-      <div className="mx-auto flex min-h-[calc(100vh-4rem)] w-full max-w-md flex-col">
+    <main className="min-h-dvh px-4 pb-10 pt-2 text-[#2F3033] sm:px-8">
+      <div className="mx-auto flex w-full max-w-4xl flex-col">
         <AppHeader />
 
-        <section className="mt-8 flex flex-1 flex-col">
+        <section className="np-card tc-page-enter mt-4 flex flex-col p-5 sm:p-7">
           <div className="flex items-center justify-between gap-3 text-sm text-[var(--tc-muted)]">
-            <span>{skill ? t('after.label', { skill }) : t('after.title')}</span>
+            <span className="font-medium">{skill ? t('after.label', { skill: t(`skill.${skill}`) }) : t('after.title')}</span>
             <span>
               {t('common.questionOf', { current: step + 1, total: QUESTIONS.length })}
             </span>
           </div>
 
-          <div className="mt-3 h-2 w-full overflow-hidden rounded-full bg-[var(--tc-pale-sage)]">
+          <div className="mt-2.5 h-2 w-full overflow-hidden rounded-full bg-[var(--tc-pale-sage)]">
             <div
-              className="h-full rounded-full bg-[var(--tc-plum)] transition-all"
+              className="h-full rounded-full bg-[var(--tc-plum)] transition-all duration-300"
               style={{ width: `${((step + 1) / QUESTIONS.length) * 100}%` }}
             />
           </div>
 
-          <div className="mt-8 flex-1">
+          <div className="mt-6">
             <p className="text-sm font-semibold text-[var(--tc-plum)]">
               {question ? t(question.label) : t('after.title')}
             </p>
-            <h1 className="mt-3 text-3xl font-semibold leading-tight text-[var(--tc-charcoal)] sm:text-4xl">
+            <h1 className="mt-2 text-2xl font-bold leading-snug text-[var(--tc-charcoal)] sm:text-3xl">
               {question ? t(question.prompt) : t('after.loading')}
             </h1>
-            <p className="mt-3 text-sm text-[var(--tc-muted)]">{t('after.rate')}</p>
+            <p className="mt-1.5 text-sm text-[var(--tc-muted)]">{t('after.rate')}</p>
 
             {error && (
               <p
@@ -136,44 +144,39 @@ function AfterTest() {
               </p>
             )}
 
-            <div className="mt-6 space-y-3">
+            <div className="mt-5 grid grid-cols-1 gap-2.5 sm:grid-cols-5">
               {RATINGS.map((rating) => {
                 const isSelected = selected === rating.value
+                const style = RATING_STYLES[rating.value]
 
                 return (
                   <button
                     key={rating.value}
                     type="button"
-                    onClick={choose}
+                    onClick={() => choose(rating.value)}
                     aria-pressed={isSelected}
-                    className={`flex min-h-16 w-full items-center gap-4 rounded-2xl border px-4 py-3 text-left text-lg font-medium transition active:scale-[0.99] ${
-                      isSelected
-                        ? 'border-[var(--tc-plum)] bg-[var(--tc-white)] text-[var(--tc-charcoal)]'
-                        : 'border-[var(--tc-border)] bg-[var(--tc-cream)] text-[var(--tc-charcoal)] hover:border-[var(--tc-plum)]'
+                    className={`flex min-h-[60px] flex-row items-center gap-3 rounded-2xl border-2 p-3 text-left text-sm font-bold text-[#2F3033] transition hover:-translate-y-0.5 active:scale-[0.98] sm:min-h-[108px] sm:flex-col sm:justify-center sm:gap-2 sm:text-center ${style.bg} ${style.border} ${style.hover} ${
+                      isSelected ? 'ring-2 ring-[var(--tc-plum)] ring-offset-2 shadow-md' : ''
                     }`}
                   >
                     <span
-                      className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-xl font-bold ${
-                        isSelected
-                          ? 'bg-[var(--tc-plum)] text-white'
-                          : 'bg-[var(--tc-white)] text-[var(--tc-charcoal)]'
-                      }`}
+                      className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-base font-bold ${style.badge}`}
                     >
                       {rating.value}
                     </span>
-                    <span>{t(rating.label)}</span>
+                    <span className="leading-snug">{t(rating.label)}</span>
                   </button>
                 )
               })}
             </div>
           </div>
 
-          <div className="mt-8 flex gap-3 pb-2">
+          <div className="mt-6 flex gap-3">
             <button
               type="button"
               onClick={() => navigate('/dashboard')}
               disabled={saving}
-              className="flex-1 rounded-xl border border-[var(--tc-border)] bg-[var(--tc-cream)] px-4 py-4 text-base font-semibold text-[var(--tc-charcoal)] transition hover:border-[var(--tc-plum)] hover:bg-[var(--tc-lavender)] disabled:opacity-60"
+              className="np-btn flex-1 px-4 py-3 text-base disabled:opacity-60"
             >
               {t('common.back')}
             </button>

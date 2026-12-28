@@ -16,10 +16,10 @@ function Breathing() {
   const [infoOpen, setInfoOpen] = useState(false)
 
   return (
-    <main className="min-h-screen bg-[var(--tc-cream)] px-5 py-8 text-[var(--tc-charcoal)] sm:py-12">
-      <FloatingShapes />
-      <div className="mx-auto w-full max-w-md lg:max-w-2xl">
-        <AppHeader researchId="breathing" onInfoOpenChange={setInfoOpen} />
+    <main className="min-h-dvh px-4 pb-10 pt-2 text-[#2F3033] sm:px-8">
+      <div className="mx-auto w-full max-w-5xl">
+        <AppHeader />
+        <div className="tc-breathing-scope tc-page-enter mt-3">
 
         {completed === null ? (
           <BreathingPause
@@ -74,6 +74,7 @@ function Breathing() {
             </button>
           </section>
         )}
+        </div>
       </div>
     </main>
   )

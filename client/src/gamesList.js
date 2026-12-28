@@ -2,15 +2,27 @@
 
 export const GAMES = [
   {
+    id: 'red-disk',
+    to: '/games/red-disk',
+    skill: 'Focus',
+    label: 'games.red-disk.label',
+  },
+  {
+    id: 'reverse-arrow',
+    to: '/games/reverse-arrow',
+    skill: 'Focus',
+    label: 'games.reverse-arrow.label',
+  },
+  {
     id: 'colour-focus',
     to: '/games/colour-focus',
-    skill: 'Focus',
+    skill: 'Flexibility',
     label: 'games.colour-focus.label',
   },
   {
     id: 'tower-streams',
     to: '/games/tower-streams',
-    skill: 'Focus',
+    skill: 'Flexibility',
     label: 'games.tower-streams.label',
   },
   {
@@ -20,10 +32,22 @@ export const GAMES = [
     label: 'games.calm-math.label',
   },
   {
+    id: 'steady-diya',
+    to: '/games/steady-diya',
+    skill: 'Patience',
+    label: 'games.steady-diya.label',
+  },
+  {
     id: 'pattern-recall',
     to: '/games/pattern-recall',
     skill: 'Memory',
     label: 'games.pattern-recall.label',
+  },
+  {
+    id: 'market-bag',
+    to: '/games/market-bag',
+    skill: 'Memory',
+    label: 'games.market-bag.label',
   },
 ]
 

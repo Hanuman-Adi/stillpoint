@@ -13,7 +13,7 @@ const GAME_DETAILS = {
     id: 'colour-focus',
     name: 'Colour Focus',
     to: '/games/colour-focus',
-    skill: 'Focus',
+    skill: 'Flexibility',
   },
   'calm-math': {
     id: 'calm-math',
@@ -56,6 +56,10 @@ const SKILL_PICKS = {
   Memory: {
     game: 'pattern-recall',
     reason: 'challenge.reason.Memory',
+  },
+  Flexibility: {
+    game: 'colour-focus',
+    reason: 'challenge.reason.Focus',
   },
 }
 

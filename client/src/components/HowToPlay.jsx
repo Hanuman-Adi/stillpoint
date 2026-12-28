@@ -12,7 +12,7 @@ function HowToPlay({ area, eyebrow, titleKey, stepKeys, demo, onStart, startLabe
       <AreaBand variant={area} />
       <CornerAccent variant={area} />
 
-      <p className="px-font text-[10px]" style={{ color }}>
+      <p className="text-xl font-bold sm:text-2xl" style={{ color }}>
         {eyebrow}
       </p>
       <h1 className="mt-2 text-3xl font-semibold text-[var(--tc-charcoal)]">{t('how.title')}</h1>

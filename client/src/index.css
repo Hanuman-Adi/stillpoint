@@ -4,54 +4,58 @@
   :root {
     color-scheme: light;
 
-    /* Warm, colourful storybook palette */
-    --tc-sky: #CDE8F6;
-    --tc-sky-warm: #FFE7C2;
-    --tc-hill-light: #9CCB86;
-    --tc-hill-deep: #6FAE7A;
-    --tc-cream: #FFF6E5;
-    --tc-white: #FFFBF2;
-    --tc-brown: #7A5C48;
-    --tc-border: #7A5C48;
-    --tc-ink: #3A2E2A;
-    --tc-charcoal: #3A2E2A;
-    --tc-muted: #5C4942;
-    --tc-faint: #755E54;
-    --tc-marigold: #F6A623;
-    --tc-marigold-hover: #FFBA42;
-    --tc-focus: #2A9D8F;
-    --tc-focus-deep: #207F74;
-    --tc-patience: #E76F51;
-    --tc-memory: #9B5DA5;
-    --tc-pale-sage: #EAF3E2;
-    --tc-peach: #FBDAC2;
-    --tc-lavender: #F2E4F5;
-    --tc-plum: var(--tc-marigold);
-    --tc-plum-deep: var(--tc-marigold-hover);
-    --tc-sage: var(--tc-focus);
-    --tc-sage-deep: var(--tc-focus-deep);
-    --tc-shadow: 0 5px 0 rgba(122, 92, 72, 0.18), 0 10px 22px rgba(58, 46, 42, 0.1);
-    --tc-shadow-hover: 0 8px 0 rgba(122, 92, 72, 0.2), 0 14px 26px rgba(58, 46, 42, 0.14);
+    /* Final calm professional palette */
+    --tc-page: #F7F5EF;
+    --tc-card: #FFFFFF;
+    --tc-plum: #6F5B7E;
+    --tc-plum-deep: #5C4A6A;
+    --tc-sage: #5E725F;
+    --tc-sage-deep: #4D5E4E;
+    --tc-pale-sage: #E6EEE7;
+    --tc-peach: #F2D8C9;
+    --tc-lavender: #EEE8F2;
+    --tc-text: #2F3033;
+    --tc-muted: #56585D;
+    --tc-border: #E0DBD0;
+    --tc-radius: 12px;
+    --tc-shadow: 0 2px 10px rgba(47, 48, 51, 0.06);
+    --tc-shadow-hover: 0 6px 18px rgba(47, 48, 51, 0.09);
 
-    --np-bg: var(--tc-cream);
-    --np-highlight: var(--tc-white);
-    --np-shadow: var(--tc-brown);
-    --np-text: var(--tc-ink);
-    --np-heading: var(--tc-ink);
+    /* Legacy token aliases */
+    --tc-cream: var(--tc-page);
+    --tc-white: var(--tc-card);
+    --tc-charcoal: var(--tc-text);
+    --tc-ink: var(--tc-text);
+    --tc-faint: var(--tc-muted);
+    --tc-header: var(--tc-plum);
+    --tc-primary: var(--tc-plum);
+    --tc-primary-hover: var(--tc-plum-deep);
+    --tc-focus: var(--tc-sage);
+    --tc-focus-deep: var(--tc-sage-deep);
+    --tc-patience: var(--tc-plum);
+    --tc-memory: var(--tc-sage);
+    --tc-brown: var(--tc-border);
+    --tc-soft: var(--tc-pale-sage);
+
+    --np-bg: var(--tc-page);
+    --np-highlight: var(--tc-card);
+    --np-shadow: var(--tc-border);
+    --np-text: var(--tc-text);
+    --np-heading: var(--tc-text);
     --np-muted: var(--tc-muted);
-    --np-faint: var(--tc-faint);
-    --np-accent: var(--tc-marigold);
-    --np-accent-deep: var(--tc-marigold-hover);
+    --np-faint: var(--tc-muted);
+    --np-accent: var(--tc-plum);
+    --np-accent-deep: var(--tc-plum-deep);
     --np-reward: var(--tc-peach);
 
     font-family: 'Mukta', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
   }
 
   html {
-    background-color: var(--tc-sky);
+    background-color: var(--tc-page);
     scroll-padding-top: 84px;
     overflow-x: clip;
-    font-size: clamp(15.5px, 1.15vw, 17px);
+    font-size: clamp(15.5px, 1.05vw, 17px);
     --text-sm: 0.95rem;
     --text-sm--line-height: 1.5rem;
     --text-xs: 0.84rem;
@@ -62,35 +66,34 @@
     margin: 0;
     min-height: 100dvh;
     overflow-x: clip;
-    background: linear-gradient(180deg, var(--tc-sky) 0%, #E7F2F1 52%, var(--tc-sky-warm) 100%);
-    background-attachment: fixed;
-    color: var(--tc-ink);
+    background-color: var(--tc-page);
+    color: var(--tc-text);
     font-family: 'Mukta', ui-sans-serif, system-ui, sans-serif;
     font-size: 1rem;
-    line-height: 1.55;
+    line-height: 1.6;
     -webkit-font-smoothing: antialiased;
   }
 
   main {
     position: relative;
     z-index: 1;
-    padding-bottom: 5.5rem;
+    padding-bottom: 2.5rem;
     background-color: transparent !important;
-    color: var(--tc-ink);
+    color: var(--tc-text);
   }
 
   h1 {
     font-family: 'Baloo 2', 'Mukta', ui-sans-serif, system-ui, sans-serif;
-    font-size: clamp(1.6rem, 3.2vw, 2.75rem);
+    font-size: clamp(1.6rem, 2.8vw, 2.5rem);
     line-height: 1.2;
-    color: var(--tc-ink);
+    color: var(--tc-text);
   }
 
   h2 {
     font-family: 'Baloo 2', 'Mukta', ui-sans-serif, system-ui, sans-serif;
-    font-size: clamp(1.2rem, 2.1vw, 1.6rem);
+    font-size: clamp(1.2rem, 1.9vw, 1.5rem);
     line-height: 1.25;
-    color: var(--tc-ink);
+    color: var(--tc-text);
   }
 
   h3,
@@ -98,7 +101,7 @@
   h5,
   h6 {
     font-family: 'Baloo 2', 'Mukta', ui-sans-serif, system-ui, sans-serif;
-    color: var(--tc-ink);
+    color: var(--tc-text);
     line-height: 1.3;
   }
 
@@ -117,15 +120,15 @@
     cursor: default;
   }
 
-  /* Marathi: Baloo 2 headings & Mukta body */
   html[lang="mr"] {
-    font-size: clamp(16px, 1.2vw, 17.5px);
-    --text-sm--line-height: 1.65rem;
+    /* Keep root font-size identical to EN so page size never jumps on toggle */
+    font-size: clamp(15.5px, 1.05vw, 17px);
+    --text-sm--line-height: 1.5rem;
   }
 
   html[lang="mr"] body {
     font-family: 'Mukta', ui-sans-serif, system-ui, sans-serif;
-    line-height: 1.7;
+    line-height: 1.6;
     letter-spacing: 0;
   }
 
@@ -149,23 +152,23 @@
   select,
   textarea {
     min-height: 44px;
-    border: 2px solid rgba(122, 92, 72, 0.5);
-    border-radius: 12px;
-    background-color: var(--tc-white);
-    color: var(--tc-ink);
+    border: 1px solid var(--tc-border);
+    border-radius: var(--tc-radius);
+    background-color: var(--tc-card);
+    color: var(--tc-text);
     font-size: 16px;
     box-shadow: none;
   }
 
   input::placeholder,
   textarea::placeholder {
-    color: var(--tc-faint);
+    color: var(--tc-muted);
   }
 
   :focus-visible {
-    outline: 3px solid var(--tc-focus);
+    outline: 2px solid var(--tc-plum);
     outline-offset: 2px;
-    border-radius: 12px;
+    border-radius: var(--tc-radius);
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -181,7 +184,7 @@
 }
 
 @layer components {
-  /* Warm storybook floating header */
+  /* Plum header bar with crisp white text */
   .np-header {
     position: sticky;
     top: 10px;
@@ -189,103 +192,95 @@
     margin-top: 10px;
     margin-left: 10px;
     margin-right: 10px;
-    border-radius: 16px;
-    background-color: rgba(255, 246, 229, 0.92);
-    -webkit-backdrop-filter: blur(10px);
-    backdrop-filter: blur(10px);
-    border: 2px solid rgba(122, 92, 72, 0.65);
-    box-shadow: 0 4px 0 rgba(122, 92, 72, 0.14), 0 8px 18px rgba(58, 46, 42, 0.08);
-    color: var(--tc-ink);
+    border-radius: var(--tc-radius);
+    background-color: var(--tc-plum);
+    color: #FFFFFF;
+    border: 1px solid var(--tc-plum-deep);
+    box-shadow: var(--tc-shadow);
   }
 
-  /* Cream card, brown border, warm shadow, coloured top band */
+  /* Frosted glass-dish card shared across all tabs */
   .np-card {
-    border-radius: 18px;
-    background-color: var(--tc-cream);
-    border: 2px solid var(--tc-brown);
-    border-top: 5px solid var(--tc-focus);
-    box-shadow: var(--tc-shadow);
-    color: var(--tc-ink);
-    transition: transform 180ms ease, box-shadow 180ms ease;
+    border-radius: 16px;
+    background-color: rgba(255, 255, 255, 0.78);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid rgba(255, 255, 255, 0.85);
+    box-shadow: 0 8px 24px rgba(111, 91, 126, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+    color: var(--tc-text);
+    transition: box-shadow 180ms ease, background-color 180ms ease;
   }
 
   .np-card:hover {
-    transform: translateY(-3px);
-    box-shadow: var(--tc-shadow-hover);
+    background-color: rgba(255, 255, 255, 0.86);
+    box-shadow: 0 12px 28px rgba(111, 91, 126, 0.11), inset 0 1px 0 rgba(255, 255, 255, 0.95);
   }
 
   .np-inset {
-    border-radius: 16px;
-    background-color: var(--tc-pale-sage);
-    border: 2px solid rgba(122, 92, 72, 0.45);
+    border-radius: 12px;
+    background-color: rgba(230, 238, 231, 0.55);
+    border: 1px solid rgba(224, 219, 208, 0.8);
     box-shadow: none;
-    color: var(--tc-ink);
+    color: var(--tc-text);
   }
 
-  /* Tactile storybook pill buttons */
+  /* Clean buttons (no bouncing, 44px tap target) */
   .np-btn {
     display: inline-flex;
     align-items: center;
     justify-content: center;
     gap: 0.5rem;
     min-height: 44px;
-    border: 2px solid var(--tc-brown);
-    border-radius: 999px;
-    background-color: var(--tc-white);
-    color: var(--tc-ink);
+    border: 1px solid var(--tc-border);
+    border-radius: var(--tc-radius);
+    background-color: var(--tc-card);
+    color: var(--tc-text);
     font-family: 'Baloo 2', 'Mukta', ui-sans-serif, sans-serif;
-    font-size: clamp(0.88rem, 1.05vw, 0.98rem);
-    font-weight: 700;
+    font-size: 0.95rem;
+    font-weight: 600;
     line-height: 1.2;
-    box-shadow: 0 3px 0 rgba(122, 92, 72, 0.24);
-    transition: background-color 150ms ease, transform 150ms ease, box-shadow 150ms ease;
+    box-shadow: none;
+    transition: background-color 150ms ease, color 150ms ease;
   }
 
   .np-btn:hover {
-    background-color: var(--tc-peach);
-    transform: translateY(-1px);
-  }
-
-  .np-btn:active {
-    transform: translateY(2px);
-    box-shadow: 0 1px 0 rgba(122, 92, 72, 0.24);
+    background-color: var(--tc-lavender);
+    color: var(--tc-text);
   }
 
   .np-btn:disabled {
     opacity: 0.55;
-    transform: none;
-    box-shadow: none;
   }
 
   .np-btn--on {
-    background-color: var(--tc-marigold);
-    border-color: var(--tc-brown);
-    color: var(--tc-ink);
+    background-color: var(--tc-peach);
+    border-color: var(--tc-peach);
+    color: var(--tc-text);
   }
 
-  /* Primary button: marigold #F6A623 with dark text #3A2E2A */
+  /* Main button: plum #6F5B7E, white text */
   .np-btn-primary {
-    background-color: var(--tc-marigold);
-    border-color: var(--tc-brown);
-    color: var(--tc-ink);
-    box-shadow: 0 4px 0 rgba(122, 92, 72, 0.3);
+    background-color: var(--tc-plum);
+    border-color: var(--tc-plum);
+    color: #FFFFFF;
   }
 
   .np-btn-primary:hover {
-    background-color: var(--tc-marigold-hover);
-    color: var(--tc-ink);
+    background-color: var(--tc-plum-deep);
+    border-color: var(--tc-plum-deep);
+    color: #FFFFFF;
   }
 
-  /* Secondary button: Focus teal #2A9D8F with white text */
+  /* Secondary button: sage #5E725F, white text */
   .np-btn-secondary {
-    background-color: var(--tc-focus);
-    border-color: var(--tc-brown);
+    background-color: var(--tc-sage);
+    border-color: var(--tc-sage);
     color: #FFFFFF;
-    box-shadow: 0 4px 0 rgba(58, 46, 42, 0.22);
   }
 
   .np-btn-secondary:hover {
-    background-color: var(--tc-focus-deep);
+    background-color: var(--tc-sage-deep);
+    border-color: var(--tc-sage-deep);
     color: #FFFFFF;
   }
 
@@ -302,12 +297,12 @@
 
   .np-icon-blue {
     background-color: var(--tc-pale-sage);
-    color: var(--tc-ink);
+    color: var(--tc-text);
   }
 
   .np-icon-pink {
     background-color: var(--tc-peach);
-    color: var(--tc-ink);
+    color: var(--tc-text);
   }
 
   .np-badge {
@@ -315,12 +310,12 @@
     align-items: center;
     gap: 0.25rem;
     border-radius: 999px;
-    border: 1.5px solid var(--tc-brown);
+    border: 1px solid var(--tc-border);
     padding: 0.25rem 0.75rem;
     font-size: 0.8rem;
-    font-weight: 700;
+    font-weight: 600;
     background-color: var(--tc-peach);
-    color: var(--tc-ink);
+    color: var(--tc-text);
   }
 
   .px-font {
@@ -330,68 +325,149 @@
     line-height: 1.3;
   }
 
-  /* Gentle transform/opacity-only ambient motion */
-  @keyframes tc-cloud-drift {
-    0% { transform: translateX(-14px); }
-    50% { transform: translateX(38px); }
-    100% { transform: translateX(-14px); }
+  /* Scoped Research Popup CSS */
+  .tc-research-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 60;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1rem;
+    background-color: rgba(47, 48, 51, 0.45);
   }
-  .tc-cloud-1 { animation: tc-cloud-drift 20s ease-in-out infinite; }
-  .tc-cloud-2 { animation: tc-cloud-drift 28s ease-in-out reverse infinite; }
 
-  @keyframes tc-leaf-drop {
-    0% { transform: translate3d(0, -16px, 0) rotate(-14deg); opacity: 0; }
-    15% { opacity: 0.85; }
-    82% { opacity: 0.75; }
-    100% { transform: translate3d(38px, 220px, 0) rotate(50deg); opacity: 0; }
+  .tc-research-dialog {
+    width: min(100%, 440px);
+    max-height: 85dvh;
+    overflow-y: auto;
+    border-radius: var(--tc-radius);
+    border: 1px solid var(--tc-border);
+    background-color: var(--tc-card);
+    color: var(--tc-text);
+    padding: 1.5rem;
+    box-shadow: 0 14px 36px rgba(47, 48, 51, 0.16);
+    text-align: left;
   }
-  .tc-leaf-1 { animation: tc-leaf-drop 15s ease-in-out infinite; }
-  .tc-leaf-2 { animation: tc-leaf-drop 19s ease-in-out 5s infinite; }
 
-  @keyframes tc-diya-sway {
-    0%, 100% { transform: rotate(-4deg); }
-    50% { transform: rotate(4deg); }
+  /* Scoped Breathing container CSS */
+  .tc-breathing-scope {
+    max-width: 520px;
+    margin-left: auto;
+    margin-right: auto;
   }
-  .tc-diya-sway {
-    animation: tc-diya-sway 4.4s ease-in-out infinite;
-    transform-origin: center bottom;
+
+  /* Subtle motion only: slow leaves and soft ripples */
+  @keyframes tc-leaf-drift {
+    0% { transform: translate3d(0, -14px, 0) rotate(-10deg); opacity: 0; }
+    18% { opacity: 0.55; }
+    82% { opacity: 0.45; }
+    100% { transform: translate3d(32px, 220px, 0) rotate(36deg); opacity: 0; }
+  }
+  .tc-leaf-1 { animation: tc-leaf-drift 20s ease-in-out infinite; }
+  .tc-leaf-2 { animation: tc-leaf-drift 26s ease-in-out 7s infinite; }
+
+  @keyframes tc-ripple-calm {
+    0% { transform: scale(0.8); opacity: 0.42; }
+    50% { transform: scale(1.12); opacity: 0.12; }
+    100% { transform: scale(0.8); opacity: 0.42; }
+  }
+  .tc-ripple {
+    animation: tc-ripple-calm 10s ease-in-out infinite;
+    transform-origin: center;
     transform-box: fill-box;
   }
 
-  @keyframes np-sway {
-    0%, 100% { transform: rotate(-2deg); }
-    50% { transform: rotate(2deg); }
+  @keyframes tc-blob-drift-a {
+    0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+    50% { transform: translate3d(28px, -18px, 0) scale(1.08); }
   }
-  .np-sway {
-    animation: np-sway 5s ease-in-out infinite;
-    transform-origin: 50% 90%;
+  @keyframes tc-blob-drift-b {
+    0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+    50% { transform: translate3d(-24px, 22px, 0) scale(1.06); }
+  }
+  .tc-blob-a { animation: tc-blob-drift-a 16s ease-in-out infinite; }
+  .tc-blob-b { animation: tc-blob-drift-b 20s ease-in-out infinite; }
+
+  @keyframes tc-page-enter {
+    0% { opacity: 0; transform: translate3d(0, 10px, 0); }
+    100% { opacity: 1; transform: translate3d(0, 0, 0); }
+  }
+  .tc-page-enter {
+    animation: tc-page-enter 280ms cubic-bezier(0.22, 1, 0.36, 1) both;
   }
 
-  @keyframes np-bob {
-    0%, 100% { transform: translateY(0); }
-    50% { transform: translateY(-4px); }
+  @keyframes tc-toast-fade {
+    0% { opacity: 0; transform: translate3d(0, 10px, 0) scale(0.96); }
+    15% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+    80% { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+    100% { opacity: 0; transform: translate3d(0, -6px, 0) scale(0.98); }
   }
-  .np-bob { animation: np-bob 3.8s ease-in-out infinite; }
+  .tc-toast {
+    animation: tc-toast-fade 2.2s ease both;
+  }
 
-  @keyframes np-sparkle-pop {
-    0% { transform: scale(0.5); opacity: 0; }
-    45% { transform: scale(1); opacity: 1; }
-    100% { transform: scale(0.85); opacity: 0.6; }
+  /* Playful animals around auth card */
+  @keyframes tc-animal-hop {
+    0%, 100% { transform: translate3d(0, 0, 0) rotate(0deg); }
+    20% { transform: translate3d(0, -14px, 0) rotate(-4deg); }
+    40% { transform: translate3d(6px, 0, 0) rotate(2deg); }
+    60% { transform: translate3d(12px, -10px, 0) rotate(4deg); }
+    80% { transform: translate3d(6px, 0, 0) rotate(0deg); }
   }
-  .px-sparkle {
-    animation: np-sparkle-pop 1200ms ease-in-out 2;
-    transform-origin: 50% 50%;
+  @keyframes tc-animal-peek {
+    0%, 100% { transform: translate3d(0, 0, 0) rotate(0deg); }
+    35% { transform: translate3d(0, -6px, 0) rotate(5deg); }
+    70% { transform: translate3d(0, -2px, 0) rotate(-4deg); }
+  }
+  @keyframes tc-animal-flutter {
+    0%, 100% { transform: translate3d(0, 0, 0) rotate(-6deg); }
+    25% { transform: translate3d(12px, -14px, 0) rotate(8deg); }
+    50% { transform: translate3d(24px, -4px, 0) rotate(-5deg); }
+    75% { transform: translate3d(10px, 8px, 0) rotate(6deg); }
+  }
+  @keyframes tc-animal-waddle {
+    0%, 100% { transform: translate3d(0, 0, 0) rotate(-3deg); }
+    25% { transform: translate3d(-10px, -4px, 0) rotate(4deg); }
+    50% { transform: translate3d(-20px, 0, 0) rotate(-3deg); }
+    75% { transform: translate3d(-10px, -4px, 0) rotate(4deg); }
+  }
+  @keyframes tc-wing-flap {
+    0%, 100% { transform: scaleX(1); }
+    50% { transform: scaleX(0.45); }
+  }
+  @keyframes tc-tail-wag {
+    0%, 100% { transform: rotate(-10deg); }
+    50% { transform: rotate(16deg); }
+  }
+  .tc-animal-hop { animation: tc-animal-hop 3.4s ease-in-out infinite; }
+  .tc-animal-peek { animation: tc-animal-peek 3.8s ease-in-out infinite; }
+  .tc-animal-flutter { animation: tc-animal-flutter 6.5s ease-in-out infinite; }
+  .tc-animal-waddle { animation: tc-animal-waddle 5.2s ease-in-out infinite; }
+  .tc-wing-flap {
+    animation: tc-wing-flap 0.45s ease-in-out infinite;
+    transform-origin: center;
+    transform-box: fill-box;
+  }
+  .tc-tail-wag {
+    animation: tc-tail-wag 1.4s ease-in-out infinite;
+    transform-origin: left bottom;
+    transform-box: fill-box;
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .tc-cloud-1,
-    .tc-cloud-2,
     .tc-leaf-1,
     .tc-leaf-2,
-    .tc-diya-sway,
-    .np-sway,
-    .np-bob,
-    .px-sparkle,
+    .tc-ripple,
+    .tc-blob-a,
+    .tc-blob-b,
+    .tc-page-enter,
+    .tc-animal-hop,
+    .tc-animal-peek,
+    .tc-animal-flutter,
+    .tc-animal-waddle,
+    .tc-wing-flap,
+    .tc-tail-wag,
     .np-demo-tap,
     .np-demo-pop,
     .np-demo-seq-1,

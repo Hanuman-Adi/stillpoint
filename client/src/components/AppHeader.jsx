@@ -1,36 +1,128 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
-import { clearToken, getToken } from '../api'
+import { api, clearToken, getToken } from '../api'
+import { loadFavorites } from '../favorites'
+import { GAMES } from '../gamesList'
 import { useLanguage } from '../LanguageContext'
+import ConfirmModal from './ConfirmModal'
 import LanguageToggle from './LanguageToggle'
 import Logo from './Logo'
-import ResearchInfoButton from './ResearchInfoButton'
+import Toast from './Toast'
 
 const LOGGED_IN_LINKS = [
-  { to: '/home', label: 'Home' },
-  { to: '/breathing', label: 'Breathing' },
-  { to: '/dashboard', label: 'Dashboard' },
-  { to: '/research', label: 'Research' },
+  { to: '/home', key: 'nav.home' },
+  { to: '/breathing', key: 'nav.breathing' },
+  { to: '/dashboard', key: 'nav.dashboard' },
+  { to: '/research', key: 'nav.research' },
 ]
 
 const LOGGED_OUT_LINKS = [
-  { to: '/', label: 'Home' },
-  { to: '/login', label: 'Log in' },
-  { to: '/register', label: 'Register' },
+  { to: '/', key: 'nav.home' },
+  { to: '/login', key: 'front.logIn' },
+  { to: '/register', key: 'nav.register' },
 ]
 
-function AppHeader({ researchId, onInfoOpenChange }) {
+function RunningExitIcon({ className = 'h-5 w-5' }) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className} aria-hidden="true">
+      <circle cx="10" cy="4.5" r="2" />
+      <path d="M5 11l3-2 3 1 2 3" />
+      <path d="M10 10l-2 5-3 4" />
+      <path d="M9.5 14l3.5 2 1 4" />
+      <path d="M16 12h5m0 0l-2.5-2.5M21 12l-2.5 2.5" />
+    </svg>
+  )
+}
+
+function AppHeader() {
   const navigate = useNavigate()
   const { t } = useLanguage()
   const { pathname } = useLocation()
   const [menuOpen, setMenuOpen] = useState(false)
+  const [userMenuOpen, setUserMenuOpen] = useState(false)
+  const [favOpen, setFavOpen] = useState(false)
+  const [favorites, setFavorites] = useState(() => loadFavorites())
+  const [user, setUser] = useState(null)
+  const [confirmExit, setConfirmExit] = useState(false)
+  const [confirmLogout, setConfirmLogout] = useState(false)
+  const [confirmReset, setConfirmReset] = useState(false)
+  const [pwOpen, setPwOpen] = useState(false)
+  const [pwForm, setPwForm] = useState({ currentPassword: '', newPassword: '' })
+  const [pwError, setPwError] = useState('')
+  const [toast, setToast] = useState('')
   const loggedIn = Boolean(getToken())
   const isGame = pathname.startsWith('/games/')
 
-  function handleLogout() {
+  useEffect(() => {
+    const refresh = () => setFavorites(loadFavorites())
+    window.addEventListener('storage', refresh)
+    window.addEventListener('stillpoint-favorites-changed', refresh)
+    return () => {
+      window.removeEventListener('storage', refresh)
+      window.removeEventListener('stillpoint-favorites-changed', refresh)
+    }
+  }, [])
+
+  useEffect(() => {
+    if (!loggedIn) {
+      setUser(null)
+      return undefined
+    }
+    let cancelled = false
+    api('/api/me', { headers: { Authorization: `Bearer ${getToken()}` } })
+      .then((data) => {
+        if (!cancelled) setUser(data.user)
+      })
+      .catch(() => {})
+    return () => {
+      cancelled = true
+    }
+  }, [loggedIn, pathname])
+
+  function scrollToTop() {
+    window.scrollTo({ top: 0, behavior: 'smooth' })
+  }
+
+  function doLogout() {
     clearToken()
+    setConfirmLogout(false)
     setMenuOpen(false)
+    setUserMenuOpen(false)
+    scrollToTop()
     navigate('/', { replace: true })
+  }
+
+  async function doResetProgress() {
+    setConfirmReset(false)
+    setUserMenuOpen(false)
+    try {
+      await api('/api/reset-progress', {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${getToken()}` },
+      })
+      localStorage.removeItem('stillpoint_favorites')
+      setToast(t('account.resetDone'))
+      navigate('/choose-skill', { replace: true })
+    } catch (err) {
+      setToast(err.message)
+    }
+  }
+
+  async function submitPassword(event) {
+    event.preventDefault()
+    setPwError('')
+    try {
+      await api('/api/change-password', {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${getToken()}` },
+        body: JSON.stringify(pwForm),
+      })
+      setPwOpen(false)
+      setPwForm({ currentPassword: '', newPassword: '' })
+      setToast(t('account.passwordUpdated'))
+    } catch (err) {
+      setPwError(err.message)
+    }
   }
 
   function isActive(to) {
@@ -41,7 +133,11 @@ function AppHeader({ researchId, onInfoOpenChange }) {
   const brand = (
     <Link
       to={loggedIn ? '/home' : '/'}
-      className="inline-flex min-h-[44px] items-center gap-2.5 text-lg font-bold text-[#3A2E2A]"
+      onClick={() => {
+        setMenuOpen(false)
+        scrollToTop()
+      }}
+      className="inline-flex min-h-[44px] items-center gap-2.5 text-lg font-bold text-white"
     >
       <Logo className="h-9 w-9 shrink-0" />
       <span>{t('app.name')}</span>
@@ -50,114 +146,356 @@ function AppHeader({ researchId, onInfoOpenChange }) {
 
   const navLinkClass = (active) =>
     active
-      ? 'inline-flex min-h-[44px] items-center rounded-full border-2 border-[#7A5C48] bg-[#F6A623] px-4 py-2 text-sm font-bold text-[#3A2E2A]'
-      : 'inline-flex min-h-[44px] items-center rounded-full px-4 py-2 text-sm font-bold text-[#3A2E2A] hover:bg-[#FBDAC2]'
+      ? 'inline-flex min-h-[44px] min-w-[5rem] items-center justify-center whitespace-nowrap rounded-xl bg-[#F2D8C9] px-3.5 py-2 text-sm font-semibold text-[#2F3033] transition-colors duration-200'
+      : 'inline-flex min-h-[44px] min-w-[5rem] items-center justify-center whitespace-nowrap rounded-xl px-3.5 py-2 text-sm font-semibold text-white transition-colors duration-200 hover:bg-[#EEE8F2] hover:text-[#2F3033]'
 
-  // Inside games: show Back, optional "i" research popup button, and म/EN only
+  const initial = user?.name ? user.name.trim().charAt(0).toUpperCase() : 'U'
+
+  // Inside games: Exit (with confirmation modal) and म/EN
   if (isGame) {
     return (
-      <header className="np-header mb-3 px-4 py-2">
-        <div className="flex items-center justify-between gap-2">
-          <Link to="/home" className="np-btn px-4 py-2 text-sm">
-            <span aria-hidden="true">←</span> {t('tower.back')}
-          </Link>
-          <div className="flex items-center gap-2">
-            {researchId && (
-              <ResearchInfoButton sectionId={researchId} onOpenChange={onInfoOpenChange} />
-            )}
+      <>
+        <header className="np-header mb-3 px-4 py-2">
+          <div className="flex items-center justify-between gap-2">
+            <button
+              type="button"
+              onClick={() => setConfirmExit(true)}
+              className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-white/25 bg-white/10 px-4 py-2 text-sm font-semibold text-white transition hover:bg-[#EEE8F2] hover:text-[#2F3033]"
+            >
+              <span aria-hidden="true">←</span> {t('game.exit')}
+            </button>
             <LanguageToggle />
           </div>
-        </div>
-      </header>
+        </header>
+        <ConfirmModal
+          open={confirmExit}
+          title={t('confirm.exitTitle')}
+          message={t('confirm.exitMsg')}
+          confirmLabel={t('game.exit')}
+          cancelLabel={t('confirm.stay')}
+          danger
+          onCancel={() => setConfirmExit(false)}
+          onConfirm={() => {
+            setConfirmExit(false)
+            scrollToTop()
+            navigate('/home')
+          }}
+        />
+      </>
     )
   }
 
   const links = loggedIn ? LOGGED_IN_LINKS : LOGGED_OUT_LINKS
 
   return (
-    <header className="np-header px-4 py-2">
-      {/* Desktop sticky floating glass bar */}
-      <div className="hidden items-center justify-between gap-4 lg:flex">
-        {brand}
-        <nav aria-label={t('app.name')} className="flex items-center gap-1.5">
-          {links.map((link) => {
-            const active = isActive(link.to)
-            return (
-              <Link
-                key={link.to}
-                to={link.to}
-                aria-current={active ? 'page' : undefined}
-                className={navLinkClass(active)}
-              >
-                {link.label}
-              </Link>
-            )
-          })}
-        </nav>
-        <div className="flex items-center gap-2">
-          <LanguageToggle />
-          {loggedIn && (
-            <button
-              type="button"
-              onClick={handleLogout}
-              className="np-btn np-btn-secondary px-4 py-2 text-sm"
-            >
-              {t('header.logout')}
-            </button>
-          )}
-        </div>
-      </div>
-
-      {/* Phone compact header + collapsible menu */}
-      <div className="lg:hidden">
-        <div className="flex items-center justify-between gap-2">
+    <>
+      <header className="np-header px-4 py-2">
+        <div className="hidden items-center justify-between gap-3 lg:flex">
           {brand}
-          <div className="flex items-center gap-2">
-            <LanguageToggle />
-            <button
-              type="button"
-              aria-expanded={menuOpen}
-              aria-label="Toggle menu"
-              onClick={() => setMenuOpen((prev) => !prev)}
-              className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-xl border border-[#D9D4C8] bg-[#FFFFFF] text-base font-bold text-[#2F3033] hover:bg-[#EEE8F2]"
-            >
-              {menuOpen ? '✕' : '☰'}
-            </button>
-          </div>
-        </div>
-
-        {menuOpen && (
-          <nav
-            aria-label={t('app.name')}
-            className="mt-3 flex flex-col gap-1.5 border-t border-[#D9D4C8] pt-3"
-          >
+          <nav aria-label={t('app.name')} className="flex items-center gap-1">
             {links.map((link) => {
               const active = isActive(link.to)
               return (
                 <Link
                   key={link.to}
                   to={link.to}
-                  onClick={() => setMenuOpen(false)}
+                  onClick={scrollToTop}
                   aria-current={active ? 'page' : undefined}
-                  className={`${navLinkClass(active)} w-full justify-start`}
+                  className={navLinkClass(active)}
                 >
-                  {link.label}
+                  {t(link.key)}
                 </Link>
               )
             })}
+          </nav>
+
+          <div className="flex items-center gap-2">
             {loggedIn && (
+              <div
+                className="relative"
+                onMouseEnter={() => setFavOpen(true)}
+                onMouseLeave={() => setFavOpen(false)}
+              >
+                <button
+                  type="button"
+                  aria-expanded={favOpen}
+                  aria-label={t('home.favorites')}
+                  onClick={() => setFavOpen((prev) => !prev)}
+                  className="inline-flex min-h-[40px] items-center gap-1 rounded-xl border border-white/25 bg-white/10 px-2.5 py-1 text-sm font-semibold text-white transition hover:bg-white/20"
+                >
+                  <span className="text-[#FFD2D2]" aria-hidden="true">♥</span>
+                  {favorites.length > 0 && (
+                    <span className="text-xs font-bold">{favorites.length}</span>
+                  )}
+                </button>
+
+                {favOpen && (
+                  <div className="absolute right-0 top-full z-50 w-52 pt-1.5">
+                    <div className="np-card bg-white/95 p-2 text-left text-[#2F3033] shadow-xl">
+                      <p className="px-2 py-1 text-xs font-bold text-[#B54B4B]">
+                        ♥ {t('home.favorites')}
+                      </p>
+                      {favorites.length === 0 ? (
+                        <p className="px-2 py-2 text-xs text-[#56585D]">
+                          {t('home.favEmpty')}
+                        </p>
+                      ) : (
+                        <div className="mt-1 space-y-1">
+                          {favorites.map((id) => {
+                            const g = GAMES.find((item) => item.id === id)
+                            if (!g) return null
+                            return (
+                              <button
+                                key={id}
+                                type="button"
+                                onClick={() => {
+                                  setFavOpen(false)
+                                  scrollToTop()
+                                  navigate(g.to)
+                                }}
+                                className="flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-left text-sm font-semibold hover:bg-[#EEE8F2]"
+                              >
+                                <span aria-hidden="true">▶</span>
+                                <span className="truncate">{t(g.label)}</span>
+                              </button>
+                            )
+                          })}
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                )}
+              </div>
+            )}
+            <LanguageToggle />
+            {loggedIn && (
+              <div className="flex items-center gap-1.5">
+                <div
+                  className="relative"
+                  onMouseEnter={() => setUserMenuOpen(true)}
+                  onMouseLeave={() => setUserMenuOpen(false)}
+                >
+                  <button
+                    type="button"
+                    aria-expanded={userMenuOpen}
+                    onClick={() => setUserMenuOpen((prev) => !prev)}
+                    className="inline-flex min-h-[40px] items-center gap-2 rounded-xl border border-white/25 bg-white/10 px-2.5 py-1 text-sm font-semibold text-white transition hover:bg-white/20"
+                  >
+                    <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[#F2D8C9] text-xs font-bold text-[#2F3033]">
+                      {initial}
+                    </span>
+                    <span className="max-w-[96px] truncate">{user?.name || '...'}</span>
+                  </button>
+
+                  {userMenuOpen && (
+                    <div className="absolute right-0 top-full z-50 w-52 pt-1.5">
+                      <div className="np-card bg-white/95 p-1.5 text-left text-[#2F3033] shadow-xl">
+                        <p className="truncate px-3 py-1.5 text-xs font-medium text-[#56585D]">
+                          @{user?.username}
+                        </p>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setUserMenuOpen(false)
+                            setPwError('')
+                            setPwOpen(true)
+                          }}
+                          className="w-full rounded-lg px-3 py-2 text-left text-sm font-semibold hover:bg-[#EEE8F2]"
+                        >
+                          {t('account.changePassword')}
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setUserMenuOpen(false)
+                            setConfirmReset(true)
+                          }}
+                          className="w-full rounded-lg px-3 py-2 text-left text-sm font-semibold text-[#8B2E2E] hover:bg-[#FDF0F0]"
+                        >
+                          {t('account.resetProgress')}
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setUserMenuOpen(false)
+                            setConfirmLogout(true)
+                          }}
+                          className="w-full rounded-lg px-3 py-2 text-left text-sm font-semibold text-[#5E725F] hover:bg-[#E6EEE7]"
+                        >
+                          {t('header.logout')}
+                        </button>
+                      </div>
+                    </div>
+                  )}
+                </div>
+
+                <button
+                  type="button"
+                  title={t('header.logout')}
+                  aria-label={t('header.logout')}
+                  onClick={() => setConfirmLogout(true)}
+                  className="inline-flex h-[40px] w-[40px] items-center justify-center rounded-xl bg-[#5E725F] text-white transition hover:bg-[#4D5E4E]"
+                >
+                  <RunningExitIcon className="h-5 w-5" />
+                </button>
+              </div>
+            )}
+          </div>
+        </div>
+
+        <div className="lg:hidden">
+          <div className="flex items-center justify-between gap-2">
+            {brand}
+            <div className="flex items-center gap-2">
+              <LanguageToggle />
               <button
                 type="button"
-                onClick={handleLogout}
-                className="np-btn np-btn-secondary mt-1 w-full justify-start px-4 py-2 text-sm"
+                aria-expanded={menuOpen}
+                aria-label="Toggle menu"
+                onClick={() => setMenuOpen((prev) => !prev)}
+                className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-xl border border-white/30 bg-white/10 text-base font-bold text-white"
               >
-                {t('header.logout')}
+                {menuOpen ? '✕' : '☰'}
               </button>
+            </div>
+          </div>
+
+          {menuOpen && (
+            <nav
+              aria-label={t('app.name')}
+              className="mt-3 flex flex-col gap-1.5 border-t border-white/20 pt-3"
+            >
+              {links.map((link) => {
+                const active = isActive(link.to)
+                return (
+                  <Link
+                    key={link.to}
+                    to={link.to}
+                    onClick={() => {
+                      setMenuOpen(false)
+                      scrollToTop()
+                    }}
+                    aria-current={active ? 'page' : undefined}
+                    className={`${navLinkClass(active)} w-full justify-start`}
+                  >
+                    {t(link.key)}
+                  </Link>
+                )
+              })}
+              {loggedIn && (
+                <>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setMenuOpen(false)
+                      setPwOpen(true)
+                    }}
+                    className="inline-flex min-h-[44px] w-full items-center justify-start rounded-xl bg-white/10 px-4 py-2 text-sm font-semibold text-white"
+                  >
+                    {t('account.changePassword')}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setMenuOpen(false)
+                      setConfirmReset(true)
+                    }}
+                    className="inline-flex min-h-[44px] w-full items-center justify-start rounded-xl bg-white/10 px-4 py-2 text-sm font-semibold text-[#FFD7D7]"
+                  >
+                    {t('account.resetProgress')}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setMenuOpen(false)
+                      setConfirmLogout(true)
+                    }}
+                    className="mt-1 inline-flex min-h-[44px] w-full items-center gap-2 rounded-xl bg-[#5E725F] px-4 py-2 text-sm font-semibold text-white"
+                  >
+                    <RunningExitIcon className="h-4 w-4" />
+                    {t('header.logout')}
+                  </button>
+                </>
+              )}
+            </nav>
+          )}
+        </div>
+      </header>
+
+      <ConfirmModal
+        open={confirmLogout}
+        title={t('confirm.logoutTitle')}
+        message={t('confirm.logoutMsg')}
+        confirmLabel={t('header.logout')}
+        cancelLabel={t('confirm.stay')}
+        onCancel={() => setConfirmLogout(false)}
+        onConfirm={doLogout}
+      />
+
+      <ConfirmModal
+        open={confirmReset}
+        title={t('confirm.resetTitle')}
+        message={t('confirm.resetMsg')}
+        confirmLabel={t('account.resetProgress')}
+        cancelLabel={t('confirm.stay')}
+        danger
+        onCancel={() => setConfirmReset(false)}
+        onConfirm={doResetProgress}
+      />
+
+      {pwOpen && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          className="fixed inset-0 z-[70] flex items-center justify-center bg-[#2F3033]/40 p-4 backdrop-blur-[2px]"
+          onClick={() => setPwOpen(false)}
+        >
+          <form
+            onSubmit={submitPassword}
+            onClick={(e) => e.stopPropagation()}
+            className="np-card tc-page-enter w-full max-w-sm bg-white/95 p-5 sm:p-6"
+          >
+            <h2 className="text-xl font-bold text-[#2F3033]">{t('account.changePassword')}</h2>
+            {pwError && (
+              <p role="alert" className="mt-3 rounded-lg bg-[#FDF0F0] px-3 py-2 text-xs text-[#8B2E2E]">
+                {pwError}
+              </p>
             )}
-          </nav>
-        )}
-      </div>
-    </header>
+            <label className="mt-4 block text-sm font-medium text-[#2F3033]">
+              {t('account.currentPassword')}
+              <input
+                type="password"
+                required
+                value={pwForm.currentPassword}
+                onChange={(e) => setPwForm({ ...pwForm, currentPassword: e.target.value })}
+                className="mt-1 w-full px-3 py-2"
+              />
+            </label>
+            <label className="mt-3 block text-sm font-medium text-[#2F3033]">
+              {t('account.newPassword')}
+              <input
+                type="password"
+                required
+                minLength={4}
+                value={pwForm.newPassword}
+                onChange={(e) => setPwForm({ ...pwForm, newPassword: e.target.value })}
+                className="mt-1 w-full px-3 py-2"
+              />
+            </label>
+            <div className="mt-5 flex justify-end gap-2">
+              <button type="button" onClick={() => setPwOpen(false)} className="np-btn px-4 py-2 text-sm">
+                {t('confirm.stay')}
+              </button>
+              <button type="submit" className="np-btn np-btn-primary px-4 py-2 text-sm">
+                {t('account.save')}
+              </button>
+            </div>
+          </form>
+        </div>
+      )}
+
+      <Toast message={toast} onDone={() => setToast('')} />
+    </>
   )
 }
 

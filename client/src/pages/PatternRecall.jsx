@@ -28,10 +28,38 @@ const RAY_CSS = `
   from { stroke-dashoffset: 1; }
   to { stroke-dashoffset: 0; }
 }
+@keyframes mp-orb-pulse {
+  0%, 100% { transform: scale(1); opacity: 0.45; }
+  50% { transform: scale(1.28); opacity: 0.12; }
+}
+@keyframes mp-mirror-flash {
+  0%, 100% { opacity: 0.35; }
+  50% { opacity: 0.9; }
+}
 .mp-ray-animate {
   stroke-dasharray: 1;
   stroke-dashoffset: 1;
-  animation: mp-ray-draw 0.9s ease-out forwards;
+  animation: mp-ray-draw 0.85s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+.mp-orb-pulse {
+  animation: mp-orb-pulse 1.8s ease-in-out infinite;
+  transform-origin: center;
+  transform-box: fill-box;
+}
+.mp-mirror-flash {
+  animation: mp-mirror-flash 1.1s ease-in-out infinite;
+}
+.mp-orb-btn {
+  transition: transform 150ms ease, filter 150ms ease;
+  transform-origin: center;
+  transform-box: fill-box;
+}
+.mp-orb-btn:hover {
+  transform: scale(1.18);
+  filter: drop-shadow(0 0 4px rgba(111, 91, 126, 0.45));
+}
+@media (prefers-reduced-motion: reduce) {
+  .mp-orb-pulse, .mp-mirror-flash { animation: none; }
 }
 `
 
@@ -133,7 +161,7 @@ function MirrorPathBoard({ puzzle, phase, selectedDot, paused, onSelectDot, t })
           mirrors.map((mirror) => {
             const cx = MARGIN + mirror.col + 0.5
             const cy = MARGIN + mirror.row + 0.5
-            const pad = 0.28
+            const pad = 0.3
             const x1 = cx - pad
             const y1 = mirror.type === '/' ? cy + pad : cy - pad
             const x2 = cx + pad
@@ -144,13 +172,23 @@ function MirrorPathBoard({ puzzle, phase, selectedDot, paused, onSelectDot, t })
 
             return (
               <g key={`${mirror.row}-${mirror.col}`}>
+                {isHit && (
+                  <circle
+                    cx={cx}
+                    cy={cy}
+                    r={0.34}
+                    fill="#34D399"
+                    className="mp-mirror-flash"
+                    opacity="0.35"
+                  />
+                )}
                 <line
                   x1={x1}
                   y1={y1}
                   x2={x2}
                   y2={y2}
-                  stroke={isHit ? '#1F8A64' : '#2F3033'}
-                  strokeWidth={isHit ? 0.13 : 0.11}
+                  stroke={isHit ? '#10B981' : '#4C3D59'}
+                  strokeWidth={isHit ? 0.16 : 0.13}
                   strokeLinecap="round"
                 />
                 <line
@@ -158,28 +196,43 @@ function MirrorPathBoard({ puzzle, phase, selectedDot, paused, onSelectDot, t })
                   y1={y1}
                   x2={x2}
                   y2={y2}
-                  stroke={isHit ? '#B8E8D5' : '#9FD1FF'}
-                  strokeWidth={0.035}
+                  stroke={isHit ? '#D1FAE5' : '#C4B5FD'}
+                  strokeWidth={0.045}
                   strokeLinecap="round"
                 />
               </g>
             )
           })}
 
-        {/* Animated ray path during reveal */}
+        {/* Animated glowing light beam during reveal */}
         {phase === 'feedback' && rayPoints && (
-          <polyline
-            key={`ray-${entryId}-${exitId}`}
-            points={rayPoints}
-            pathLength="1"
-            fill="none"
-            stroke="#6F5B7E"
-            strokeWidth={0.09}
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            className="mp-ray-animate"
-            style={{ animationPlayState: paused ? 'paused' : undefined }}
-          />
+          <g>
+            <polyline
+              key={`ray-halo-${entryId}-${exitId}`}
+              points={rayPoints}
+              pathLength="1"
+              fill="none"
+              stroke="#A78BFA"
+              strokeWidth={0.22}
+              opacity="0.45"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              className="mp-ray-animate"
+              style={{ animationPlayState: paused ? 'paused' : undefined }}
+            />
+            <polyline
+              key={`ray-${entryId}-${exitId}`}
+              points={rayPoints}
+              pathLength="1"
+              fill="none"
+              stroke="#6F5B7E"
+              strokeWidth={0.09}
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              className="mp-ray-animate"
+              style={{ animationPlayState: paused ? 'paused' : undefined }}
+            />
+          </g>
         )}
 
         {/* Entry arrow */}
@@ -187,7 +240,7 @@ function MirrorPathBoard({ puzzle, phase, selectedDot, paused, onSelectDot, t })
           <polygon points={getEntryArrowPoints(entryDot, size)} fill="#6F5B7E" />
         )}
 
-        {/* Numbered side dots */}
+        {/* Ball-only glowing side orbs (no numbers!) */}
         {dots.map((dot) => {
           const { x, y } = getDotCenter(dot, size)
           const isEntry = showEntry && dot.id === entryId
@@ -195,22 +248,25 @@ function MirrorPathBoard({ puzzle, phase, selectedDot, paused, onSelectDot, t })
           const isSelectedWrong = phase === 'feedback' && dot.id === selectedDot && dot.id !== exitId
           const interactive = phase === 'input'
 
-          let fill = '#F7F5EF'
-          let stroke = '#75777C'
-          let textFill = '#2F3033'
+          let fill = '#F3EFE6'
+          let stroke = '#8B8594'
+          let shine = '#FFFFFF'
 
           if (isEntry) {
             fill = '#6F5B7E'
-            stroke = '#5B4968'
-            textFill = '#FFFFFF'
+            stroke = '#4C3D59'
+            shine = '#E9D5FF'
           } else if (isExit) {
-            fill = '#1F8A64'
-            stroke = '#166B4D'
-            textFill = '#FFFFFF'
+            fill = '#10B981'
+            stroke = '#047857'
+            shine = '#D1FAE5'
           } else if (isSelectedWrong) {
-            fill = '#C66A6A'
-            stroke = '#8B2E2E'
-            textFill = '#FFFFFF'
+            fill = '#EF4444'
+            stroke = '#B91C1C'
+            shine = '#FEE2E2'
+          } else if (interactive) {
+            fill = '#EDE9FE'
+            stroke = '#7C6891'
           }
 
           return (
@@ -220,6 +276,7 @@ function MirrorPathBoard({ puzzle, phase, selectedDot, paused, onSelectDot, t })
               role={interactive ? 'button' : undefined}
               tabIndex={interactive ? 0 : undefined}
               aria-label={interactive ? t('pattern.tile', { number: dot.id }) : undefined}
+              className={interactive ? 'mp-orb-btn' : undefined}
               style={{ cursor: interactive ? 'pointer' : 'default' }}
               onClick={interactive ? () => onSelectDot(dot.id) : undefined}
               onKeyDown={
@@ -233,24 +290,31 @@ function MirrorPathBoard({ puzzle, phase, selectedDot, paused, onSelectDot, t })
                   : undefined
               }
             >
+              {(isEntry || isExit) && (
+                <circle
+                  cx={x}
+                  cy={y}
+                  r={0.39}
+                  fill={isExit ? '#34D399' : '#A78BFA'}
+                  className="mp-orb-pulse"
+                />
+              )}
               <circle
                 cx={x}
                 cy={y}
-                r={0.34}
+                r={0.28}
                 fill={fill}
                 stroke={stroke}
                 strokeWidth={interactive ? 0.045 : 0.04}
               />
-              <text
-                x={x}
-                y={y + 0.09}
-                textAnchor="middle"
-                fontSize={0.28}
-                fontWeight="700"
-                fill={textFill}
-              >
-                {dot.id}
-              </text>
+              {/* Glossy glass-ball specular highlight */}
+              <circle
+                cx={x - 0.08}
+                cy={y - 0.09}
+                r={0.085}
+                fill={shine}
+                opacity={isEntry || isExit || isSelectedWrong ? 0.85 : 0.9}
+              />
             </g>
           )
         })}
@@ -327,24 +391,26 @@ function PatternRecall() {
   const [saveStatus, setSaveStatus] = useState('idle')
   const [sessionId, setSessionId] = useState(null)
   const [infoOpen, setInfoOpen] = useState(false)
-  const [showLeftMs, setShowLeftMs] = useState(0)
+  const [showLeftMs, setShowLeftMs] = useState(null)
   const savedRef = useRef(false)
 
   useEffect(() => {
     if (state.phase === 'showing' && state.puzzle) {
       setShowLeftMs(state.puzzle.showMs)
+    } else {
+      setShowLeftMs(null)
     }
   }, [state.phase, state.round, state.puzzle])
 
   useEffect(() => {
-    if (infoOpen || state.phase !== 'showing' || !state.puzzle) return
+    if (infoOpen || state.phase !== 'showing' || !state.puzzle || showLeftMs === null) return
     if (showLeftMs <= 0) {
       dispatch({ type: 'BEGIN_INPUT' })
       return
     }
     const step = 100
     const timer = setTimeout(() => {
-      setShowLeftMs((prev) => Math.max(0, prev - step))
+      setShowLeftMs((prev) => (prev === null ? null : Math.max(0, prev - step)))
     }, step)
     return () => clearTimeout(timer)
   }, [infoOpen, state.phase, state.puzzle, showLeftMs])
@@ -448,10 +514,10 @@ function PatternRecall() {
         )}
 
         {isPlaying && (
-          <section className="mt-8">
+          <section className="np-card tc-page-enter mt-4 p-4 sm:p-6">
             <div className="flex items-end justify-between gap-4">
               <div>
-                <p className="px-font text-[10px] text-[var(--tc-plum)]">Mirror Path</p>
+                <p className="text-xl font-bold text-[var(--tc-plum)] sm:text-2xl">Mirror Path</p>
                 <h1 className="mt-1 text-2xl font-semibold text-[var(--tc-charcoal)]">
                   {t('common.roundOf', { current: state.round, total: TOTAL_ROUNDS })}
                 </h1>

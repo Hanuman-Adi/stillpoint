@@ -86,12 +86,11 @@ function Dashboard() {
   const comparisons = activeSessions ? gameComparison(activeSessions) : []
 
   return (
-    <main className="min-h-screen bg-[var(--tc-cream)] px-5 py-8 text-[var(--tc-charcoal)] sm:py-12">
-      <FloatingShapes />
-      <div className="mx-auto w-full max-w-md lg:max-w-[1100px]">
+    <main className="min-h-dvh px-4 pb-10 pt-2 text-[#2F3033] sm:px-8">
+      <div className="mx-auto w-full max-w-5xl">
         <AppHeader />
 
-        <section className="np-card relative mt-8 p-6 sm:p-8">
+        <section className="np-card tc-page-enter relative mt-3 p-4 sm:p-6">
           <AreaBand variant="points" />
           <CornerAccent variant="points" />
           <p className="text-sm font-semibold text-[var(--tc-plum)]">{t('dash.eyebrow')}</p>
@@ -238,9 +237,12 @@ function Dashboard() {
                   ))}
                 </div>
 
-                <h2 className="mt-8 text-base font-semibold">{t('dash.comparison')}</h2>
+                <details className="np-inset mt-6 p-4">
+                  <summary className="cursor-pointer list-none text-base font-semibold text-[#2F3033]">
+                    {t('dash.comparison')} ▾
+                  </summary>
                 {comparisons.length === 0 ? (
-                  <p className="np-inset mt-3 p-4 text-sm text-[var(--tc-muted)]">
+                  <p className="mt-3 text-sm text-[var(--tc-muted)]">
                     {t('dash.noGamesTrend')}
                   </p>
                 ) : (
@@ -314,8 +316,9 @@ function Dashboard() {
                     ))}
                   </div>
                 )}
+                </details>
 
-                <h2 className="mt-8 text-base font-semibold">{t('dash.recent')}</h2>
+                <h2 className="mt-6 text-base font-semibold">{t('dash.recent')}</h2>
                 {stats.total === 0 ? (
                   <p className="np-inset mt-3 p-4 text-sm text-[var(--tc-muted)]">{t('dash.noGames')}</p>
                 ) : (

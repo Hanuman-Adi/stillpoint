@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { api, saveToken } from '../api'
 import AppHeader from '../components/AppHeader'
+import PlayfulAnimals from '../components/PlayfulAnimals'
 import { useLanguage } from '../LanguageContext'
 
 const inputClass =
@@ -34,14 +35,30 @@ function Login() {
   }
 
   return (
-    <main className="min-h-screen px-5 pb-12 pt-4 text-[#2F3033] sm:px-8 sm:pt-6">
+    <main className="min-h-dvh px-4 pb-12 pt-2 text-[#2F3033] sm:px-8">
       <div className="mx-auto w-full max-w-5xl">
         <AppHeader />
 
-        <div className="mx-auto mt-8 flex min-h-[60vh] w-full max-w-[420px] items-center justify-center">
-          <form onSubmit={handleSubmit} className="np-card w-full p-6 sm:p-8">
-            <h1 className="text-2xl font-bold text-[#2F3033]">{t('login.welcome')}</h1>
-            <p className="mt-1 text-base text-[#2F3033]">{t('login.subtitle')}</p>
+        <div className="mx-auto mb-14 mt-14 flex min-h-[58vh] w-full max-w-[420px] items-center justify-center sm:mb-8 sm:mt-10">
+          <div className="relative w-full">
+            <PlayfulAnimals />
+            <form
+              onSubmit={handleSubmit}
+              className="np-card tc-page-enter relative z-10 w-full bg-white/95 p-6 backdrop-blur-sm sm:p-8"
+            >
+              <div className="mb-5 grid grid-cols-2 gap-1 rounded-xl border border-[#E0DBD0] bg-[#F7F5EF] p-1">
+                <span className="inline-flex min-h-[38px] items-center justify-center rounded-lg bg-[#6F5B7E] px-3 text-sm font-semibold text-white">
+                  {t('front.logIn')}
+                </span>
+                <Link
+                  to="/register"
+                  className="inline-flex min-h-[38px] items-center justify-center rounded-lg px-3 text-sm font-semibold text-[#56585D] transition-colors hover:bg-white/70 hover:text-[#2F3033]"
+                >
+                  {t('nav.register')}
+                </Link>
+              </div>
+              <h1 className="text-2xl font-bold text-[#2F3033]">{t('login.welcome')}</h1>
+              <p className="mt-1 text-base text-[#56585D]">{t('login.subtitle')}</p>
 
           {error && (
             <p
@@ -101,6 +118,7 @@ function Login() {
             </Link>
           </p>
           </form>
+          </div>
         </div>
       </div>
     </main>
