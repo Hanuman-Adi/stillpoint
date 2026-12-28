@@ -1,9 +1,11 @@
-import { useEffect, useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useEffect, useRef, useState } from 'react'
+import { useLocation, useNavigate } from 'react-router-dom'
 import { api, clearToken, getToken } from '../api'
 import AppHeader from '../components/AppHeader'
 import BreathingPause from '../components/BreathingPause'
 import ReflectionQuestion from '../components/ReflectionQuestion'
+import RemindersCard from '../components/RemindersCard'
+import StreakFlame from '../components/StreakFlame'
 import {
   MOODS,
   loadTodayMood,
@@ -67,22 +69,29 @@ function ProgressSteps({ currentStep, done }) {
   )
 }
 
-function StreakRow({ sessions }) {
-  const today = localToday()
-  const week = streakWeek(sessions, today)
-  const streak = currentStreak(sessions, today)
-
+function StreakCard({ streak, week, playedToday }) {
   return (
-    <div className="mt-5 rounded-xl border border-slate-800 bg-slate-950/60 p-4">
-      <div className="flex items-center justify-between gap-2">
-        <p className="text-xs font-medium uppercase tracking-[0.2em] text-teal-400">
-          7-day streak
-        </p>
-        <p className="text-sm font-semibold text-slate-200">
-          {streak} {streak === 1 ? 'day' : 'days'}
-        </p>
+    <section className="mt-5 rounded-xl border border-slate-800 bg-slate-950/60 p-4" aria-label="Streak">
+      <div className="flex items-center gap-3">
+        <StreakFlame lit={playedToday} streak={streak} />
+        <div className="min-w-0 flex-1">
+          <p className="text-xs font-medium uppercase tracking-[0.2em] text-teal-400">
+            7-day streak
+          </p>
+          <p className="mt-1 flex items-baseline gap-1.5">
+            <span className="text-5xl font-semibold leading-none tracking-tight text-slate-100">
+              {streak}
+            </span>
+            <span className="text-sm font-medium text-slate-300">
+              {streak === 1 ? 'day' : 'days'}
+            </span>
+          </p>
+          <p className="mt-2 text-xs leading-5 text-slate-400">
+            {playedToday ? "Your lamp is glowing — today's game is done." : "Light today's lamp"}
+          </p>
+        </div>
       </div>
-      <ol className="mt-3 grid grid-cols-7 gap-1.5" aria-label="Last 7 days">
+      <ol className="mt-4 grid grid-cols-7 gap-1.5" aria-label="Last 7 days">
         {week.map((day) => (
           <li key={day.day} className="flex flex-col items-center gap-1">
             <span
@@ -111,18 +120,20 @@ function StreakRow({ sessions }) {
           </li>
         ))}
       </ol>
-    </div>
+    </section>
   )
 }
 
 function Home() {
   const navigate = useNavigate()
+  const location = useLocation()
   const [user, setUser] = useState(null)
   const [assessment, setAssessment] = useState(null)
   const [sessions, setSessions] = useState([])
   const [mood, setMood] = useState(() => loadTodayMood())
   const [guide, setGuide] = useState(() => loadGuide())
   const [error, setError] = useState('')
+  const guideRef = useRef(null)
 
   useEffect(() => {
     let cancelled = false
@@ -163,7 +174,18 @@ function Home() {
     }
   }, [navigate])
 
+  const openSessionRequest = location.state?.openTodaySession
+
+  useEffect(() => {
+    if (!openSessionRequest || !user || !assessment) return
+    startGuidedSession()
+    navigate('/home', { replace: true, state: null })
+  }, [openSessionRequest, user, assessment, navigate])
+
   const today = localToday()
+  const week = streakWeek(sessions, today)
+  const playedToday = Boolean(week[week.length - 1]?.played)
+  const streak = currentStreak(sessions, today)
   const activeGuide = guide.day === today ? guide : { ...loadGuide(today) }
 
   const mainGame = assessment ? mainGameFor(assessment.skill) : null
@@ -226,6 +248,17 @@ function Home() {
     updateGuide({ done: true })
   }
 
+  function startGuidedSession() {
+    const target = guideRef.current
+    if (!target) return
+    const reduceMotion =
+      typeof window !== 'undefined' &&
+      typeof window.matchMedia === 'function' &&
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    target.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'start' })
+    target.focus({ preventScroll: true })
+  }
+
   return (
     <main className="min-h-screen bg-slate-950 px-5 py-8 text-slate-100 sm:py-12">
       <div className="mx-auto w-full max-w-md">
@@ -254,9 +287,31 @@ function Home() {
                 </div>
               </div>
 
-              <StreakRow sessions={sessions} />
+              {!playedToday && (
+                <section
+                  className="mt-5 flex items-center justify-between gap-3 rounded-2xl border border-amber-400/40 bg-amber-400/10 p-4"
+                  aria-label="Today's session reminder"
+                >
+                  <p className="text-sm font-semibold text-amber-100">
+                    {"Today's session is not done yet"}
+                  </p>
+                  <button
+                    type="button"
+                    onClick={startGuidedSession}
+                    className="shrink-0 rounded-xl bg-amber-400 px-4 py-2 text-sm font-semibold text-slate-950 transition hover:bg-amber-300"
+                  >
+                    Start
+                  </button>
+                </section>
+              )}
 
-              <section className="mt-6 rounded-2xl border border-teal-500/30 bg-teal-500/10 p-5">
+              <StreakCard streak={streak} week={week} playedToday={playedToday} />
+
+              <section
+                ref={guideRef}
+                tabIndex={-1}
+                className="mt-6 scroll-mt-6 rounded-2xl border border-teal-500/30 bg-teal-500/10 p-5 focus:outline-none"
+              >
                 <ProgressSteps currentStep={currentStep} done={activeGuide.done} />
 
                 <div className="mt-5">
@@ -442,6 +497,8 @@ function Home() {
                   )}
                 </div>
               </section>
+
+              <RemindersCard streak={streak} onOpenSession={startGuidedSession} />
 
               <section className="mt-8 border-t border-slate-800 pt-6">
                 <div className="flex flex-wrap items-center justify-between gap-2">

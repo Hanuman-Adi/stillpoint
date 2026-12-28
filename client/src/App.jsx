@@ -1,5 +1,6 @@
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
 import { getToken } from './api'
+import ReminderWatcher from './components/ReminderWatcher'
 import AfterTest from './pages/AfterTest'
 import BeforeTest from './pages/BeforeTest'
 import Breathing from './pages/Breathing'
@@ -26,6 +27,7 @@ function ProtectedRoute({ children }) {
 function App() {
   return (
     <BrowserRouter>
+      <ReminderWatcher />
       <Routes>
         <Route path="/" element={<FrontPage />} />
         <Route path="/register" element={<Register />} />
