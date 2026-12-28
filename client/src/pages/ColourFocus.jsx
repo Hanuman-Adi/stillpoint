@@ -12,6 +12,7 @@ import {
   colourFocusReducer,
   GAME_ID,
   initialColourFocusState,
+  QUESTION_HOLD_MS,
   roundSeconds,
   TOTAL_ROUNDS,
 } from '../games/colourFocusLogic'
@@ -19,6 +20,92 @@ import {
 const FEEDBACK_MS = 900
 const TIMER_TICK_MS = 500
 const TIMER_TICK_SECONDS = 0.5
+
+const BANNER_CSS = `
+@keyframes tc-banner-pop {
+  0% { opacity: 0.25; transform: scale(0.95); }
+  60% { opacity: 1; transform: scale(1.035); }
+  100% { opacity: 1; transform: scale(1); }
+}
+.tc-banner-pop { animation: tc-banner-pop 550ms ease-out both; }
+@media (prefers-reduced-motion: reduce) {
+  .tc-banner-pop { animation: none; }
+}
+`
+
+function PaintbrushIcon({ className }) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className={className}
+      aria-hidden="true"
+    >
+      <path d="M14.5 4.5 19.5 9.5" />
+      <path d="M17 2.8a2.1 2.1 0 0 1 3 0l1.2 1.2a2.1 2.1 0 0 1 0 3L9.5 18.7 4 20l1.3-5.5L17 2.8Z" />
+    </svg>
+  )
+}
+
+function TextIcon({ className }) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className={className}
+      aria-hidden="true"
+    >
+      <path d="M5 7V4h14v3" />
+      <path d="M12 4v16" />
+      <path d="M9 20h6" />
+    </svg>
+  )
+}
+
+function InstructionBanner({ question }) {
+  const isInk = question === 'ink'
+  return (
+    <div
+      className={`tc-banner-pop flex w-full items-center justify-center gap-2 rounded-xl border-2 px-2 py-2 text-center text-[24px] font-extrabold uppercase leading-[1.08] sm:px-4 sm:py-3 sm:text-[32px] ${
+        isInk
+          ? 'border-teal-400 bg-teal-500/15 text-teal-200'
+          : 'border-amber-400 bg-amber-500/15 text-amber-200'
+      }`}
+    >
+      {isInk ? (
+        <PaintbrushIcon className="h-6 w-6 shrink-0 sm:h-8 sm:w-8" />
+      ) : (
+        <TextIcon className="h-6 w-6 shrink-0 sm:h-8 sm:w-8" />
+      )}
+      <span>
+        {isInk ? (
+          <>
+            TAP THE{' '}
+            <strong className="font-black text-white underline decoration-4 underline-offset-2">
+              INK
+            </strong>{' '}
+            COLOUR
+          </>
+        ) : (
+          <>
+            TAP WHAT THE WORD{' '}
+            <strong className="font-black text-white underline decoration-4 underline-offset-2">
+              SAYS
+            </strong>
+          </>
+        )}
+      </span>
+    </div>
+  )
+}
 
 function Intro({ onStart }) {
   return (
@@ -29,12 +116,13 @@ function Intro({ onStart }) {
       <h1 className="mt-3 text-3xl font-semibold tracking-tight">Trust the ink, not the word</h1>
       <ul className="mt-5 space-y-3 text-base leading-7 text-slate-300">
         <li>
-          A colour word appears in a different ink colour. Tap the{' '}
-          <span className="font-semibold text-teal-300">ink colour</span> — not the word.
+          A colour word appears in a different ink colour. Follow the banner: tap the{' '}
+          <span className="font-semibold text-teal-300">ink colour</span>, or from level 2 tap
+          the colour the word names.
         </li>
         <li>
           20 rounds. Level 1 has four colours and 6s, level 2 adds orange and purple with
-          4.5s, level 3 uses six similar shades with 3.5s per round.
+          5.5s, level 3 uses six similar shades with 4.5s per round.
         </li>
         <li>Three correct in a row moves you up. Two wrong in a row offers a slow breath.</li>
       </ul>
@@ -122,16 +210,38 @@ function ColourFocus() {
   const [saveStatus, setSaveStatus] = useState('idle')
   const [sessionId, setSessionId] = useState(null)
   const [infoOpen, setInfoOpen] = useState(false)
+  const [holdUntil, setHoldUntil] = useState(0)
   const savedRef = useRef(false)
+  const lastQuestionRef = useRef(null)
+  const roundQuestion = state.round?.question ?? null
+
+  // When the question type changes, pause the countdown for 0.7s so the
+  // updated banner can be read. The banner itself remounts with a brief
+  // CSS animation because it is keyed by the question type.
+  useEffect(() => {
+    if (state.phase !== 'question' || !roundQuestion) return
+    const previous = lastQuestionRef.current
+    lastQuestionRef.current = roundQuestion
+    if (previous !== null && previous !== roundQuestion) {
+      setHoldUntil(Date.now() + QUESTION_HOLD_MS)
+    } else {
+      setHoldUntil(0)
+    }
+  }, [state.phase, state.index, roundQuestion])
 
   useEffect(() => {
     if (infoOpen || state.phase !== 'question') return
+    const holdRemaining = Math.max(0, holdUntil - Date.now())
+    if (holdRemaining > 0) {
+      const timer = setTimeout(() => setHoldUntil(0), holdRemaining)
+      return () => clearTimeout(timer)
+    }
     const timer = setTimeout(
       () => dispatch({ type: 'TICK', seconds: TIMER_TICK_SECONDS }),
       TIMER_TICK_MS,
     )
     return () => clearTimeout(timer)
-  }, [state.phase, state.timeLeft, state.index, infoOpen])
+  }, [state.phase, state.timeLeft, state.index, infoOpen, holdUntil])
 
   useEffect(() => {
     if (infoOpen || state.phase !== 'feedback') return
@@ -181,8 +291,20 @@ function ColourFocus() {
   const timerPercent = (state.timeLeft / levelSeconds) * 100
 
   return (
-    <main className="min-h-screen bg-slate-950 px-5 py-8 text-slate-100 sm:py-12">
-      <div className="mx-auto w-full max-w-md">
+    <main
+      className={
+        isPlaying
+          ? 'flex h-[100dvh] flex-col overflow-hidden bg-slate-950 px-5 py-3 text-slate-100 sm:py-6'
+          : 'min-h-screen bg-slate-950 px-5 py-8 text-slate-100 sm:py-12'
+      }
+    >
+      <div
+        className={
+          isPlaying
+            ? 'mx-auto flex min-h-0 w-full max-w-md flex-1 flex-col'
+            : 'mx-auto w-full max-w-md'
+        }
+      >
         <AppHeader researchId="colour-focus" onInfoOpenChange={setInfoOpen} />
 
         {state.phase === 'intro' && <Intro onStart={startGame} />}
@@ -205,23 +327,24 @@ function ColourFocus() {
         )}
 
         {isPlaying && state.round && (
-          <section className="mt-8">
-            <div className="flex items-end justify-between gap-4">
+          <section className="mt-3 flex min-h-0 flex-1 flex-col">
+            <style>{BANNER_CSS}</style>
+            <div className="flex shrink-0 items-end justify-between gap-4">
               <div>
                 <p className="text-xs font-medium uppercase tracking-[0.2em] text-teal-400">
                   Colour Focus
                 </p>
-                <h1 className="mt-1 text-2xl font-semibold tracking-tight">
+                <h1 className="mt-0.5 text-xl font-semibold tracking-tight sm:mt-1 sm:text-2xl">
                   Round {state.index + 1} of {TOTAL_ROUNDS}
                 </h1>
               </div>
-              <div className="rounded-xl border border-slate-800 bg-slate-900 px-3.5 py-2 text-right">
+              <div className="rounded-xl border border-slate-800 bg-slate-900 px-3 py-1.5 text-right sm:px-3.5 sm:py-2">
                 <p className="text-xs uppercase tracking-wider text-slate-500">Level</p>
-                <p className="text-xl font-semibold text-teal-300">{state.level}</p>
+                <p className="text-lg font-semibold text-teal-300 sm:text-xl">{state.level}</p>
               </div>
             </div>
 
-            <div className="mt-4 h-2 overflow-hidden rounded-full bg-slate-800">
+            <div className="mt-3 h-2 shrink-0 overflow-hidden rounded-full bg-slate-800">
               <div
                 className={`h-full rounded-full transition-all duration-1000 ${
                   state.timeLeft <= 2 ? 'bg-amber-400' : 'bg-teal-500'
@@ -229,58 +352,60 @@ function ColourFocus() {
                 style={{ width: `${timerPercent}%` }}
               />
             </div>
-            <p className="mt-1.5 text-right text-sm text-slate-500">
+            <p className="mt-1 shrink-0 text-right text-xs text-slate-500 sm:text-sm">
               {state.timeLeft}s left ({levelSeconds}s at this level)
             </p>
 
             <div
               role="status"
               aria-live="polite"
-              className="mt-4 flex min-h-8 items-center justify-center text-center"
+              className="mt-1.5 flex h-7 shrink-0 items-center justify-center text-center"
             >
               {state.phase === 'feedback' && state.feedback === 'correct' && (
-                <p className="text-lg font-medium text-teal-300">Correct! Well done.</p>
+                <p className="text-base font-medium text-teal-300 sm:text-lg">
+                  Correct! Well done.
+                </p>
               )}
               {state.phase === 'feedback' && state.feedback === 'wrong' && (
-                <p className="text-lg font-medium text-amber-300">
+                <p className="text-base font-medium text-amber-300 sm:text-lg">
                   Not this time — take it gently.
                 </p>
               )}
               {state.phase === 'feedback' && state.feedback === 'timeout' && (
-                <p className="text-lg font-medium text-amber-300">Time's up. Moving on.</p>
+                <p className="text-base font-medium text-amber-300 sm:text-lg">
+                  Time's up. Moving on.
+                </p>
               )}
             </div>
 
-            <div className="mt-4 rounded-2xl border border-slate-800 bg-slate-900 p-8 text-center shadow-xl">
+            <div className="mt-2 flex min-h-0 flex-1 flex-col items-center justify-center rounded-2xl border border-slate-800 bg-slate-900 p-3 text-center shadow-xl sm:p-6">
+              <InstructionBanner key={state.round.question} question={state.round.question} />
               <p
-                className="text-5xl font-bold uppercase tracking-wide sm:text-6xl"
+                className="mt-3 text-4xl font-bold uppercase tracking-wide sm:mt-4 sm:text-6xl"
                 style={{ color: COLOUR_HEX[state.round.ink] }}
               >
                 {state.round.word}
               </p>
-              <p className="mt-3 text-sm text-slate-400">
-                Tap the colour of the ink — ignore what the word says.
-              </p>
             </div>
 
             <div
-              className={`mt-5 grid gap-3 ${
+              className={`mt-3 grid shrink-0 gap-2 sm:gap-3 ${
                 state.round.options.length > 4 ? 'grid-cols-3' : 'grid-cols-2'
               }`}
             >
               {state.round.options.map((option) => {
                 const answered = state.phase === 'feedback'
                 const base =
-                  'flex min-h-20 items-center justify-center rounded-xl border-2 p-4 transition'
+                  'flex min-h-16 items-center justify-center rounded-xl border-2 bg-slate-800 p-2 transition sm:min-h-20 sm:p-3'
                 let look =
-                  'cursor-pointer border-slate-700 bg-slate-800 hover:border-slate-400 hover:bg-slate-700 active:scale-95'
+                  'cursor-pointer border-slate-700 hover:border-slate-400 hover:bg-slate-700 active:scale-95'
 
                 if (answered && option === state.round.answer) {
-                  look = 'border-teal-300 bg-teal-300/15'
+                  look = 'border-teal-300'
                 } else if (answered && option === state.selected) {
-                  look = 'border-rose-400 bg-rose-400/15'
+                  look = 'border-rose-400'
                 } else if (answered) {
-                  look = 'border-slate-800 bg-slate-900 opacity-40'
+                  look = 'border-slate-800 opacity-40'
                 }
 
                 return (
@@ -288,23 +413,20 @@ function ColourFocus() {
                     key={option}
                     type="button"
                     disabled={answered}
+                    aria-label={COLOUR_NAMES[option]}
                     onClick={() => dispatch({ type: 'ANSWER', option })}
                     className={`${base} ${look}`}
                   >
                     <span
                       aria-hidden="true"
-                      className="h-12 w-12 rounded-2xl border border-slate-950/30 shadow-inner"
+                      className="h-11 w-11 rounded-2xl border border-slate-950/30 shadow-inner sm:h-14 sm:w-14"
                       style={{ backgroundColor: COLOUR_HEX[option] }}
                     />
-                    <span className="sr-only">{COLOUR_NAMES[option]}</span>
                   </button>
                 )
               })}
             </div>
 
-            <p className="mt-5 text-center text-sm text-slate-500">
-              Three in a row moves you up a level — and the timer gets shorter.
-            </p>
           </section>
         )}
       </div>

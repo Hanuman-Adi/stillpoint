@@ -3,8 +3,10 @@ export const TOTAL_ROUNDS = 20
 export const BREATH_SECONDS = 20
 export const START_LEVEL = 1
 export const MAX_LEVEL = 3
-export const LEVEL_SECONDS = [6, 4.5, 3.5]
+export const LEVEL_SECONDS = [6, 5.5, 4.5]
 export const COLOURS = ['red', 'blue', 'green', 'yellow']
+export const BASIC_COLOURS = ['red', 'blue', 'green', 'yellow', 'orange', 'purple']
+export const QUESTION_HOLD_MS = 700
 
 export const LEVEL_COLOURS = [
   ['red', 'blue', 'green', 'yellow'],
@@ -50,6 +52,8 @@ export const initialColourFocusState = {
   lastOrder: null,
   lastAnswerPos: null,
   sameAnswerPosRun: 0,
+  lastQuestion: null,
+  sameQuestionRun: 0,
   selected: null,
   feedback: null,
   timeLeft: LEVEL_SECONDS[0],
@@ -90,16 +94,37 @@ function sameOrder(a, b) {
   return a.every((item, index) => item === b[index])
 }
 
-// Random ink and word from the current level's colours, always different.
+function chooseQuestion(level, history, rng) {
+  if (level === 1) return 'ink'
+
+  const last = history.lastQuestion
+  const run = history.sameQuestionRun ?? 0
+  if (last === 'ink' && run >= 3) return 'word'
+  if (last === 'word' && run >= 3) return 'ink'
+  return randInt(0, 1, rng) === 0 ? 'ink' : 'word'
+}
+
+// Level 1 always asks for the ink colour. Levels 2 and 3 randomly ask for the
+// ink colour or the word's meaning (never more than three times in a row).
+// WORD rounds use only basic colours; INK rounds keep the level's colours.
+// Word and ink always differ, and both stay among the swatch options.
 // A round never repeats the previous ink or button order, and never puts the
 // correct answer in the same position for a third round in a row.
 export function createRound(level = START_LEVEL, history = {}, rng = Math.random) {
-  const pool = colourPool(level)
+  const roundLevel = clampLevel(level)
+  const levelPool = colourPool(roundLevel)
+  const question = chooseQuestion(roundLevel, history, rng)
+  const pool = question === 'word' ? BASIC_COLOURS : levelPool
+
   const inkChoices = pool.filter((colour) => colour !== history.lastInk)
   const ink = inkChoices[randInt(0, inkChoices.length - 1, rng)]
 
-  const wordChoices = pool.filter((colour) => colour !== ink)
+  const wordChoices = pool.filter(
+    (colour) => BASIC_COLOURS.includes(colour) && colour !== ink,
+  )
   const word = wordChoices[randInt(0, wordChoices.length - 1, rng)]
+
+  const answer = question === 'ink' ? ink : word
 
   const wouldMakeThirdInPosition = (position) =>
     history.lastAnswerPos === position && history.sameAnswerPosRun >= 2
@@ -108,7 +133,7 @@ export function createRound(level = START_LEVEL, history = {}, rng = Math.random
   let answerPos = -1
   for (let attempt = 0; attempt < 24; attempt += 1) {
     const candidate = shuffle(pool, rng)
-    const position = candidate.indexOf(ink)
+    const position = candidate.indexOf(answer)
     if (!sameOrder(candidate, history.lastOrder) && !wouldMakeThirdInPosition(position)) {
       options = candidate
       answerPos = position
@@ -118,7 +143,7 @@ export function createRound(level = START_LEVEL, history = {}, rng = Math.random
 
   if (!options) {
     options = shuffle(pool, rng)
-    answerPos = options.indexOf(ink)
+    answerPos = options.indexOf(answer)
 
     if (wouldMakeThirdInPosition(answerPos)) {
       const positions = options
@@ -138,17 +163,25 @@ export function createRound(level = START_LEVEL, history = {}, rng = Math.random
     }
   }
 
-  return { word, ink, answer: ink, options }
+  return { level: roundLevel, question, word, ink, answer, options }
 }
 
 function nextRoundHistory(round, history) {
-  const answerPos = round.options.indexOf(round.ink)
+  const answerPos = round.options.indexOf(round.answer)
+  const tracksQuestion = round.level >= 2
+  const sameQuestion = tracksQuestion && history.lastQuestion === round.question
   return {
     lastInk: round.ink,
     lastOrder: round.options,
     lastAnswerPos: answerPos,
     sameAnswerPosRun:
       history.lastAnswerPos === answerPos ? (history.sameAnswerPosRun ?? 0) + 1 : 1,
+    lastQuestion: tracksQuestion ? round.question : null,
+    sameQuestionRun: tracksQuestion
+      ? sameQuestion
+        ? (history.sameQuestionRun ?? 0) + 1
+        : 1
+      : 0,
   }
 }
 
