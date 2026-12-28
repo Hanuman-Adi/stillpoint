@@ -71,6 +71,9 @@ export const en = {
   'register.haveAccount': 'Already have an account?',
   'register.login': 'Log in',
   'header.logout': 'Log out',
+  'nav.home': 'Home',
+  'nav.dashboard': 'Dashboard',
+  'nav.research': 'Research',
 
   // Research notes
   'research.eyebrow': 'Research',
@@ -245,6 +248,11 @@ export const en = {
   'guide.playAny': 'Play any game',
   'guide.chosenSkill': 'Chosen skill: {skill}',
   'guide.moreGames': 'Want something else? These are always available.',
+  'guide.yourGoal': 'Your goal',
+  'game.brief.colour-focus': 'Name the ink colour, not the word.',
+  'game.brief.tower-streams': 'Guide your troops across small islands.',
+  'game.brief.calm-math': 'Steady sums at your own pace.',
+  'game.brief.pattern-recall': 'Watch the pattern, then tap it back.',
   'guide.dashboard': 'View dashboard (streaks & badges)',
 
   // Streak card
@@ -662,6 +670,11 @@ export const mr = {
   'guide.playAny': 'तुम्हाला आवडेल तो खेळ खेळा',
   'guide.chosenSkill': 'निवडलेलं कौशल्य: {skill}',
   'guide.moreGames': 'दुसरं काही हवंय? हे खेळ सगळ्या वेळी उपलब्ध आहेत.',
+  'guide.yourGoal': 'तुमचं ध्येय',
+  'game.brief.colour-focus': 'शब्द नाही, शाईचा रंग सांगा.',
+  'game.brief.tower-streams': 'छोट्या बेटांवर आपल्या सैनिकांना मार्ग दाखवा.',
+  'game.brief.calm-math': 'आपल्या लयीत, स्थिर बेरजा.',
+  'game.brief.pattern-recall': 'नमुना पहा, मग तोच क्रम पुन्हा टॅप करा.',
   'games.colour-focus.label': 'Colour Focus खेळा (Focus)',
   'games.tower-streams.label': 'Tower Streams खेळा (Focus)',
   'games.calm-math.label': 'Calm Math Sprint सुरू करा (Patience)',

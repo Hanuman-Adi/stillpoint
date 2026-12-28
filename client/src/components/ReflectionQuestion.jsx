@@ -26,9 +26,9 @@ function ReflectionQuestion({ sessionId, onSaved }) {
   }
 
   return (
-    <div className="mt-4 rounded-xl border border-[#DCE9DF] bg-[#F8FBF8] p-4 text-left">
-      <p className="text-sm font-semibold text-[#18392B]">{t('reflection.question')}</p>
-      <p className="mt-0.5 text-xs text-[#5E7A6B]">{t('reflection.optional')}</p>
+    <div className="mt-4 rounded-xl border border-[#B9C3D8] bg-[#F4F7FD] p-4 text-left">
+      <p className="text-sm font-semibold text-[#2B2F45]">{t('reflection.question')}</p>
+      <p className="mt-0.5 text-xs text-[#565C7E]">{t('reflection.optional')}</p>
 
       <div className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-3">
         {MOODS.map((option) => {
@@ -42,8 +42,8 @@ function ReflectionQuestion({ sessionId, onSaved }) {
               onClick={() => chooseMood(option)}
               className={
                 active
-                  ? 'rounded-xl border border-[#2E7D5B] bg-[#EAF3ED] px-3 py-2.5 text-sm font-semibold text-[#18392B]'
-                  : 'rounded-xl border border-[#CFE0D5] bg-white px-3 py-2.5 text-sm font-semibold text-[#18392B] transition hover:border-[#2E7D5B] hover:bg-[#F1F8F3] disabled:cursor-not-allowed disabled:opacity-50'
+                  ? 'rounded-xl border border-[#5B4BCF] bg-[#F4F7FD] px-3 py-2.5 text-sm font-semibold text-[#2B2F45]'
+                  : 'rounded-xl border border-[#B9C3D8] bg-[#DCE3F0] px-3 py-2.5 text-sm font-semibold text-[#2B2F45] transition hover:border-[#5B4BCF] hover:bg-[#F4F7FD] disabled:cursor-not-allowed disabled:opacity-50'
               }
             >
               {t(`mood.${option}`)}
@@ -53,9 +53,9 @@ function ReflectionQuestion({ sessionId, onSaved }) {
       </div>
 
       <div className="mt-2 min-h-4 text-xs" aria-live="polite">
-        {!sessionId && <p className="text-[#70897B]">{t('reflection.unavailable')}</p>}
+        {!sessionId && <p className="text-[#8A90AC]">{t('reflection.unavailable')}</p>}
         {sessionId && status === 'saved' && (
-          <p className="text-[#2E7D5B]">{t('reflection.saved')}</p>
+          <p className="text-[#5B4BCF]">{t('reflection.saved')}</p>
         )}
         {status === 'error' && <p className="text-[#8B2E2E]">{error}</p>}
       </div>

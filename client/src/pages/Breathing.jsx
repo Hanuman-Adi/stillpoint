@@ -15,8 +15,8 @@ function Breathing() {
   const [infoOpen, setInfoOpen] = useState(false)
 
   return (
-    <main className="min-h-screen bg-[#F4F8F4] px-5 py-8 text-[#18392B] sm:py-12">
-      <div className="mx-auto w-full max-w-md">
+    <main className="min-h-screen bg-[#DCE3F0] px-5 py-8 text-[#2B2F45] sm:py-12">
+      <div className="mx-auto w-full max-w-md lg:max-w-2xl">
         <AppHeader researchId="breathing" onInfoOpenChange={setInfoOpen} />
 
         {completed === null ? (
@@ -28,12 +28,12 @@ function Breathing() {
             onDone={(didComplete) => setCompleted(didComplete)}
           />
         ) : (
-          <section className="mt-8 rounded-2xl border border-[#DCE9DF] bg-white p-6 text-center text-[#18392B] shadow-[0_10px_30px_rgba(24,57,43,0.06)] sm:p-8">
-            <p className="text-sm font-semibold text-[#2E7D5B]">{t('breathing.page.eyebrow')}</p>
-            <h1 className="mt-3 text-3xl font-semibold text-[#18392B]">
+          <section className="mt-8 rounded-2xl border border-[#B9C3D8] bg-[#DCE3F0] p-6 text-center text-[#2B2F45] shadow-[-8px_-8px_16px_#F4F7FD,8px_8px_16px_#B9C3D8] sm:p-8">
+            <p className="text-sm font-semibold text-[#5B4BCF]">{t('breathing.page.eyebrow')}</p>
+            <h1 className="mt-3 text-3xl font-semibold text-[#2B2F45]">
               {completed ? t('breathing.page.doneTitle') : t('breathing.page.pausedTitle')}
             </h1>
-            <p className="mt-3 text-base leading-7 text-[#3C5A4B]">
+            <p className="mt-3 text-base leading-7 text-[#565C7E]">
               {completed ? t('breathing.page.doneText') : t('breathing.page.pausedText')}
             </p>
 
@@ -41,7 +41,7 @@ function Breathing() {
               <button
                 type="button"
                 onClick={() => navigate(nextGame.to)}
-                className="mt-6 w-full rounded-xl bg-[#2E7D5B] px-4 py-3.5 font-semibold text-white transition hover:bg-[#25684B]"
+                className="mt-6 w-full rounded-xl bg-[#5B4BCF] px-4 py-3.5 font-semibold text-white transition hover:bg-[#4A3CB8]"
               >
                 {t('breathing.page.goTo', { game: t(nextGame.name) })}
               </button>
@@ -52,8 +52,8 @@ function Breathing() {
               onClick={() => navigate('/home')}
               className={
                 nextGame
-                  ? 'mt-3 w-full rounded-xl border border-[#CFE0D5] bg-white px-4 py-3.5 font-semibold text-[#18392B] transition hover:border-[#2E7D5B] hover:bg-[#F1F8F3]'
-                  : 'mt-6 w-full rounded-xl bg-[#2E7D5B] px-4 py-3.5 font-semibold text-white transition hover:bg-[#25684B]'
+                  ? 'mt-3 w-full rounded-xl border border-[#B9C3D8] bg-[#DCE3F0] px-4 py-3.5 font-semibold text-[#2B2F45] transition hover:border-[#5B4BCF] hover:bg-[#F4F7FD]'
+                  : 'mt-6 w-full rounded-xl bg-[#5B4BCF] px-4 py-3.5 font-semibold text-white transition hover:bg-[#4A3CB8]'
               }
             >
               {t('common.backToHome')}
@@ -64,7 +64,7 @@ function Breathing() {
                 setCompleted(null)
                 setRound((current) => current + 1)
               }}
-              className="mt-3 w-full rounded-xl border border-[#CFE0D5] bg-white px-4 py-3.5 font-semibold text-[#18392B] transition hover:border-[#2E7D5B] hover:bg-[#F1F8F3]"
+              className="mt-3 w-full rounded-xl border border-[#B9C3D8] bg-[#DCE3F0] px-4 py-3.5 font-semibold text-[#2B2F45] transition hover:border-[#5B4BCF] hover:bg-[#F4F7FD]"
             >
               {t('breathing.page.breatheAgain')}
             </button>

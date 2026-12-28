@@ -6,20 +6,20 @@ function Logo({ className = 'h-9 w-9' }) {
       aria-hidden="true"
       focusable="false"
     >
-      <circle cx="32" cy="32" r="29" fill="#FFFFFF" stroke="#2E7D5B" strokeWidth="2.4" />
+      <circle cx="32" cy="32" r="29" fill="#F4F7FD" stroke="#5B4BCF" strokeWidth="2.4" />
       <circle
         cx="32"
         cy="32"
         r="24.5"
         fill="none"
-        stroke="#F4B23E"
-        strokeOpacity="0.45"
+        stroke="#FFB84D"
+        strokeOpacity="0.5"
         strokeWidth="1.4"
       />
 
       <path
         d="M32 11.5C36.2 17.6 42 22.8 42 30.8C42 37 37.8 41.5 32 41.5C26.2 41.5 22 37 22 30.8C22 22.8 27.8 17.6 32 11.5Z"
-        fill="#F4B23E"
+        fill="#FFB84D"
       />
       <path
         d="M32 20.5C34.6 24.6 37.2 27.8 37.2 32.1C37.2 35.8 34.9 38.8 32 38.8C29.1 38.8 26.8 35.8 26.8 32.1C26.8 27.8 29.4 24.6 32 20.5Z"
@@ -32,18 +32,18 @@ function Logo({ className = 'h-9 w-9' }) {
 
       <path
         d="M32 46.5V40.5"
-        stroke="#18392B"
+        stroke="#2B2F45"
         strokeWidth="1.8"
         strokeLinecap="round"
       />
       <path
         d="M17 42.5C20.2 49.2 25.8 52 32 52C38.2 52 43.8 49.2 47 42.5C42 45.3 37 46.7 32 46.7C27 46.7 22 45.3 17 42.5Z"
-        fill="#2E7D5B"
+        fill="#9A3412"
       />
       <path
         d="M20.5 46.3C25.8 49.3 38.2 49.3 43.5 46.3"
         fill="none"
-        stroke="#9FD3B6"
+        stroke="#FB923C"
         strokeWidth="1.4"
         strokeLinecap="round"
       />

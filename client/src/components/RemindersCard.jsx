@@ -165,19 +165,19 @@ function RemindersCard({ streak = 0, onOpenSession }) {
 
   return (
     <section
-      className="mt-6 rounded-2xl border border-[#DCE9DF] bg-white p-5 text-[#18392B] shadow-[0_10px_30px_rgba(24,57,43,0.06)]"
+      className="mt-6 rounded-2xl border border-[#B9C3D8] bg-[#DCE3F0] p-5 text-[#2B2F45] shadow-[-8px_-8px_16px_#F4F7FD,8px_8px_16px_#B9C3D8]"
       aria-labelledby="reminders-heading"
     >
-      <h2 id="reminders-heading" className="text-base font-semibold text-[#18392B]">
+      <h2 id="reminders-heading" className="text-base font-semibold text-[#2B2F45]">
         {t('reminders.heading')}
       </h2>
-      <p className="mt-1 text-sm leading-6 text-[#5E7A6B]">{t('reminders.description')}</p>
+      <p className="mt-1 text-sm leading-6 text-[#565C7E]">{t('reminders.description')}</p>
 
       {statusMessage && (
         <p
           role="status"
           aria-live="polite"
-          className="mt-3 rounded-xl border border-[#DCE9DF] bg-[#F8FBF8] p-3 text-xs leading-5 text-[#3C5A4B]"
+          className="mt-3 rounded-xl border border-[#B9C3D8] bg-[#F4F7FD] p-3 text-xs leading-5 text-[#565C7E]"
         >
           {statusMessage}
         </p>
@@ -185,16 +185,16 @@ function RemindersCard({ streak = 0, onOpenSession }) {
 
       {active && (
         <div className="mt-4">
-          <label htmlFor="reminder-time" className="text-sm font-medium text-[#18392B]">
+          <label htmlFor="reminder-time" className="text-sm font-medium text-[#2B2F45]">
             {t('reminders.timeLabel')}{' '}
-            <span className="text-xs font-normal text-[#70897B]">{t('reminders.timeHint')}</span>
+            <span className="text-xs font-normal text-[#8A90AC]">{t('reminders.timeHint')}</span>
           </label>
           <input
             id="reminder-time"
             type="time"
             value={settings.time}
             onChange={handleTimeChange}
-            className="mt-2 w-full rounded-xl border border-[#CFE0D5] bg-white px-3 py-2.5 text-base text-[#18392B] focus:border-[#2E7D5B] focus:outline-none focus:ring-2 focus:ring-[#2E7D5B]/20"
+            className="mt-2 w-full rounded-xl border border-[#B9C3D8] bg-[#DCE3F0] px-3 py-2.5 text-base text-[#2B2F45] focus:border-[#5B4BCF] focus:outline-none focus:ring-2 focus:ring-[#5B4BCF]/20"
           />
         </div>
       )}
@@ -205,7 +205,7 @@ function RemindersCard({ streak = 0, onOpenSession }) {
             type="button"
             disabled={busy}
             onClick={handleTurnOn}
-            className="w-full rounded-xl bg-[#2E7D5B] px-4 py-3 text-sm font-semibold text-white transition hover:bg-[#25684B] disabled:cursor-wait disabled:opacity-60"
+            className="w-full rounded-xl bg-[#5B4BCF] px-4 py-3 text-sm font-semibold text-white transition hover:bg-[#4A3CB8] disabled:cursor-wait disabled:opacity-60"
           >
             {t('reminders.turnOn')}
           </button>
@@ -213,7 +213,7 @@ function RemindersCard({ streak = 0, onOpenSession }) {
           <button
             type="button"
             onClick={handleTurnOff}
-            className="w-full rounded-xl border border-[#CFE0D5] bg-white px-4 py-3 text-sm font-semibold text-[#18392B] transition hover:border-[#2E7D5B] hover:bg-[#F1F8F3]"
+            className="w-full rounded-xl border border-[#B9C3D8] bg-[#DCE3F0] px-4 py-3 text-sm font-semibold text-[#2B2F45] transition hover:border-[#5B4BCF] hover:bg-[#F4F7FD]"
           >
             {t('reminders.turnOff')}
           </button>
@@ -223,13 +223,13 @@ function RemindersCard({ streak = 0, onOpenSession }) {
           type="button"
           disabled={busy}
           onClick={handleTest}
-          className="w-full rounded-xl border border-[#CFE0D5] bg-white px-4 py-3 text-sm font-semibold text-[#18392B] transition hover:border-[#2E7D5B] hover:bg-[#F1F8F3] disabled:cursor-wait disabled:opacity-60"
+          className="w-full rounded-xl border border-[#B9C3D8] bg-[#DCE3F0] px-4 py-3 text-sm font-semibold text-[#2B2F45] transition hover:border-[#5B4BCF] hover:bg-[#F4F7FD] disabled:cursor-wait disabled:opacity-60"
         >
           {t('reminders.sendTest')}
         </button>
       </div>
 
-      <p className="mt-3 text-xs text-[#70897B]">{t('reminders.keepOpen')}</p>
+      <p className="mt-3 text-xs text-[#8A90AC]">{t('reminders.keepOpen')}</p>
     </section>
   )
 }

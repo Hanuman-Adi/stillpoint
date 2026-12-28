@@ -99,33 +99,33 @@ function AfterTest() {
   }
 
   return (
-    <main className="min-h-screen bg-[#F4F8F4] px-5 py-8 text-[#18392B] sm:py-12">
+    <main className="min-h-screen bg-[#DCE3F0] px-5 py-8 text-[#2B2F45] sm:py-12">
       <div className="mx-auto flex min-h-[calc(100vh-4rem)] w-full max-w-md flex-col">
         <AppHeader />
 
         <section className="mt-8 flex flex-1 flex-col">
-          <div className="flex items-center justify-between gap-3 text-sm text-[#5E7A6B]">
+          <div className="flex items-center justify-between gap-3 text-sm text-[#565C7E]">
             <span>{skill ? t('after.label', { skill }) : t('after.title')}</span>
             <span>
               {t('common.questionOf', { current: step + 1, total: QUESTIONS.length })}
             </span>
           </div>
 
-          <div className="mt-3 h-2 w-full overflow-hidden rounded-full bg-[#E3EEE6]">
+          <div className="mt-3 h-2 w-full overflow-hidden rounded-full bg-[#C9D4E8]">
             <div
-              className="h-full rounded-full bg-[#2E7D5B] transition-all"
+              className="h-full rounded-full bg-[#5B4BCF] transition-all"
               style={{ width: `${((step + 1) / QUESTIONS.length) * 100}%` }}
             />
           </div>
 
           <div className="mt-8 flex-1">
-            <p className="text-sm font-semibold text-[#2E7D5B]">
+            <p className="text-sm font-semibold text-[#5B4BCF]">
               {question ? t(question.label) : t('after.title')}
             </p>
-            <h1 className="mt-3 text-3xl font-semibold leading-tight text-[#18392B] sm:text-4xl">
+            <h1 className="mt-3 text-3xl font-semibold leading-tight text-[#2B2F45] sm:text-4xl">
               {question ? t(question.prompt) : t('after.loading')}
             </h1>
-            <p className="mt-3 text-sm text-[#5E7A6B]">{t('after.rate')}</p>
+            <p className="mt-3 text-sm text-[#565C7E]">{t('after.rate')}</p>
 
             {error && (
               <p
@@ -148,15 +148,15 @@ function AfterTest() {
                     aria-pressed={isSelected}
                     className={`flex min-h-16 w-full items-center gap-4 rounded-2xl border px-4 py-3 text-left text-lg font-medium transition active:scale-[0.99] ${
                       isSelected
-                        ? 'border-[#2E7D5B] bg-[#EAF3ED] text-[#18392B]'
-                        : 'border-[#DCE9DF] bg-white text-[#18392B] hover:border-[#2E7D5B]'
+                        ? 'border-[#5B4BCF] bg-[#F4F7FD] text-[#2B2F45]'
+                        : 'border-[#B9C3D8] bg-[#DCE3F0] text-[#2B2F45] hover:border-[#5B4BCF]'
                     }`}
                   >
                     <span
                       className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-xl font-bold ${
                         isSelected
-                          ? 'bg-[#2E7D5B] text-white'
-                          : 'bg-[#F1F8F3] text-[#18392B]'
+                          ? 'bg-[#5B4BCF] text-white'
+                          : 'bg-[#F4F7FD] text-[#2B2F45]'
                       }`}
                     >
                       {rating.value}
@@ -173,7 +173,7 @@ function AfterTest() {
               type="button"
               onClick={() => navigate('/dashboard')}
               disabled={saving}
-              className="flex-1 rounded-xl border border-[#CFE0D5] bg-white px-4 py-4 text-base font-semibold text-[#18392B] transition hover:border-[#2E7D5B] hover:bg-[#F1F8F3] disabled:opacity-60"
+              className="flex-1 rounded-xl border border-[#B9C3D8] bg-[#DCE3F0] px-4 py-4 text-base font-semibold text-[#2B2F45] transition hover:border-[#5B4BCF] hover:bg-[#F4F7FD] disabled:opacity-60"
             >
               {t('common.back')}
             </button>
@@ -181,7 +181,7 @@ function AfterTest() {
               type="button"
               onClick={goNext}
               disabled={!selected || saving || !ready}
-              className="flex-[2] rounded-xl bg-[#2E7D5B] px-4 py-4 text-base font-semibold text-white transition hover:bg-[#25684B] disabled:cursor-not-allowed disabled:opacity-40"
+              className="flex-[2] rounded-xl bg-[#5B4BCF] px-4 py-4 text-base font-semibold text-white transition hover:bg-[#4A3CB8] disabled:cursor-not-allowed disabled:opacity-40"
             >
               {saving ? t('common.saving') : isLast ? t('common.finish') : t('common.next')}
             </button>

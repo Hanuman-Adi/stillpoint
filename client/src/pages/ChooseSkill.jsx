@@ -114,16 +114,16 @@ function ChooseSkill() {
   }
 
   return (
-    <main className="min-h-screen bg-[#F4F8F4] px-5 py-8 text-[#18392B] sm:py-12">
+    <main className="min-h-screen bg-[#DCE3F0] px-5 py-8 text-[#2B2F45] sm:py-12">
       <div className="mx-auto w-full max-w-md">
         <AppHeader />
 
         <section className="mt-8">
-          <p className="text-sm font-semibold text-[#2E7D5B]">{t('choose.eyebrow')}</p>
-          <h1 className="mt-2 text-3xl font-semibold text-[#18392B] sm:text-4xl">
+          <p className="text-sm font-semibold text-[#5B4BCF]">{t('choose.eyebrow')}</p>
+          <h1 className="mt-2 text-3xl font-semibold text-[#2B2F45] sm:text-4xl">
             {t('choose.title')}
           </h1>
-          <p className="mt-2 text-base leading-7 text-[#3C5A4B]">{t('choose.subtitle')}</p>
+          <p className="mt-2 text-base leading-7 text-[#565C7E]">{t('choose.subtitle')}</p>
 
           {error && (
             <p
@@ -135,7 +135,7 @@ function ChooseSkill() {
           )}
 
           {checking ? (
-            <p className="mt-8 text-sm text-[#5E7A6B]">{t('choose.checking')}</p>
+            <p className="mt-8 text-sm text-[#565C7E]">{t('choose.checking')}</p>
           ) : step === 'list' ? (
             <div className="mt-6 space-y-3">
               {SKILL_OPTIONS.map((skill) => (
@@ -143,17 +143,17 @@ function ChooseSkill() {
                   key={skill.name}
                   type="button"
                   onClick={() => navigate(`/before-test/${skill.name}`)}
-                  className="flex min-h-24 w-full items-center justify-between gap-4 rounded-2xl border border-[#DCE9DF] bg-white p-5 text-left text-[#18392B] shadow-[0_10px_30px_rgba(24,57,43,0.05)] transition hover:border-[#2E7D5B] hover:bg-[#F8FBF8] active:scale-[0.99]"
+                  className="flex min-h-24 w-full items-center justify-between gap-4 rounded-2xl border border-[#B9C3D8] bg-[#DCE3F0] p-5 text-left text-[#2B2F45] shadow-[0_10px_30px_rgba(24,57,43,0.05)] transition hover:border-[#5B4BCF] hover:bg-[#F4F7FD] active:scale-[0.99]"
                 >
                   <span>
-                    <span className="block text-xl font-semibold text-[#18392B]">
+                    <span className="block text-xl font-semibold text-[#2B2F45]">
                       {skill.name}
                     </span>
-                    <span className="mt-1 block text-sm text-[#5E7A6B]">
+                    <span className="mt-1 block text-sm text-[#565C7E]">
                       {t(skill.description)}
                     </span>
                   </span>
-                  <span aria-hidden="true" className="text-2xl text-[#2E7D5B]">
+                  <span aria-hidden="true" className="text-2xl text-[#5B4BCF]">
                     →
                   </span>
                 </button>
@@ -162,21 +162,21 @@ function ChooseSkill() {
               <button
                 type="button"
                 onClick={startQuiz}
-                className="w-full rounded-2xl border border-dashed border-[#2E7D5B] bg-white px-5 py-4 text-center transition hover:bg-[#F1F8F3]"
+                className="w-full rounded-2xl border border-dashed border-[#5B4BCF] bg-[#DCE3F0] px-5 py-4 text-center transition hover:bg-[#F4F7FD]"
               >
-                <span className="block text-base font-semibold text-[#18392B]">
+                <span className="block text-base font-semibold text-[#2B2F45]">
                   {t('choose.helpMeChoose')}
                 </span>
-                <span className="mt-0.5 block text-sm text-[#5E7A6B]">
+                <span className="mt-0.5 block text-sm text-[#565C7E]">
                   {t('choose.helpDescription')}
                 </span>
               </button>
             </div>
           ) : step === 'quiz' && currentQuestion ? (
-            <div className="mt-6 rounded-2xl border border-[#DCE9DF] bg-white p-5 text-[#18392B] shadow-[0_10px_30px_rgba(24,57,43,0.06)]">
+            <div className="mt-6 rounded-2xl border border-[#B9C3D8] bg-[#DCE3F0] p-5 text-[#2B2F45] shadow-[-8px_-8px_16px_#F4F7FD,8px_8px_16px_#B9C3D8]">
               <div className="flex items-center justify-between gap-3">
-                <p className="text-xs font-semibold text-[#2E7D5B]">{t('choose.helpMeChoose')}</p>
-                <p className="text-xs font-medium text-[#5E7A6B]">
+                <p className="text-xs font-semibold text-[#5B4BCF]">{t('choose.helpMeChoose')}</p>
+                <p className="text-xs font-medium text-[#565C7E]">
                   {t('common.questionOf', {
                     current: questionIndex + 1,
                     total: QUIZ_QUESTIONS.length,
@@ -189,16 +189,16 @@ function ChooseSkill() {
                   <span
                     key={question.id}
                     className={`h-1.5 flex-1 rounded-full ${
-                      index <= questionIndex ? 'bg-[#2E7D5B]' : 'bg-[#E3EEE6]'
+                      index <= questionIndex ? 'bg-[#5B4BCF]' : 'bg-[#C9D4E8]'
                     }`}
                   />
                 ))}
               </div>
 
-              <h2 className="mt-5 text-2xl font-semibold leading-snug text-[#18392B]">
+              <h2 className="mt-5 text-2xl font-semibold leading-snug text-[#2B2F45]">
                 {t(currentQuestion.text)}
               </h2>
-              <p className="mt-2 text-sm text-[#5E7A6B]">{t('choose.howOften')}</p>
+              <p className="mt-2 text-sm text-[#565C7E]">{t('choose.howOften')}</p>
 
               <div className="mt-4 space-y-2">
                 {QUIZ_OPTIONS.map((option) => {
@@ -211,12 +211,12 @@ function ChooseSkill() {
                       onClick={() => answerQuestion(option.value)}
                       className={
                         active
-                          ? 'flex w-full items-center justify-between rounded-xl border border-[#2E7D5B] bg-[#EAF3ED] px-4 py-3.5 text-left text-base font-semibold text-[#18392B]'
-                          : 'flex w-full items-center justify-between rounded-xl border border-[#CFE0D5] bg-[#F8FBF8] px-4 py-3.5 text-left text-base font-medium text-[#18392B] transition hover:border-[#2E7D5B] hover:bg-white'
+                          ? 'flex w-full items-center justify-between rounded-xl border border-[#5B4BCF] bg-[#F4F7FD] px-4 py-3.5 text-left text-base font-semibold text-[#2B2F45]'
+                          : 'flex w-full items-center justify-between rounded-xl border border-[#B9C3D8] bg-[#F4F7FD] px-4 py-3.5 text-left text-base font-medium text-[#2B2F45] transition hover:border-[#5B4BCF] hover:bg-[#DCE3F0]'
                       }
                     >
                       <span>{t(option.label)}</span>
-                      <span aria-hidden="true" className="text-lg text-[#2E7D5B]">
+                      <span aria-hidden="true" className="text-lg text-[#5B4BCF]">
                         →
                       </span>
                     </button>
@@ -227,24 +227,24 @@ function ChooseSkill() {
               <button
                 type="button"
                 onClick={goBackQuestion}
-                className="mt-4 w-full rounded-xl border border-[#CFE0D5] bg-white px-4 py-3 text-sm font-semibold text-[#18392B] transition hover:border-[#2E7D5B] hover:bg-[#F1F8F3]"
+                className="mt-4 w-full rounded-xl border border-[#B9C3D8] bg-[#DCE3F0] px-4 py-3 text-sm font-semibold text-[#2B2F45] transition hover:border-[#5B4BCF] hover:bg-[#F4F7FD]"
               >
                 {questionIndex === 0 ? t('choose.backToAllSkills') : t('common.back')}
               </button>
 
-              <p className="mt-4 text-center text-xs text-[#70897B]">{t('choose.quizNote')}</p>
+              <p className="mt-4 text-center text-xs text-[#8A90AC]">{t('choose.quizNote')}</p>
             </div>
           ) : result ? (
-            <div className="mt-6 rounded-2xl border border-[#DCE9DF] bg-white p-5 text-[#18392B] shadow-[0_10px_30px_rgba(24,57,43,0.06)]">
-              <p className="text-xs font-semibold text-[#2E7D5B]">{t('choose.helpMeChoose')}</p>
-              <h2 className="mt-2 text-2xl font-semibold text-[#18392B]">
+            <div className="mt-6 rounded-2xl border border-[#B9C3D8] bg-[#DCE3F0] p-5 text-[#2B2F45] shadow-[-8px_-8px_16px_#F4F7FD,8px_8px_16px_#B9C3D8]">
+              <p className="text-xs font-semibold text-[#5B4BCF]">{t('choose.helpMeChoose')}</p>
+              <h2 className="mt-2 text-2xl font-semibold text-[#2B2F45]">
                 {result.allNever
                   ? t('choose.resultAllNever')
                   : result.recommended
                     ? t('choose.resultRecommended', { skill: result.recommended })
                     : t('choose.resultTie')}
               </h2>
-              <p className="mt-2 text-base leading-7 text-[#3C5A4B]">
+              <p className="mt-2 text-base leading-7 text-[#565C7E]">
                 {result.allNever
                   ? t('choose.allNeverHelp')
                   : result.recommended
@@ -268,18 +268,18 @@ function ChooseSkill() {
                         <span
                           className={
                             highlighted
-                              ? 'font-semibold text-[#18392B]'
-                              : 'font-medium text-[#3C5A4B]'
+                              ? 'font-semibold text-[#2B2F45]'
+                              : 'font-medium text-[#565C7E]'
                           }
                         >
                           {skill}
                         </span>
-                        <span className="text-[#5E7A6B]">
+                        <span className="text-[#565C7E]">
                           {score} / {result.maxScore}
                         </span>
                       </div>
                       <div
-                        className="mt-1.5 h-2.5 overflow-hidden rounded-full bg-[#E3EEE6]"
+                        className="mt-1.5 h-2.5 overflow-hidden rounded-full bg-[#C9D4E8]"
                         role="progressbar"
                         aria-label={t('choose.ariaScore', { skill })}
                         aria-valuemin={0}
@@ -288,7 +288,7 @@ function ChooseSkill() {
                       >
                         <div
                           className={`h-full rounded-full ${
-                            highlighted ? 'bg-[#2E7D5B]' : 'bg-[#8FC9AA]'
+                            highlighted ? 'bg-[#5B4BCF]' : 'bg-[#8FC9AA]'
                           }`}
                           style={{ width: `${percent}%` }}
                         />
@@ -300,20 +300,20 @@ function ChooseSkill() {
 
               {!result.allNever && (
                 <div className="mt-5">
-                  <p className="text-sm font-medium text-[#3C5A4B]">
+                  <p className="text-sm font-medium text-[#565C7E]">
                     {result.recommended ? t('choose.whichAnswers') : t('choose.whichAnswersTie')}
                   </p>
                   <div className="mt-2 space-y-3">
                     {(result.recommended ? [result.recommended] : result.tied).map((skill) => (
                       <div
                         key={skill}
-                        className="rounded-xl border border-[#DCE9DF] bg-[#F8FBF8] p-3"
+                        className="rounded-xl border border-[#B9C3D8] bg-[#F4F7FD] p-3"
                       >
                         {!result.recommended && (
-                          <p className="text-sm font-semibold text-[#18392B]">{skill}</p>
+                          <p className="text-sm font-semibold text-[#2B2F45]">{skill}</p>
                         )}
                         <ul
-                          className={`space-y-1.5 text-sm text-[#3C5A4B] ${
+                          className={`space-y-1.5 text-sm text-[#565C7E] ${
                             !result.recommended ? 'mt-1.5' : ''
                           }`}
                         >
@@ -323,7 +323,7 @@ function ChooseSkill() {
                               className="flex items-start justify-between gap-3"
                             >
                               <span>{t(answer.text)}</span>
-                              <span className="shrink-0 font-semibold text-[#18392B]">
+                              <span className="shrink-0 font-semibold text-[#2B2F45]">
                                 {t(answer.label)}
                               </span>
                             </li>
@@ -336,14 +336,14 @@ function ChooseSkill() {
               )}
 
               {result.allNever && (
-                <p className="mt-5 rounded-xl border border-[#DCE9DF] bg-[#F8FBF8] p-3 text-sm leading-6 text-[#3C5A4B]">
+                <p className="mt-5 rounded-xl border border-[#B9C3D8] bg-[#F4F7FD] p-3 text-sm leading-6 text-[#565C7E]">
                   {t('choose.allNeverCount', { count: QUIZ_QUESTIONS.length })}
                 </p>
               )}
 
               {!result.recommended && (
                 <div className="mt-5">
-                  <p className="text-sm font-medium text-[#3C5A4B]">
+                  <p className="text-sm font-medium text-[#565C7E]">
                     {result.allNever ? t('choose.pickAny') : t('choose.pickTied')}
                   </p>
                   <div className="mt-2 grid grid-cols-1 gap-2 sm:grid-cols-3">
@@ -357,8 +357,8 @@ function ChooseSkill() {
                           onClick={() => setSelectedSkill(skill)}
                           className={
                             active
-                              ? 'rounded-xl border border-[#2E7D5B] bg-[#EAF3ED] px-3 py-2.5 text-sm font-semibold text-[#18392B]'
-                              : 'rounded-xl border border-[#CFE0D5] bg-white px-3 py-2.5 text-sm font-semibold text-[#18392B] transition hover:border-[#2E7D5B] hover:bg-[#F1F8F3]'
+                              ? 'rounded-xl border border-[#5B4BCF] bg-[#F4F7FD] px-3 py-2.5 text-sm font-semibold text-[#2B2F45]'
+                              : 'rounded-xl border border-[#B9C3D8] bg-[#DCE3F0] px-3 py-2.5 text-sm font-semibold text-[#2B2F45] transition hover:border-[#5B4BCF] hover:bg-[#F4F7FD]'
                           }
                         >
                           {skill}
@@ -367,7 +367,7 @@ function ChooseSkill() {
                     })}
                   </div>
                   {chosenSkill && (
-                    <p className="mt-2 text-sm text-[#5E7A6B]">{t(skillDescription(chosenSkill))}</p>
+                    <p className="mt-2 text-sm text-[#565C7E]">{t(skillDescription(chosenSkill))}</p>
                   )}
                 </div>
               )}
@@ -376,20 +376,20 @@ function ChooseSkill() {
                 type="button"
                 disabled={!chosenSkill}
                 onClick={() => chosenSkill && navigate(`/before-test/${chosenSkill}`)}
-                className="mt-5 w-full rounded-xl bg-[#2E7D5B] px-4 py-4 text-lg font-semibold text-white transition hover:bg-[#25684B] disabled:cursor-not-allowed disabled:opacity-40"
+                className="mt-5 w-full rounded-xl bg-[#5B4BCF] px-4 py-4 text-lg font-semibold text-white transition hover:bg-[#4A3CB8] disabled:cursor-not-allowed disabled:opacity-40"
               >
                 {t('choose.startWith')}
               </button>
               <button
                 type="button"
                 onClick={backToList}
-                className="mt-3 w-full rounded-xl border border-[#CFE0D5] bg-white px-4 py-3 text-sm font-semibold text-[#18392B] transition hover:border-[#2E7D5B] hover:bg-[#F1F8F3]"
+                className="mt-3 w-full rounded-xl border border-[#B9C3D8] bg-[#DCE3F0] px-4 py-3 text-sm font-semibold text-[#2B2F45] transition hover:border-[#5B4BCF] hover:bg-[#F4F7FD]"
               >
                 {t('choose.chooseAnother')}
               </button>
             </div>
           ) : (
-            <p className="mt-8 text-sm text-[#5E7A6B]">{t('choose.loading')}</p>
+            <p className="mt-8 text-sm text-[#565C7E]">{t('choose.loading')}</p>
           )}
         </section>
       </div>
