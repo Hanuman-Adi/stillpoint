@@ -86,10 +86,10 @@ export const en = {
   'research.colour-focus.0': 'Colour Focus is based on the Stroop task (J. R. Stroop, 1935).',
   'research.colour-focus.1':
     'In the game, you name the ink colour of a word while ignoring what the word says.',
-  'research.pattern-recall.title': 'Pattern Recall',
-  'research.pattern-recall.0': 'Pattern Recall is similar to the Corsi block memory task.',
+  'research.pattern-recall.title': 'Mirror Path',
+  'research.pattern-recall.0': 'Mirror Path trains visuospatial working memory and mental rotation.',
   'research.pattern-recall.1':
-    'You watch a sequence of tiles flash, then tap the tiles in the same order.',
+    'You remember the mirrors on the grid, then trace where a ray of light exits after bouncing off them.',
   'research.calm-math.title': 'Calm Math Sprint',
   'research.calm-math.0': 'Calm Math Sprint is mental arithmetic practice.',
   'research.calm-math.1': 'You solve short sums and choose the answer that fits.',
@@ -253,7 +253,7 @@ export const en = {
   'game.brief.colour-focus': 'Name the ink colour, not the word.',
   'game.brief.tower-streams': 'Guide your troops across small islands.',
   'game.brief.calm-math': 'Steady sums at your own pace.',
-  'game.brief.pattern-recall': 'Watch the pattern, then tap it back.',
+  'game.brief.pattern-recall': 'Remember the mirrors, then trace the exit dot.',
   'guide.dashboard': 'View dashboard (streaks & badges)',
 
   // Streak card
@@ -285,7 +285,7 @@ export const en = {
   'guide.tip.calm-math':
     'Take one step at a time: three correct in a row moves you up, and the timer is easier when you do not rush.',
   'guide.tip.pattern-recall':
-    'Watch each tile flash in order and silently name its position before you tap the pattern back.',
+    'Picture where each / and \\ mirror sits before they hide, then follow the beam one bounce at a time.',
   'guide.tip.tower-streams':
     'Capture nearby towers first so your troops travel a short, safe path.',
   'guide.tip.Focus': 'Do one thing at a time and let distractions wait.',
@@ -302,12 +302,12 @@ export const en = {
   'challenge.reason.Calm':
     'You feel calm — a steady mind is a good time to sharpen your focus with Colour Focus.',
   'challenge.reason.Okay':
-    'Feeling okay? A short memory warm-up with Pattern Recall can gently lift your concentration.',
+    'Feeling okay? A short memory warm-up with Mirror Path can gently lift your concentration.',
   'challenge.reason.Frustrated':
     'Feeling frustrated? Calm Math Sprint gives you simple, steady sums to settle into a slower rhythm.',
   'challenge.reason.Focus': 'Colour Focus trains Focus, the skill you chose.',
   'challenge.reason.Patience': 'Calm Math Sprint trains Patience, the skill you chose.',
-  'challenge.reason.Memory': 'Pattern Recall trains Memory, the skill you chose.',
+  'challenge.reason.Memory': 'Mirror Path trains Memory, the skill you chose.',
   'challenge.reason.default': 'A short focus game is a gentle way to begin today.',
   'challenge.fallbackGame': 'your game',
 
@@ -357,7 +357,7 @@ export const en = {
   'games.colour-focus.label': 'Play Colour Focus (Focus)',
   'games.tower-streams.label': 'Play Tower Streams (Focus)',
   'games.calm-math.label': 'Start Calm Math Sprint (Patience)',
-  'games.pattern-recall.label': 'Play Pattern Recall (Memory)',
+  'games.pattern-recall.label': 'Play Mirror Path (Memory)',
 
   // How to play (each game opens with these 3 steps)
   'how.title': 'How to play',
@@ -367,9 +367,9 @@ export const en = {
   'calmMath.how.1': 'Read the sum at the top.',
   'calmMath.how.2': 'Tap the right answer before the timer ends.',
   'calmMath.how.3': 'Three correct in a row moves you up a level.',
-  'pattern.how.1': 'Watch the tiles flash in order.',
-  'pattern.how.2': 'Tap the tiles in the same order.',
-  'pattern.how.3': 'Each round adds one more tile.',
+  'pattern.how.1': 'Remember where the / and \\ mirrors sit.',
+  'pattern.how.2': 'When they hide, follow the entry arrow through the mirrors.',
+  'pattern.how.3': 'Tap the numbered dot where the path exits.',
   'tower.how.1': 'Drag from your teal tower to another tower to draw a path.',
   'tower.how.2': 'Your troops flow along the paths on their own.',
   'tower.how.3': 'Swipe across a path to cut it.',
@@ -385,7 +385,7 @@ export const en = {
     'Three correct in a row moves you up. Two wrong in a row offers a slow breath.',
   'game.complete.calm-math': 'Calm Math Sprint complete',
   'game.complete.colour-focus': 'Colour Focus complete',
-  'game.complete.pattern-recall': 'Pattern Recall complete',
+  'game.complete.pattern-recall': 'Mirror Path complete',
 
   // Calm Math Sprint
   'calmMath.intro.title': 'Ten quick sums',
@@ -424,29 +424,29 @@ export const en = {
   'colour.name.teal': 'Teal',
   'colour.name.pink': 'Pink',
 
-  // Pattern Recall
-  'pattern.howToTitle': 'How to play',
-  'pattern.howTo.1': 'Watch the 3×3 tiles flash in a pattern.',
-  'pattern.howTo.2': 'Tap the tiles in the same order.',
+  // Mirror Path
+  'pattern.howToTitle': 'Remember the mirrors and trace the beam',
+  'pattern.howTo.1': 'Remember where the / and \\ mirrors sit.',
+  'pattern.howTo.2': 'Follow the entry arrow in your mind.',
   'pattern.howTo.3':
-    'A session has 8 rounds. Three wins in a row makes the pattern longer.',
+    '8 rounds. Two right in a row moves up a level; two wrong offers a breathing pause and steps down.',
   'pattern.howTo.4':
     'If a breathing pause is offered, take a slow breath or skip it.',
   'pattern.ready': 'Ready',
   'pattern.startCountdown': 'Start game ({seconds}s)',
   'pattern.readyText': "You're ready when you are.",
   'pattern.countdownText': 'Read through the steps while the countdown finishes.',
-  'pattern.kind.high': 'Beautiful focus! You stayed steady and finished strong.',
-  'pattern.kind.mid': 'Lovely effort. Every round is building your focus.',
+  'pattern.kind.high': 'Beautiful focus! You stayed steady and traced the light well.',
+  'pattern.kind.mid': 'Lovely effort. Every round is building your memory.',
   'pattern.kind.low': 'You showed up and kept going. That is what matters most.',
-  'pattern.watch': 'Watch the pattern...',
-  'pattern.yourTurn': 'Your turn — repeat the pattern.',
-  'pattern.gotIt': 'Nice! You got it.',
-  'pattern.notQuite': "Not quite — that's okay.",
-  'pattern.watchAll': 'Watch all the tiles before tapping.',
-  'pattern.tapCount': 'Tap {count} tiles in the same order.',
-  'pattern.takeTime': 'Take your time.',
-  'pattern.tile': 'Tile {number}',
+  'pattern.watch': 'Remember the mirrors ({seconds}s)...',
+  'pattern.yourTurn': 'Entry {entry} — tap the exit dot.',
+  'pattern.gotIt': 'Nice! It exited at {exit}.',
+  'pattern.notQuite': 'It exited at {exit} — watch the path.',
+  'pattern.watchAll': 'Look closely before the mirrors hide.',
+  'pattern.tapCount': 'Follow the beam off the hidden mirrors and tap a dot.',
+  'pattern.takeTime': 'Watching the path...',
+  'pattern.tile': 'Exit dot {number}',
 
   // Dashboard
   'dash.eyebrow': 'Your dashboard',
@@ -623,7 +623,7 @@ export const mr = {
   'guide.tip.calm-math':
     'एका वेळी एकच पाऊल टाका: सलग तीन बरोबर उत्तरं तुम्हाला पुढच्या लेव्हलवर नेतात, आणि घाई न केली तर वेळ संपण्याआधी उत्तर सुटतं.',
   'guide.tip.pattern-recall':
-    'प्रत्येक चौकोन क्रमाने कसा चमकतो ते पहा, आणि परत टॅप करण्याआधी मनात त्याची जागा सांगा.',
+    'आरसे लपण्याआधी प्रत्येक / आणि \\ आरशाची जागा लक्षात ठेवा, मग किरणाचा प्रवास एका वेळी एक वळण घेत करा.',
   'guide.tip.tower-streams':
     'आधी जवळचे बुरुज काबीज करा, म्हणजे तुमच्या सैनिकांना छोटा आणि सुरक्षित रस्ता मिळेल.',
   'guide.tip.Focus': 'एका वेळी एकच काम करा आणि लक्ष विचलित करणाऱ्या गोष्टी थांबू द्या.',
@@ -638,13 +638,13 @@ export const mr = {
   'challenge.reason.Calm':
     'तुम्हाला शांत वाटतंय — स्थिर मनाने Colour Focus खेळून लक्ष तेज करण्यासाठी ही चांगली वेळ आहे.',
   'challenge.reason.Okay':
-    'ठीक वाटतंय? Pattern Recall मधला छोटा आठवणीचा सराव तुमचं लक्ष हळूहळू सुधारेल.',
+    'ठीक वाटतंय? Mirror Path मधला छोटा आठवणीचा सराव तुमचं लक्ष हळूहळू सुधारेल.',
   'challenge.reason.Frustrated':
     'चिडलेलं वाटतंय? Calm Math Sprint मधली सोपी, स्थिर बेरजा तुम्हाला हळू लयीत आणतील.',
   'challenge.reason.Focus': 'Colour Focus तुम्ही निवडलेलं Focus कौशल्य सराव करतं.',
   'challenge.reason.Patience':
     'Calm Math Sprint तुम्ही निवडलेलं Patience कौशल्य सराव करतं.',
-  'challenge.reason.Memory': 'Pattern Recall तुम्ही निवडलेलं Memory कौशल्य सराव करतं.',
+  'challenge.reason.Memory': 'Mirror Path तुम्ही निवडलेलं Memory कौशल्य सराव करतं.',
   'challenge.reason.default': 'आजची सुरुवात एका छोट्या फोकस खेळाने हळूवारपणे होऊ शकते.',
   'challenge.fallbackGame': 'तुमचा खेळ',
 
@@ -692,11 +692,11 @@ export const mr = {
   'game.brief.colour-focus': 'शब्द नाही, शाईचा रंग सांगा.',
   'game.brief.tower-streams': 'छोट्या बेटांवर आपल्या सैनिकांना मार्ग दाखवा.',
   'game.brief.calm-math': 'आपल्या लयीत, स्थिर बेरजा.',
-  'game.brief.pattern-recall': 'नमुना पहा, मग तोच क्रम पुन्हा टॅप करा.',
+  'game.brief.pattern-recall': 'आरसे लक्षात ठेवा, मग बाहेर पडणारा बिंदू निवडा.',
   'games.colour-focus.label': 'Colour Focus खेळा (Focus)',
   'games.tower-streams.label': 'Tower Streams खेळा (Focus)',
   'games.calm-math.label': 'Calm Math Sprint सुरू करा (Patience)',
-  'games.pattern-recall.label': 'Pattern Recall खेळा (Memory)',
+  'games.pattern-recall.label': 'Mirror Path खेळा (Memory)',
 
   // How to play
   'how.title': 'कसं खेळायचं',
@@ -706,9 +706,9 @@ export const mr = {
   'calmMath.how.1': 'वरची बेरीज वाचा.',
   'calmMath.how.2': 'वेळ संपण्याआधी बरोबर उत्तर टॅप करा.',
   'calmMath.how.3': 'सलग तीन बरोबर उत्तरं तुम्हाला पुढच्या लेव्हलवर नेतात.',
-  'pattern.how.1': 'चौकोन क्रमाने चमकताना पहा.',
-  'pattern.how.2': 'त्याच क्रमाने चौकोन टॅप करा.',
-  'pattern.how.3': 'प्रत्येक फेरीत एक चौकोन वाढतो.',
+  'pattern.how.1': '/ आणि \\ आरसे कुठे आहेत ते लक्षात ठेवा.',
+  'pattern.how.2': 'आरसे लपल्यावर प्रवेश बाणापासून मनात मार्ग शोधा.',
+  'pattern.how.3': 'किरण जिथून बाहेर पडतो त्या क्रमांकाचा बिंदू टॅप करा.',
   'tower.how.1': 'आपल्या teal बुरुजापासून दुसऱ्या बुरुजाकडे ओढून रस्ता काढा.',
   'tower.how.2': 'तुमचे सैनिक आपोआप रस्त्यांवरून जातात.',
   'tower.how.3': 'रस्ता कापण्यासाठी त्यावरून स्वाइप करा.',
@@ -723,7 +723,7 @@ export const mr = {
     'सलग तीन बरोबर उत्तरं तुम्हाला पुढच्या लेव्हलवर नेतात. सलग दोन चुका झाल्या की हळू श्वास घ्यायला सांगितलं जातं.',
   'game.complete.calm-math': 'Calm Math Sprint पूर्ण झालं.',
   'game.complete.colour-focus': 'Colour Focus पूर्ण झालं.',
-  'game.complete.pattern-recall': 'Pattern Recall पूर्ण झालं.',
+  'game.complete.pattern-recall': 'Mirror Path पूर्ण झालं.',
 
   // Calm Math Sprint
   'calmMath.intro.1': '10 प्रश्न, प्रत्येकाला 4 पर्याय, आणि प्रत्येक प्रश्नासाठी 15 सेकंद.',
@@ -761,28 +761,28 @@ export const mr = {
   'colour.name.teal': 'हिरवट निळा',
   'colour.name.pink': 'गुलाबी',
 
-  // Pattern Recall
-  'pattern.howToTitle': 'कसं खेळायचं',
-  'pattern.howTo.1': '3×3 चौकोन क्रमाने चमकताना पहा.',
-  'pattern.howTo.2': 'त्या चौकोनांना त्याच क्रमाने टॅप करा.',
+  // Mirror Path
+  'pattern.howToTitle': 'आरसे लक्षात ठेवा आणि किरणाचा मार्ग शोधा',
+  'pattern.howTo.1': '/ आणि \\ आरसे कुठे आहेत ते लक्षात ठेवा.',
+  'pattern.howTo.2': 'प्रवेश बाणापासून मनात मार्ग शोधा.',
   'pattern.howTo.3':
-    'एका सेशनमध्ये 8 फेऱ्या असतात. सलग तीन जिंकल्यावर नमुना मोठा होतो.',
+    '8 फेऱ्या. सलग दोन बरोबर उत्तरं आल्यावर लेव्हल वाढते; सलग दोन चुका झाल्यावर श्वासाची विश्रांती मिळते आणि लेव्हल कमी होते.',
   'pattern.howTo.4':
     'श्वासाची विश्रांती सुचवली गेली तर हळू श्वास घ्या किंवा ती वगळा.',
   'pattern.ready': 'तयार',
   'pattern.readyText': 'तुम्ही तयार असाल तेव्हा सुरू करा.',
   'pattern.countdownText': 'उलटी गिनती संपेपर्यंत पायऱ्या वाचून घ्या.',
-  'pattern.kind.high': 'छान लक्ष! तुम्ही स्थिर राहिलात आणि शेवटपर्यंत चांगलं खेळलात.',
-  'pattern.kind.mid': 'छान प्रयत्न. प्रत्येक फेरी तुमचं लक्ष वाढवतेय.',
+  'pattern.kind.high': 'छान लक्ष! तुम्ही स्थिर राहिलात आणि मार्ग अचूक शोधला.',
+  'pattern.kind.mid': 'छान प्रयत्न. प्रत्येक फेरी तुमची स्मरणशक्ती वाढवतेय.',
   'pattern.kind.low': 'तुम्ही आलात आणि खेळत राहिलात. हेच सर्वात महत्त्वाचं आहे.',
-  'pattern.watch': 'नमुना पहा...',
-  'pattern.yourTurn': 'आता तुमची पाळी — तोच नमुना पुन्हा करा.',
-  'pattern.gotIt': 'छान! बरोबर केलं.',
-  'pattern.notQuite': 'जरा चुकलं — काही हरकत नाही.',
-  'pattern.watchAll': 'टॅप करण्याआधी सगळे चौकोन पहा.',
-  'pattern.tapCount': 'त्याच क्रमाने {count} चौकोन टॅप करा.',
-  'pattern.takeTime': 'आरामात वेळ घ्या.',
-  'pattern.tile': 'चौकोन {number}',
+  'pattern.watch': 'आरसे लक्षात ठेवा ({seconds} सेकंद)...',
+  'pattern.yourTurn': 'प्रवेश {entry} — बाहेर पडणारा बिंदू टॅप करा.',
+  'pattern.gotIt': 'छान! किरण {exit} मधून बाहेर पडला.',
+  'pattern.notQuite': 'किरण {exit} मधून बाहेर पडला — मार्ग पहा.',
+  'pattern.watchAll': 'आरसे लपण्याआधी नीट पाहून घ्या.',
+  'pattern.tapCount': 'लपलेल्या आरशांवरून किरणाचा मार्ग शोधा आणि बिंदू टॅप करा.',
+  'pattern.takeTime': 'मार्ग दाखवत आहोत...',
+  'pattern.tile': 'बिंदू {number}',
 
   // Dashboard hints and instructions
   'dash.noGamesTrend': 'अजून एकही खेळ नाही — कल पाहण्यासाठी एक खेळ खेळा.',

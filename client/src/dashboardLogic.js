@@ -140,7 +140,7 @@ export function badges(sessions, afterAssessment, today) {
 
 const GAME_LABELS = {
   'calm-math': 'Calm Math Sprint',
-  'pattern-recall': 'Pattern Recall',
+  'pattern-recall': 'Mirror Path',
   'colour-focus': 'Colour Focus',
   'tower-streams': 'Tower Streams',
 }

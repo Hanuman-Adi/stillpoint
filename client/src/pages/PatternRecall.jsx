@@ -1,95 +1,39 @@
-import { useEffect, useReducer, useRef, useState } from 'react'
+import { useEffect, useMemo, useReducer, useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { clearToken } from '../api'
-import { AreaBand, CornerAccent } from '../components/Accents'
 import AppHeader from '../components/AppHeader'
 import BreathingPause from '../components/BreathingPause'
 import { PatternRecallDemo } from '../components/GameDemos'
+import HowToPlay from '../components/HowToPlay'
 import PixelSparkle from '../components/PixelSparkle'
 import ReflectionQuestion from '../components/ReflectionQuestion'
 import { saveGameResult } from '../gameSessions'
 import {
   BREATH_SECONDS,
-  createSequence,
+  createPuzzle,
   GAME_ID,
-  initialPatternRecallState,
-  INTRO_SECONDS,
-  patternRecallReducer,
+  getSideDots,
+  initialMirrorPathState,
+  mirrorPathReducer,
   START_LEVEL,
   TOTAL_ROUNDS,
-} from '../games/patternRecallLogic'
+} from '../games/mirrorPathLogic'
 import { useLanguage } from '../LanguageContext'
 
-const FLASH_MS = 500
-const GAP_MS = 220
-const FEEDBACK_MS = 900
+const FEEDBACK_MS = 2000
+const MARGIN = 1
 
-function HowToPlay({ onStart, paused }) {
-  const { t } = useLanguage()
-  const [secondsLeft, setSecondsLeft] = useState(INTRO_SECONDS)
-
-  useEffect(() => {
-    if (paused || secondsLeft <= 0) return
-    const timer = setTimeout(() => setSecondsLeft((current) => current - 1), 1000)
-    return () => clearTimeout(timer)
-  }, [secondsLeft, paused])
-
-  const ready = secondsLeft <= 0
-  const progress = ((INTRO_SECONDS - secondsLeft) / INTRO_SECONDS) * 100
-
-  return (
-    <section className="np-card relative mt-8 p-6 text-left sm:p-8">
-      <AreaBand variant="memory" />
-      <CornerAccent variant="memory" />
-
-      <div className="flex items-center justify-between gap-3">
-        <p className="px-font text-[10px] text-[#1F8A64]">Pattern Recall</p>
-        <span className="rounded-full border border-[#B9C3D8] bg-[#F4F7FD] px-3 py-1 text-sm text-[#565C7E]">
-          {ready ? t('pattern.ready') : `${secondsLeft}s`}
-        </span>
-      </div>
-
-      <h1 className="mt-2 text-3xl font-semibold text-[#2B2F45]">{t('how.title')}</h1>
-      <p className="mt-1 text-base leading-7 text-[#565C7E]">{t('pattern.howToTitle')}</p>
-
-      <ol className="mt-5 space-y-4">
-        {['pattern.how.1', 'pattern.how.2', 'pattern.how.3'].map((key, index) => (
-          <li key={key} className="flex items-start gap-3">
-            <span
-              className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-base font-bold text-white"
-              style={{ backgroundColor: '#1F8A64' }}
-              aria-hidden="true"
-            >
-              {index + 1}
-            </span>
-            <span className="pt-0.5 text-base leading-7 text-[#565C7E]">{t(key)}</span>
-          </li>
-        ))}
-      </ol>
-
-      <PatternRecallDemo />
-
-      <div className="mt-6 h-2 overflow-hidden rounded-full bg-[#C9D4E8]">
-        <div
-          className="h-full rounded-full bg-[#5B4BCF] transition-all duration-1000"
-          style={{ width: `${progress}%` }}
-        />
-      </div>
-
-      <button
-        type="button"
-        disabled={!ready}
-        onClick={onStart}
-        className="np-btn np-btn-primary mt-6 w-full px-4 py-4 text-lg disabled:cursor-not-allowed disabled:opacity-40"
-      >
-        {ready ? t('game.start') : t('pattern.startCountdown', { seconds: secondsLeft })}
-      </button>
-      <p className="mt-3 text-center text-sm text-[#8A90AC]">
-        {ready ? t('pattern.readyText') : t('pattern.countdownText')}
-      </p>
-    </section>
-  )
+const RAY_CSS = `
+@keyframes mp-ray-draw {
+  from { stroke-dashoffset: 1; }
+  to { stroke-dashoffset: 0; }
 }
+.mp-ray-animate {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: mp-ray-draw 0.9s ease-out forwards;
+}
+`
 
 function getKindMessage(accuracy, t) {
   if (accuracy >= 75) return t('pattern.kind.high')
@@ -97,12 +41,229 @@ function getKindMessage(accuracy, t) {
   return t('pattern.kind.low')
 }
 
+function getDotCenter(dot, size) {
+  if (dot.side === 'top') return { x: MARGIN + dot.col + 0.5, y: MARGIN - 0.5 }
+  if (dot.side === 'right') return { x: MARGIN + size + 0.5, y: MARGIN + dot.row + 0.5 }
+  if (dot.side === 'bottom') return { x: MARGIN + dot.col + 0.5, y: MARGIN + size + 0.5 }
+  return { x: MARGIN - 0.5, y: MARGIN + dot.row + 0.5 }
+}
+
+function getEntryArrowPoints(dot, size) {
+  let x = MARGIN + dot.col + 0.5
+  let y = MARGIN + dot.row + 0.5
+  if (dot.side === 'top') y = MARGIN - 0.06
+  if (dot.side === 'right') x = MARGIN + size + 0.06
+  if (dot.side === 'bottom') y = MARGIN + size + 0.06
+  if (dot.side === 'left') x = MARGIN - 0.06
+
+  const tipX = x + dot.dc * 0.28
+  const tipY = y + dot.dr * 0.28
+  const perpX = -dot.dr
+  const perpY = dot.dc
+  const backX = x + dot.dc * 0.04
+  const backY = y + dot.dr * 0.04
+
+  const p1 = `${tipX},${tipY}`
+  const p2 = `${backX + perpX * 0.14},${backY + perpY * 0.14}`
+  const p3 = `${backX - perpX * 0.14},${backY - perpY * 0.14}`
+  return `${p1} ${p2} ${p3}`
+}
+
+function MirrorPathBoard({ puzzle, phase, selectedDot, paused, onSelectDot, t }) {
+  const { size, mirrors, entryId, exitId, path } = puzzle
+  const viewSize = size + MARGIN * 2
+  const dots = useMemo(() => getSideDots(size), [size])
+  const showMirrors = phase === 'showing' || phase === 'feedback'
+  const showEntry = phase === 'input' || phase === 'feedback'
+  const entryDot = dots.find((dot) => dot.id === entryId)
+
+  const rayPoints = useMemo(() => {
+    if (!path || path.length === 0) return ''
+    return path.map((pt) => `${MARGIN + pt.x},${MARGIN + pt.y}`).join(' ')
+  }, [path])
+
+  return (
+    <div className="np-inset mx-auto mt-4 w-full max-w-[360px] p-3 sm:max-w-[400px] sm:p-4">
+      <style>{RAY_CSS}</style>
+      <svg
+        viewBox={`0 0 ${viewSize} ${viewSize}`}
+        className="h-auto w-full select-none"
+        role="img"
+        aria-label={`Mirror Path ${size}x${size}`}
+      >
+        {/* Grid background */}
+        <rect
+          x={MARGIN}
+          y={MARGIN}
+          width={size}
+          height={size}
+          rx={0.14}
+          fill="#F4F7FD"
+          stroke="#9DAAC4"
+          strokeWidth={0.05}
+        />
+
+        {/* Grid lines */}
+        {Array.from({ length: size - 1 }, (_, i) => (
+          <g key={`grid-${i}`}>
+            <line
+              x1={MARGIN}
+              y1={MARGIN + i + 1}
+              x2={MARGIN + size}
+              y2={MARGIN + i + 1}
+              stroke="#D3DCEB"
+              strokeWidth={0.03}
+            />
+            <line
+              x1={MARGIN + i + 1}
+              y1={MARGIN}
+              x2={MARGIN + i + 1}
+              y2={MARGIN + size}
+              stroke="#D3DCEB"
+              strokeWidth={0.03}
+            />
+          </g>
+        ))}
+
+        {/* Mirrors (shown during memorize & reveal) */}
+        {showMirrors &&
+          mirrors.map((mirror) => {
+            const cx = MARGIN + mirror.col + 0.5
+            const cy = MARGIN + mirror.row + 0.5
+            const pad = 0.28
+            const x1 = cx - pad
+            const y1 = mirror.type === '/' ? cy + pad : cy - pad
+            const x2 = cx + pad
+            const y2 = mirror.type === '/' ? cy - pad : cy + pad
+            const isHit =
+              phase === 'feedback' &&
+              puzzle.hitCells.some((cell) => cell.row === mirror.row && cell.col === mirror.col)
+
+            return (
+              <g key={`${mirror.row}-${mirror.col}`}>
+                <line
+                  x1={x1}
+                  y1={y1}
+                  x2={x2}
+                  y2={y2}
+                  stroke={isHit ? '#1F8A64' : '#2B2F45'}
+                  strokeWidth={isHit ? 0.13 : 0.11}
+                  strokeLinecap="round"
+                />
+                <line
+                  x1={x1}
+                  y1={y1}
+                  x2={x2}
+                  y2={y2}
+                  stroke={isHit ? '#B8E8D5' : '#9FD1FF'}
+                  strokeWidth={0.035}
+                  strokeLinecap="round"
+                />
+              </g>
+            )
+          })}
+
+        {/* Animated ray path during reveal */}
+        {phase === 'feedback' && rayPoints && (
+          <polyline
+            key={`ray-${entryId}-${exitId}`}
+            points={rayPoints}
+            pathLength="1"
+            fill="none"
+            stroke="#5B4BCF"
+            strokeWidth={0.09}
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            className="mp-ray-animate"
+            style={{ animationPlayState: paused ? 'paused' : undefined }}
+          />
+        )}
+
+        {/* Entry arrow */}
+        {showEntry && entryDot && (
+          <polygon points={getEntryArrowPoints(entryDot, size)} fill="#5B4BCF" />
+        )}
+
+        {/* Numbered side dots */}
+        {dots.map((dot) => {
+          const { x, y } = getDotCenter(dot, size)
+          const isEntry = showEntry && dot.id === entryId
+          const isExit = phase === 'feedback' && dot.id === exitId
+          const isSelectedWrong = phase === 'feedback' && dot.id === selectedDot && dot.id !== exitId
+          const interactive = phase === 'input'
+
+          let fill = '#DCE3F0'
+          let stroke = '#8A90AC'
+          let textFill = '#2B2F45'
+
+          if (isEntry) {
+            fill = '#5B4BCF'
+            stroke = '#4A3CB8'
+            textFill = '#FFFFFF'
+          } else if (isExit) {
+            fill = '#1F8A64'
+            stroke = '#166B4D'
+            textFill = '#FFFFFF'
+          } else if (isSelectedWrong) {
+            fill = '#C66A6A'
+            stroke = '#8B2E2E'
+            textFill = '#FFFFFF'
+          }
+
+          return (
+            <g
+              key={dot.id}
+              data-dot={dot.id}
+              role={interactive ? 'button' : undefined}
+              tabIndex={interactive ? 0 : undefined}
+              aria-label={interactive ? t('pattern.tile', { number: dot.id }) : undefined}
+              style={{ cursor: interactive ? 'pointer' : 'default' }}
+              onClick={interactive ? () => onSelectDot(dot.id) : undefined}
+              onKeyDown={
+                interactive
+                  ? (event) => {
+                      if (event.key === 'Enter' || event.key === ' ') {
+                        event.preventDefault()
+                        onSelectDot(dot.id)
+                      }
+                    }
+                  : undefined
+              }
+            >
+              <circle
+                cx={x}
+                cy={y}
+                r={0.34}
+                fill={fill}
+                stroke={stroke}
+                strokeWidth={interactive ? 0.045 : 0.04}
+              />
+              <text
+                x={x}
+                y={y + 0.09}
+                textAnchor="middle"
+                fontSize={0.28}
+                fontWeight="700"
+                fill={textFill}
+              >
+                {dot.id}
+              </text>
+            </g>
+          )
+        })}
+      </svg>
+    </div>
+  )
+}
+
 function ResultScreen({ state, saveStatus, onRetry, sessionId }) {
   const { t } = useLanguage()
 
   return (
     <section className="np-card mt-8 p-6 text-center sm:p-8">
-      <p className="flex items-center justify-center gap-2 text-sm font-semibold text-[#5B4BCF]"><PixelSparkle className="h-5 w-5" /> {t('game.complete.pattern-recall')}</p>
+      <p className="flex items-center justify-center gap-2 text-sm font-semibold text-[#5B4BCF]">
+        <PixelSparkle className="h-5 w-5" /> {t('game.complete.pattern-recall')}
+      </p>
       <h1 className="mt-2 text-3xl font-semibold text-[#2B2F45]">{t('game.result.title')}</h1>
       <p className="mt-3 text-base leading-7 text-[#565C7E]">
         {getKindMessage(state.accuracy, t)}
@@ -159,51 +320,49 @@ function ResultScreen({ state, saveStatus, onRetry, sessionId }) {
 function PatternRecall() {
   const navigate = useNavigate()
   const { t } = useLanguage()
-  const [state, dispatch] = useReducer(patternRecallReducer, initialPatternRecallState)
+  const [state, dispatch] = useReducer(mirrorPathReducer, initialMirrorPathState)
   const [saveStatus, setSaveStatus] = useState('idle')
   const [sessionId, setSessionId] = useState(null)
   const [infoOpen, setInfoOpen] = useState(false)
+  const [showLeftMs, setShowLeftMs] = useState(0)
   const savedRef = useRef(false)
 
   useEffect(() => {
-    if (infoOpen || state.phase !== 'showing') return
+    if (state.phase === 'showing' && state.puzzle) {
+      setShowLeftMs(state.puzzle.showMs)
+    }
+  }, [state.phase, state.round, state.puzzle])
 
-    if (state.sequence.length === 0) {
-      dispatch({ type: 'LOAD_SEQUENCE', sequence: createSequence(state.level) })
+  useEffect(() => {
+    if (infoOpen || state.phase !== 'showing' || !state.puzzle) return
+    if (showLeftMs <= 0) {
+      dispatch({ type: 'BEGIN_INPUT' })
       return
     }
-
-    const timers = []
-    const sequence = state.sequence
-    let step = 0
-
-    function showNext() {
-      if (step >= sequence.length) {
-        dispatch({ type: 'BEGIN_INPUT' })
-        return
-      }
-
-      dispatch({ type: 'SET_FLASH_INDEX', index: step })
-      timers.push(
-        setTimeout(() => {
-          dispatch({ type: 'SET_FLASH_INDEX', index: -1 })
-          step += 1
-          timers.push(setTimeout(showNext, GAP_MS))
-        }, FLASH_MS),
-      )
-    }
-
-    showNext()
-    return () => timers.forEach((timer) => clearTimeout(timer))
-  }, [state.phase, state.sequence, state.level, infoOpen])
+    const step = 100
+    const timer = setTimeout(() => {
+      setShowLeftMs((prev) => Math.max(0, prev - step))
+    }, step)
+    return () => clearTimeout(timer)
+  }, [infoOpen, state.phase, state.puzzle, showLeftMs])
 
   useEffect(() => {
     if (infoOpen || state.phase !== 'feedback') return
     const timer = setTimeout(() => {
-      dispatch({ type: 'RESOLVE_ROUND', now: Date.now() })
+      let nextLevel = state.level
+      if (state.feedback === 'correct' && state.winsInRow + 1 === 2) {
+        nextLevel = Math.min(3, state.level + 1)
+      } else if (state.feedback === 'wrong' && state.failsInRow + 1 === 2) {
+        nextLevel = Math.max(1, state.level - 1)
+      }
+      dispatch({
+        type: 'RESOLVE_ROUND',
+        nextPuzzle: createPuzzle(nextLevel),
+        now: Date.now(),
+      })
     }, FEEDBACK_MS)
     return () => clearTimeout(timer)
-  }, [state.phase, state.round, infoOpen])
+  }, [state.phase, state.round, state.feedback, state.level, state.winsInRow, state.failsInRow, infoOpen])
 
   async function saveResult() {
     if (savedRef.current) return
@@ -241,43 +400,32 @@ function PatternRecall() {
   function startGame() {
     dispatch({
       type: 'START_GAME',
-      sequence: createSequence(START_LEVEL),
+      puzzle: createPuzzle(START_LEVEL),
       now: Date.now(),
     })
   }
 
-  function tileClasses(tile) {
-    const base = 'aspect-square rounded-2xl border transition duration-150'
-    const flashing =
-      state.phase === 'showing' &&
-      state.flashIndex >= 0 &&
-      state.sequence[state.flashIndex] === tile
-
-    if (flashing) {
-      return `${base} scale-105 border-[#5B4BCF] bg-[#FFB84D] shadow-[0_0_28px_rgba(91,75,207,0.35)]`
-    }
-
-    if (state.phase === 'feedback' && state.selectedTile === tile) {
-      if (state.feedback === 'wrong') return `${base} border-[#C66A6A] bg-[#F7DADA]`
-      if (state.feedback === 'correct') return `${base} border-[#5B4BCF] bg-[#F4F7FD]`
-    }
-
-    if (state.phase === 'input') {
-      return `${base} cursor-pointer border-[#B9C3D8] bg-[#DCE3F0] hover:border-[#5B4BCF] hover:bg-[#F4F7FD] active:scale-95`
-    }
-
-    return `${base} border-[#B9C3D8] bg-[#DCE3F0]`
-  }
-
   const isPlaying =
-    state.phase === 'showing' || state.phase === 'input' || state.phase === 'feedback'
+    (state.phase === 'showing' || state.phase === 'input' || state.phase === 'feedback') &&
+    state.puzzle !== null
+  const showSecondsLeft = Math.ceil(showLeftMs / 1000)
+  const showProgress = state.puzzle ? ((state.puzzle.showMs - showLeftMs) / state.puzzle.showMs) * 100 : 0
 
   return (
     <main className="min-h-screen bg-[#DCE3F0] px-5 py-8 text-[#2B2F45] sm:py-12">
       <div className="mx-auto w-full max-w-md lg:max-w-2xl">
         <AppHeader researchId="pattern-recall" onInfoOpenChange={setInfoOpen} />
 
-        {state.phase === 'intro' && <HowToPlay onStart={startGame} paused={infoOpen} />}
+        {state.phase === 'intro' && (
+          <HowToPlay
+            area="memory"
+            eyebrow="Mirror Path"
+            titleKey="pattern.howToTitle"
+            stepKeys={['pattern.how.1', 'pattern.how.2', 'pattern.how.3']}
+            demo={<PatternRecallDemo />}
+            onStart={startGame}
+          />
+        )}
 
         {state.phase === 'breathing' && (
           <BreathingPause
@@ -300,7 +448,7 @@ function PatternRecall() {
           <section className="mt-8">
             <div className="flex items-end justify-between gap-4">
               <div>
-                <p className="px-font text-[10px] text-[#5B4BCF]">Pattern Recall</p>
+                <p className="px-font text-[10px] text-[#5B4BCF]">Mirror Path</p>
                 <h1 className="mt-1 text-2xl font-semibold text-[#2B2F45]">
                   {t('common.roundOf', { current: state.round, total: TOTAL_ROUNDS })}
                 </h1>
@@ -325,47 +473,51 @@ function PatternRecall() {
             <div
               role="status"
               aria-live="polite"
-              className="mt-6 flex min-h-12 items-center justify-center text-center"
+              className="mt-5 flex min-h-10 items-center justify-center text-center"
             >
               {state.phase === 'showing' && (
-                <p className="text-lg font-medium text-[#5B4BCF]">{t('pattern.watch')}</p>
+                <p className="text-lg font-medium text-[#5B4BCF]">
+                  {t('pattern.watch', { seconds: showSecondsLeft })}
+                </p>
               )}
               {state.phase === 'input' && (
-                <p className="text-lg font-medium text-[#2B2F45]">{t('pattern.yourTurn')}</p>
+                <p className="text-lg font-medium text-[#2B2F45]">
+                  {t('pattern.yourTurn', { entry: state.puzzle.entryId })}
+                </p>
               )}
               {state.phase === 'feedback' && state.feedback === 'correct' && (
-                <p className="text-lg font-medium text-[#5B4BCF]">{t('pattern.gotIt')}</p>
+                <p className="text-lg font-medium text-[#1F8A64]">
+                  {t('pattern.gotIt', { exit: state.puzzle.exitId })}
+                </p>
               )}
               {state.phase === 'feedback' && state.feedback === 'wrong' && (
-                <p className="text-lg font-medium text-[#8B2E2E]">{t('pattern.notQuite')}</p>
+                <p className="text-lg font-medium text-[#8B2E2E]">
+                  {t('pattern.notQuite', { exit: state.puzzle.exitId })}
+                </p>
               )}
             </div>
 
-            <div className="mx-auto mt-5 grid max-w-xs grid-cols-3 gap-3 sm:max-w-sm">
-              {Array.from({ length: 9 }, (_, tile) => {
-                const flashing =
-                  state.phase === 'showing' &&
-                  state.flashIndex >= 0 &&
-                  state.sequence[state.flashIndex] === tile
+            {state.phase === 'showing' && (
+              <div className="mx-auto mt-2 h-2 max-w-[360px] overflow-hidden rounded-full bg-[#C9D4E8] sm:max-w-[400px]">
+                <div
+                  className="h-full rounded-full bg-[#1F8A64] transition-all duration-100 ease-linear"
+                  style={{ width: `${100 - showProgress}%` }}
+                />
+              </div>
+            )}
 
-                return (
-                  <button
-                    key={tile}
-                    type="button"
-                    aria-label={t('pattern.tile', { number: tile + 1 })}
-                    data-tile={tile}
-                    data-flash={flashing ? 'true' : 'false'}
-                    disabled={state.phase !== 'input'}
-                    onClick={() => dispatch({ type: 'PRESS_TILE', tile })}
-                    className={tileClasses(tile)}
-                  />
-                )
-              })}
-            </div>
+            <MirrorPathBoard
+              puzzle={state.puzzle}
+              phase={state.phase}
+              selectedDot={state.selectedDot}
+              paused={infoOpen}
+              onSelectDot={(dotId) => dispatch({ type: 'SELECT_DOT', dotId })}
+              t={t}
+            />
 
-            <p className="mt-5 text-center text-sm text-[#8A90AC]">
+            <p className="mt-4 text-center text-sm text-[#8A90AC]">
               {state.phase === 'showing' && t('pattern.watchAll')}
-              {state.phase === 'input' && t('pattern.tapCount', { count: state.level })}
+              {state.phase === 'input' && t('pattern.tapCount')}
               {state.phase === 'feedback' && t('pattern.takeTime')}
             </p>
           </section>

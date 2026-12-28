@@ -92,28 +92,19 @@ export function CalmMathDemo() {
   )
 }
 
-/* Pattern Recall: tiles light up in order. */
+/* Mirror Path: a beam enters the grid, bounces off a mirror, and exits. */
 export function PatternRecallDemo() {
-  const lit = [1, 5, 7]
   return (
     <DemoFrame>
-      {Array.from({ length: 9 }, (_, index) => {
-        const col = index % 3
-        const row = Math.floor(index / 3)
-        const order = lit.indexOf(index)
-        return (
-          <rect
-            key={index}
-            x={30 + col * 13}
-            y={8 + row * 15}
-            width="11"
-            height="11"
-            rx="3"
-            fill={order >= 0 ? '#1F8A64' : '#C9D4E8'}
-            className={order === 0 ? 'np-demo-seq-1' : order === 1 ? 'np-demo-seq-2' : order === 2 ? 'np-demo-seq-3' : ''}
-          />
-        )
-      })}
+      <rect x="26" y="8" width="44" height="44" rx="5" fill="#F4F7FD" stroke="#B9C3D8" strokeWidth="1.5" />
+      <line x1="26" y1="22.6" x2="70" y2="22.6" stroke="#DCE3F0" strokeWidth="1" />
+      <line x1="26" y1="37.3" x2="70" y2="37.3" stroke="#DCE3F0" strokeWidth="1" />
+      <line x1="40.6" y1="8" x2="40.6" y2="52" stroke="#DCE3F0" strokeWidth="1" />
+      <line x1="55.3" y1="8" x2="55.3" y2="52" stroke="#DCE3F0" strokeWidth="1" />
+      <path d="M18 30 L48 30 L48 8" fill="none" stroke="#1F8A64" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" strokeDasharray="4 4" className="np-demo-pop" />
+      <line x1="43" y1="35" x2="53" y2="25" stroke="#2B2F45" strokeWidth="3" strokeLinecap="round" />
+      <circle cx="15" cy="30" r="4" fill="#5B4BCF" />
+      <circle cx="48" cy="5" r="4" fill="#1F8A64" className="np-demo-seq-2" />
     </DemoFrame>
   )
 }

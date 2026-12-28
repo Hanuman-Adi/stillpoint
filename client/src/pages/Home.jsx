@@ -38,7 +38,7 @@ const GAME_META = {
   'colour-focus': { name: 'Colour Focus', brief: 'game.brief.colour-focus' },
   'tower-streams': { name: 'Tower Streams', brief: 'game.brief.tower-streams' },
   'calm-math': { name: 'Calm Math Sprint', brief: 'game.brief.calm-math' },
-  'pattern-recall': { name: 'Pattern Recall', brief: 'game.brief.pattern-recall' },
+  'pattern-recall': { name: 'Mirror Path', brief: 'game.brief.pattern-recall' },
 }
 
 /* Small pixel icons for the three skill groups, in the area colour. */

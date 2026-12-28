@@ -23,7 +23,7 @@ const GAME_DETAILS = {
   },
   'pattern-recall': {
     id: 'pattern-recall',
-    name: 'Pattern Recall',
+    name: 'Mirror Path',
     to: '/games/pattern-recall',
     skill: 'Memory',
   },
