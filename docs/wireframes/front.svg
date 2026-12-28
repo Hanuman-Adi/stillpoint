@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 600" role="img" aria-labelledby="title description">
+  <title id="title">Front page layout sketch</title>
+  <desc id="description">A labelled sketch of the Stillpoint front page structure.</desc>
+  <rect width="960" height="600" fill="#f8f5fc"/>
+  <text x="36" y="38" font-family="sans-serif" font-size="18" font-weight="700" fill="#3a2382">LAYOUT SKETCH — FRONT</text>
+  <rect x="36" y="58" width="888" height="58" rx="18" fill="#e4d8ff" stroke="#b9a7e8"/>
+  <text x="58" y="94" font-family="sans-serif" font-size="17" fill="#3a2382">Shared navigation • logo • links</text>
+  <rect x="36" y="142" width="540" height="220" rx="22" fill="#fffdf9" stroke="#d8ccfa"/>
+  <text x="64" y="190" font-family="sans-serif" font-size="17" font-weight="700" fill="#3a2382">Intro and tagline</text>
+  <rect x="64" y="212" width="470" height="54" rx="8" fill="#eee8f2"/>
+  <text x="82" y="246" font-family="sans-serif" font-size="15" fill="#51485f">Short product description</text>
+  <rect x="64" y="290" width="160" height="44" rx="12" fill="#7654db"/>
+  <text x="94" y="318" font-family="sans-serif" font-size="14" fill="#ffffff">Primary action</text>
+  <rect x="596" y="142" width="328" height="220" rx="22" fill="#fffdf9" stroke="#d8ccfa"/>
+  <text x="690" y="255" font-family="sans-serif" font-size="19" font-weight="700" fill="#51485f">Brand illustration</text>
+  <rect x="36" y="388" width="888" height="172" rx="22" fill="#fffdf9" stroke="#d8ccfa"/>
+  <text x="60" y="420" font-family="sans-serif" font-size="16" font-weight="700" fill="#3a2382">Four skill cards</text>
+  <g fill="#f8f5fc" stroke="#d8ccfa">
+    <rect x="60" y="440" width="195" height="92" rx="16"/>
+    <rect x="275" y="440" width="195" height="92" rx="16"/>
+    <rect x="490" y="440" width="195" height="92" rx="16"/>
+    <rect x="705" y="440" width="195" height="92" rx="16"/>
+  </g>
+  <g font-family="sans-serif" font-size="14" fill="#51485f">
+    <text x="108" y="492">Focus</text>
+    <text x="318" y="492">Patience</text>
+    <text x="552" y="492">Memory</text>
+    <text x="752" y="492">Flexibility</text>
+  </g>
+</svg>
