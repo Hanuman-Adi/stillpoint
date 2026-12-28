@@ -4,6 +4,7 @@ import { api, clearToken, getToken } from '../api'
 import { loadFavorites } from '../favorites'
 import { GAMES } from '../gamesList'
 import { useLanguage } from '../LanguageContext'
+import { isSoundMuted, onSoundMuteChange, toggleSoundMuted } from '../sounds'
 import ConfirmModal from './ConfirmModal'
 import LanguageToggle from './LanguageToggle'
 import Logo from './Logo'
@@ -12,6 +13,7 @@ import Toast from './Toast'
 const LOGGED_IN_LINKS = [
   { to: '/home', key: 'nav.home' },
   { to: '/breathing', key: 'nav.breathing' },
+  { to: '/share', key: 'nav.share' },
   { to: '/dashboard', key: 'nav.dashboard' },
   { to: '/research', key: 'nav.research' },
 ]
@@ -20,6 +22,7 @@ const LOGGED_OUT_LINKS = [
   { to: '/', key: 'nav.home' },
   { to: '/login', key: 'front.logIn' },
   { to: '/register', key: 'nav.register' },
+  { to: '/share', key: 'nav.share' },
 ]
 
 function RunningExitIcon({ className = 'h-5 w-5' }) {
@@ -39,9 +42,11 @@ function AppHeader() {
   const { t } = useLanguage()
   const { pathname } = useLocation()
   const [menuOpen, setMenuOpen] = useState(false)
+  const [scrolled, setScrolled] = useState(false)
   const [userMenuOpen, setUserMenuOpen] = useState(false)
   const [favOpen, setFavOpen] = useState(false)
   const [favorites, setFavorites] = useState(() => loadFavorites())
+  const [muted, setMuted] = useState(() => isSoundMuted())
   const [user, setUser] = useState(null)
   const [confirmExit, setConfirmExit] = useState(false)
   const [confirmLogout, setConfirmLogout] = useState(false)
@@ -52,6 +57,15 @@ function AppHeader() {
   const [toast, setToast] = useState('')
   const loggedIn = Boolean(getToken())
   const isGame = pathname.startsWith('/games/')
+
+  useEffect(() => onSoundMuteChange(setMuted), [])
+
+  useEffect(() => {
+    const updateScrollState = () => setScrolled(window.scrollY > 8)
+    updateScrollState()
+    window.addEventListener('scroll', updateScrollState, { passive: true })
+    return () => window.removeEventListener('scroll', updateScrollState)
+  }, [])
 
   useEffect(() => {
     const refresh = () => setFavorites(loadFavorites())
@@ -137,7 +151,7 @@ function AppHeader() {
         setMenuOpen(false)
         scrollToTop()
       }}
-      className="inline-flex min-h-[44px] items-center gap-2.5 text-lg font-bold text-white"
+      className="inline-flex min-h-[44px] items-center gap-2.5 text-lg font-bold text-[#3A2382]"
     >
       <Logo className="h-9 w-9 shrink-0" />
       <span>{t('app.name')}</span>
@@ -146,8 +160,8 @@ function AppHeader() {
 
   const navLinkClass = (active) =>
     active
-      ? 'inline-flex min-h-[44px] min-w-[5rem] items-center justify-center whitespace-nowrap rounded-xl bg-[#F2D8C9] px-3.5 py-2 text-sm font-semibold text-[#2F3033] transition-colors duration-200'
-      : 'inline-flex min-h-[44px] min-w-[5rem] items-center justify-center whitespace-nowrap rounded-xl px-3.5 py-2 text-sm font-semibold text-white transition-colors duration-200 hover:bg-[#EEE8F2] hover:text-[#2F3033]'
+      ? 'inline-flex min-h-[40px] min-w-[4.75rem] items-center justify-center whitespace-nowrap rounded-xl bg-[#EAE1FF] px-3.5 py-1.5 text-sm font-semibold text-[#3A2382] transition-colors duration-200'
+      : 'inline-flex min-h-[40px] min-w-[4.75rem] items-center justify-center whitespace-nowrap rounded-xl px-3.5 py-1.5 text-sm font-medium text-[#3A2382] transition-colors duration-200 hover:bg-[#F0EAFE] hover:text-[#3A2382]'
 
   const initial = user?.name ? user.name.trim().charAt(0).toUpperCase() : 'U'
 
@@ -155,16 +169,29 @@ function AppHeader() {
   if (isGame) {
     return (
       <>
-        <header className="np-header mb-3 px-4 py-2">
+        <header className={`np-header game-header mb-3 px-4 py-2 ${scrolled ? 'np-header-scrolled' : ''}`}>
           <div className="flex items-center justify-between gap-2">
             <button
               type="button"
               onClick={() => setConfirmExit(true)}
-              className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-white/25 bg-white/10 px-4 py-2 text-sm font-semibold text-white transition hover:bg-[#EEE8F2] hover:text-[#2F3033]"
+              className="game-header-exit inline-flex min-h-[40px] items-center gap-1.5 rounded-xl px-3.5 py-2 text-sm font-bold transition"
             >
-              <span aria-hidden="true">←</span> {t('game.exit')}
+              <span className="flex h-5 w-5 items-center justify-center rounded-full text-lg leading-none" aria-hidden="true">×</span>
+              <span>{t('game.exit')}</span>
             </button>
-            <LanguageToggle />
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                data-mute-toggle="true"
+                onClick={() => toggleSoundMuted()}
+                aria-label={muted ? 'Unmute sounds' : 'Mute sounds'}
+                aria-pressed={muted}
+                className="inline-flex h-[40px] w-[40px] items-center justify-center rounded-xl border border-[#E4D9FC] bg-[#FFFDF9] text-base text-[#3A2382] transition hover:bg-[#F0EAFE]"
+              >
+                {muted ? '🔇' : '🔊'}
+              </button>
+              <LanguageToggle />
+            </div>
           </div>
         </header>
         <ConfirmModal
@@ -189,7 +216,7 @@ function AppHeader() {
 
   return (
     <>
-      <header className="np-header px-4 py-2">
+      <header className={`np-header px-4 py-2 ${scrolled ? 'np-header-scrolled' : ''}`}>
         <div className="hidden items-center justify-between gap-3 lg:flex">
           {brand}
           <nav aria-label={t('app.name')} className="flex items-center gap-1">
@@ -221,9 +248,9 @@ function AppHeader() {
                   aria-expanded={favOpen}
                   aria-label={t('home.favorites')}
                   onClick={() => setFavOpen((prev) => !prev)}
-                  className="inline-flex min-h-[40px] items-center gap-1 rounded-xl border border-white/25 bg-white/10 px-2.5 py-1 text-sm font-semibold text-white transition hover:bg-white/20"
+                  className="inline-flex min-h-[40px] items-center gap-1 rounded-xl border border-[#E4D9FC] bg-[#FFFDF9] px-2.5 py-1 text-sm font-semibold text-[#3A2382] transition hover:bg-[#F0EAFE]"
                 >
-                  <span className="text-[#FFD2D2]" aria-hidden="true">♥</span>
+                  <span className="text-[#D45D49]" aria-hidden="true">♥</span>
                   {favorites.length > 0 && (
                     <span className="text-xs font-bold">{favorites.length}</span>
                   )}
@@ -267,6 +294,16 @@ function AppHeader() {
                 )}
               </div>
             )}
+            <button
+              type="button"
+              data-mute-toggle="true"
+              onClick={() => toggleSoundMuted()}
+              aria-label={muted ? 'Unmute sounds' : 'Mute sounds'}
+              aria-pressed={muted}
+              className="inline-flex h-[40px] w-[40px] items-center justify-center rounded-xl border border-[#E4D9FC] bg-[#FFFDF9] text-base text-[#3A2382] transition hover:bg-[#F0EAFE]"
+            >
+              {muted ? '🔇' : '🔊'}
+            </button>
             <LanguageToggle />
             {loggedIn && (
               <div className="flex items-center gap-1.5">
@@ -279,9 +316,9 @@ function AppHeader() {
                     type="button"
                     aria-expanded={userMenuOpen}
                     onClick={() => setUserMenuOpen((prev) => !prev)}
-                    className="inline-flex min-h-[40px] items-center gap-2 rounded-xl border border-white/25 bg-white/10 px-2.5 py-1 text-sm font-semibold text-white transition hover:bg-white/20"
+                    className="inline-flex min-h-[40px] items-center gap-2 rounded-xl border border-[#E4D9FC] bg-[#FFFDF9] px-2.5 py-1 text-sm font-semibold text-[#30283D] transition hover:bg-[#F0EAFE]"
                   >
-                    <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[#F2D8C9] text-xs font-bold text-[#2F3033]">
+                    <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[#F0EAFE] text-xs font-bold text-[#3A2382]">
                       {initial}
                     </span>
                     <span className="max-w-[96px] truncate">{user?.name || '...'}</span>
@@ -334,7 +371,7 @@ function AppHeader() {
                   title={t('header.logout')}
                   aria-label={t('header.logout')}
                   onClick={() => setConfirmLogout(true)}
-                  className="inline-flex h-[40px] w-[40px] items-center justify-center rounded-xl bg-[#5E725F] text-white transition hover:bg-[#4D5E4E]"
+                  className="inline-flex h-[40px] w-[40px] items-center justify-center rounded-xl border border-[#E4D9FC] bg-[#EEF3E9] text-[#3F7A52] transition hover:bg-[#DFE9D9]"
                 >
                   <RunningExitIcon className="h-5 w-5" />
                 </button>
@@ -353,7 +390,7 @@ function AppHeader() {
                 aria-expanded={menuOpen}
                 aria-label="Toggle menu"
                 onClick={() => setMenuOpen((prev) => !prev)}
-                className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-xl border border-white/30 bg-white/10 text-base font-bold text-white"
+                className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-xl border border-[#E4D9FC] bg-[#FFFDF9] text-base font-bold text-[#3A2382]"
               >
                 {menuOpen ? '✕' : '☰'}
               </button>
@@ -363,7 +400,7 @@ function AppHeader() {
           {menuOpen && (
             <nav
               aria-label={t('app.name')}
-              className="mt-3 flex flex-col gap-1.5 border-t border-white/20 pt-3"
+              className="np-mobile-menu flex flex-col gap-1.5"
             >
               {links.map((link) => {
                 const active = isActive(link.to)
@@ -390,7 +427,7 @@ function AppHeader() {
                       setMenuOpen(false)
                       setPwOpen(true)
                     }}
-                    className="inline-flex min-h-[44px] w-full items-center justify-start rounded-xl bg-white/10 px-4 py-2 text-sm font-semibold text-white"
+                    className="inline-flex min-h-[44px] w-full items-center justify-start rounded-xl bg-[#F0EAFE] px-4 py-2 text-sm font-semibold text-[#3A2382]"
                   >
                     {t('account.changePassword')}
                   </button>
@@ -410,7 +447,7 @@ function AppHeader() {
                       setMenuOpen(false)
                       setConfirmLogout(true)
                     }}
-                    className="mt-1 inline-flex min-h-[44px] w-full items-center gap-2 rounded-xl bg-[#5E725F] px-4 py-2 text-sm font-semibold text-white"
+                    className="mt-1 inline-flex min-h-[44px] w-full items-center gap-2 rounded-xl bg-[#3F7A52] px-4 py-2 text-sm font-semibold text-white"
                   >
                     <RunningExitIcon className="h-4 w-4" />
                     {t('header.logout')}

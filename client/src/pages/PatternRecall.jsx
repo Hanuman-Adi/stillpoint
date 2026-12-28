@@ -7,6 +7,7 @@ import { PatternRecallDemo } from '../components/GameDemos'
 import HowToPlay from '../components/HowToPlay'
 import PixelSparkle from '../components/PixelSparkle'
 import ReflectionQuestion from '../components/ReflectionQuestion'
+import TimerRunner from '../components/TimerRunner'
 import { saveGameResult } from '../gameSessions'
 import {
   BREATH_SECONDS,
@@ -327,7 +328,7 @@ function ResultScreen({ state, saveStatus, onRetry, sessionId }) {
   const { t } = useLanguage()
 
   return (
-    <section className="np-card mt-8 p-6 text-center sm:p-8">
+    <section className="np-card mt-4 p-5 text-center sm:p-6">
       <p className="flex items-center justify-center gap-2 text-sm font-semibold text-[var(--tc-plum)]">
         <PixelSparkle className="h-5 w-5" /> {t('game.complete.pattern-recall')}
       </p>
@@ -478,21 +479,28 @@ function PatternRecall() {
     (state.phase === 'showing' || state.phase === 'input' || state.phase === 'feedback') &&
     state.puzzle !== null
   const showSecondsLeft = Math.ceil(showLeftMs / 1000)
-  const showProgress = state.puzzle ? ((state.puzzle.showMs - showLeftMs) / state.puzzle.showMs) * 100 : 0
+  const showProgress =
+    state.phase === 'showing' && state.puzzle && showLeftMs !== null
+      ? ((state.puzzle.showMs - showLeftMs) / state.puzzle.showMs) * 100
+      : state.puzzle
+        ? 100
+        : 0
 
   return (
-    <main className="min-h-screen bg-[var(--tc-cream)] px-5 py-8 text-[var(--tc-charcoal)] sm:py-12">
+    <main className="tc-game-screen tc-bg-mirror-path min-h-dvh px-4 pb-4 pt-1 text-[var(--tc-charcoal)] sm:px-6 sm:pt-2">
       <div className="mx-auto w-full max-w-md lg:max-w-2xl">
         <AppHeader researchId="pattern-recall" onInfoOpenChange={setInfoOpen} />
 
         {state.phase === 'intro' && (
           <HowToPlay
             area="memory"
+            accent="#007F77"
             eyebrow="Mirror Path"
             titleKey="pattern.howToTitle"
             stepKeys={['pattern.how.1', 'pattern.how.2', 'pattern.how.3']}
             demo={<PatternRecallDemo />}
             onStart={startGame}
+            onClose={() => window.location.assign('/home')}
           />
         )}
 
@@ -500,6 +508,7 @@ function PatternRecall() {
           <BreathingPause
             seconds={BREATH_SECONDS}
             paused={infoOpen}
+            recovery
             onDone={(completed) => dispatch({ type: 'END_BREATHING', completed })}
           />
         )}
@@ -566,12 +575,26 @@ function PatternRecall() {
               )}
             </div>
 
-            {state.phase === 'showing' && (
-              <div className="mx-auto mt-2 h-2 max-w-[360px] overflow-hidden rounded-full bg-[var(--tc-pale-sage)] sm:max-w-[400px]">
-                <div
-                  className="h-full rounded-full bg-[#1F8A64] transition-all duration-100 ease-linear"
-                  style={{ width: `${100 - showProgress}%` }}
+            {isPlaying && (
+              <div className="mx-auto mt-2 w-full max-w-[360px] sm:max-w-[400px]">
+                <TimerRunner
+                  progress={showProgress}
+                  accent="#007F77"
+                  prize="gem"
+                  feedback={state.phase === 'feedback' ? state.feedback : null}
+                  resetKey={state.round}
+                  transitionMs={100}
                 />
+                <div
+                  className={`mt-0 h-2 overflow-hidden rounded-full bg-[var(--tc-pale-sage)] ${
+                    state.phase === 'showing' ? '' : 'opacity-0'
+                  }`}
+                >
+                  <div
+                    className="h-full rounded-full bg-[#1F8A64] transition-all duration-100 ease-linear"
+                    style={{ width: `${100 - showProgress}%` }}
+                  />
+                </div>
               </div>
             )}
 

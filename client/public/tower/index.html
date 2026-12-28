@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<meta name="theme-color" content="#F4F8F4">
+<meta name="theme-color" content="#D8F4E2">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -25,24 +25,24 @@
 @font-face{font-family:'Mukta';font-style:normal;font-display:swap;font-weight:600;src:url('/fonts/mukta-latin-600-normal.woff2') format('woff2');unicode-range:U+0,U+D,U+20-7E,U+A0-FF,U+131,U+152-153,U+2C6,U+2DA,U+2DC,U+2013-2014,U+2018-201A,U+201C-201E,U+2022,U+2026,U+2039-203A,U+2044,U+20AC,U+2122,U+2212,U+2215}
 @font-face{font-family:'Mukta';font-style:normal;font-display:swap;font-weight:700;src:url('/fonts/mukta-latin-700-normal.woff2') format('woff2');unicode-range:U+0,U+D,U+20-7E,U+A0-FF,U+131,U+152-153,U+2C6,U+2DA,U+2DC,U+2013-2014,U+2018-201A,U+201C-201E,U+2022,U+2026,U+2039-203A,U+2044,U+20AC,U+2122,U+2212,U+2215}
 @font-face{font-family:'Mukta';font-style:normal;font-display:swap;font-weight:800;src:url('/fonts/mukta-latin-800-normal.woff2') format('woff2');unicode-range:U+0,U+D,U+20-7E,U+A0-FF,U+131,U+152-153,U+2C6,U+2DA,U+2DC,U+2013-2014,U+2018-201A,U+201C-201E,U+2022,U+2026,U+2039-203A,U+2044,U+20AC,U+2122,U+2212,U+2215}
-:root{--bg:#F4F8F4;--line:#DCE9DF;--txt:#18392B;--dim:#5E7A6B;--font:'Mukta',ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;--serif:var(--font)}
+:root{--bg:#D8F4E2;--line:#C6E8D1;--txt:#18392B;--dim:#5E7A6B;--font:'Mukta',ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;--serif:var(--font)}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;overflow:hidden;background:var(--bg);color:var(--txt);font-family:var(--font);overscroll-behavior:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-text-size-adjust:100%}
 canvas{position:fixed;left:0;top:0;display:block;touch-action:none}
 #safe{position:fixed;left:0;top:0;visibility:hidden;pointer-events:none;padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom)}
 button{font:inherit;font-weight:600;color:#18392B;border:1px solid #CFE0D5;cursor:pointer;border-radius:12px;padding:12px 22px;font-size:16px;min-height:46px;background:#fff;transition:transform .12s,background .2s,border-color .2s,color .2s}
-button:hover{background:#F1F8F3;border-color:#2E7D5B}button:active{transform:translateY(1px)}
-button.green{background:#2E7D5B;border-color:#2E7D5B;color:#fff;font-weight:700}
-button.green:hover{background:#25684B;border-color:#25684B}
+button:hover{background:#EAF8EF;border-color:#087F59}button:active{transform:translateY(1px)}
+button.green{background:#087F59;border-color:#087F59;color:#fff;font-weight:700}
+button.green:hover{background:#1C6B45;border-color:#1C6B45}
 button.gray{background:#fff;border-color:#CFE0D5;color:#18392B}
-button.gray:hover{background:#F1F8F3;border-color:#2E7D5B}
+button.gray:hover{background:#EAF8EF;border-color:#087F59}
 button.gold{background:#F4B23E;border-color:#F4B23E;color:#18392B}
 button:disabled{opacity:.4;cursor:default;transform:none}
 #hud{position:fixed;left:0;right:0;top:0;z-index:5;display:none;pointer-events:none;padding:calc(env(safe-area-inset-top) + 8px) max(10px,env(safe-area-inset-right)) 6px max(10px,env(safe-area-inset-left))}
 #hudIn{max-width:980px;margin:0 auto}
 #hud .row{display:flex;gap:8px;align-items:center;padding-right:48px}
 #hud button{pointer-events:auto;padding:6px 13px;min-height:40px;font-size:15px;display:flex;align-items:center;gap:6px;white-space:nowrap}
-#hud button.on{box-shadow:0 0 0 2px #fff,0 0 0 4px #2E7D5B}
+#hud button.on{box-shadow:0 0 0 2px #fff,0 0 0 4px #087F59}
 #lvName{flex:1;text-align:center;font-weight:600;font-size:16px;color:#18392B;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #terr{display:flex;height:7px;margin:8px 0 6px;border-radius:5px;overflow:hidden;background:rgba(24,57,43,.12)}
 #terr div{height:100%;transition:width .6s}
@@ -56,8 +56,8 @@ button:disabled{opacity:.4;cursor:default;transform:none}
 .card{width:min(94vw,440px);margin:auto;padding:30px 24px;border-radius:16px;text-align:center;display:flex;flex-direction:column;gap:14px;background:#fff;border:1px solid #DCE9DF;box-shadow:0 20px 45px rgba(24,57,43,.12)}
 .card h2{margin:0;font-size:26px;font-weight:600;color:#18392B}
 .card p{margin:0;line-height:1.55;font-size:16px;color:#3C5A4B}
-.eyebrow{align-self:center;font-size:14px;font-weight:600;color:#2E7D5B;text-decoration:none;transition:color .2s}
-.eyebrow:hover{color:#25684B}
+.eyebrow{align-self:center;font-size:14px;font-weight:600;color:#087F59;text-decoration:none;transition:color .2s}
+.eyebrow:hover{color:#1C6B45}
 .logo{margin:0;font-size:clamp(30px,8vw,42px);font-weight:600;line-height:1.1;color:#18392B}
 .sub{color:var(--dim)!important;font-size:15px!important}
 .btns{display:flex;flex-direction:column;gap:10px}
@@ -69,10 +69,10 @@ button:disabled{opacity:.4;cursor:default;transform:none}
 .langToggle{display:inline-flex;align-self:center;align-items:center;gap:2px;padding:4px;border:1px solid #CFE0D5;border-radius:999px;background:#fff;box-shadow:0 1px 2px rgba(24,57,43,.06)}
 .langToggle button{min-height:0;padding:4px 10px;border:0;border-radius:999px;font-size:14px;font-weight:600;line-height:1.2;background:transparent;color:#18392B}
 .langToggle button:hover{background:#EAF3ED}
-.langToggle button.active{background:#2E7D5B;color:#fff}
+.langToggle button.active{background:#087F59;color:#fff}
 .langToggle span{font-size:12px;color:#70897B;padding:0 2px}
 #researchBtn{position:fixed;z-index:20;top:calc(env(safe-area-inset-top) + 10px);right:max(10px,env(safe-area-inset-right));width:42px;height:42px;min-height:0;padding:0;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:19px;font-weight:700;line-height:1;background:#fff;border:1px solid #CFE0D5;color:#18392B;box-shadow:0 8px 24px rgba(24,57,43,.1)}
-#researchBtn:hover{background:#F1F8F3;border-color:#2E7D5B;color:#25684B}
+#researchBtn:hover{background:#EAF8EF;border-color:#087F59;color:#1C6B45}
 .cardHead{display:flex;align-items:flex-start;justify-content:space-between;gap:14px}
 .roundClose{width:40px;height:40px;min-height:0;padding:0;border-radius:50%;font-size:22px;line-height:1;display:flex;align-items:center;justify-content:center;flex:none}
 @keyframes fade{from{opacity:0}to{opacity:1}}
@@ -157,15 +157,6 @@ html.embed #menu .btns button{min-height:42px;padding:9px 14px;font-size:15px}
 <div id="end" class="panel"><div class="card">
   <h2 id="eTitle"></h2>
   <p id="eStats" class="stat"></p>
-  <div id="eReflect" style="display:none;width:100%">
-    <p class="stat" style="font-size:15px!important;margin-bottom:8px"><span id="eReflectQ"></span> <span id="eReflectOpt" style="opacity:.7;font-weight:400"></span></p>
-    <div class="btns" style="flex-direction:row;gap:8px">
-      <button type="button" id="eCalm" class="gray" style="flex:1;min-height:40px;padding:8px 10px;font-size:14px"></button>
-      <button type="button" id="eOkay" class="gray" style="flex:1;min-height:40px;padding:8px 10px;font-size:14px"></button>
-      <button type="button" id="eFrustrated" class="gray" style="flex:1;min-height:40px;padding:8px 10px;font-size:14px"></button>
-    </div>
-    <p id="eMoodMsg" class="moodMsg"></p>
-  </div>
   <div class="btns h">
     <button id="eNext" class="green">Next level</button>
     <button id="eRetry">Retry</button>
@@ -218,7 +209,7 @@ const FONT = 'ui-rounded,"SF Pro Rounded","Trebuchet MS",system-ui,-apple-system
 
 const COL = {
   0: { c: '#8B8A84', d: '#5A5954', l: '#CFCBC2' },
-  1: { c: '#2E7D5B', d: '#1F5B41', l: '#8BC7A8' },
+  1: { c: '#087F59', d: '#1C6B45', l: '#8BC7A8' },
   2: { c: '#C25B4A', d: '#8F3A2E', l: '#E8A596' },
   3: { c: '#7C5AA6', d: '#563C78', l: '#C5AEDF' },
   4: { c: '#B8860B', d: '#825F00', l: '#E8CD85' }
@@ -232,7 +223,7 @@ const PERS = {
 const NAMES = ['Rohan', 'Mia', 'Kenji', 'Aria', 'Leo', 'Zara', 'Sam', 'Nina', 'Omar'];
 const PERS_KEYS = Object.keys(PERS);
 const THEMES = [
-  { name: 'grass', out: ['#F4F8F4', '#E8F2EB'], g1: '#F1F8F3', g2: '#DCEBE0', rim: '#2E7D5B', rim2: '#BFD8C7', glow: '#F4B23E' }
+  { name: 'grass', out: ['#FFFFFF', '#D8F4E2'], g1: '#FFFFFF', g2: '#D8F4E2', rim: '#087F59', rim2: '#BFD8C7', glow: '#F4B23E' }
 ];
 
 /* The island's world size adapts to the window: wide on desktop, tall on phones. */
@@ -468,9 +459,8 @@ function tt(key) {
 function localizedHint(text) {
   return lang === 'en' ? text : ((TOWER_COPY[lang].hints && TOWER_COPY[lang].hints[text]) || text);
 }
-let hintIsLevel = false, lastResultWin = null, moodMsgKey = '';
+let hintIsLevel = false, lastResultWin = null;
 function defaultTip() { return tt(IS_TOUCH ? 'tipTouch' : 'tipDesktop'); }
-function setMoodMsg(key) { moodMsgKey = key; $('eMoodMsg').textContent = key ? tt(key) : ''; }
 function renderResult(win) {
   $('eTitle').textContent = win ? tt('winTitle') : tt('loseTitle');
   const t = G.time;
@@ -486,12 +476,6 @@ function applyLanguage() {
     b.setAttribute('aria-pressed', on ? 'true' : 'false');
   });
   $('howList').innerHTML = tt('how').map(function (item) { return '<li>' + item + '</li>'; }).join('');
-  $('eReflectQ').textContent = tt('reflectQ');
-  $('eReflectOpt').textContent = tt('reflectOpt');
-  $('eCalm').textContent = tt('calm');
-  $('eOkay').textContent = tt('okay');
-  $('eFrustrated').textContent = tt('frustrated');
-  setMoodMsg(moodMsgKey);
   if (G) {
     $('bHint').textContent = localizedHint(G.L.hint);
     if ($('bTitle').textContent) $('lvName').textContent = G.L.name;
@@ -512,6 +496,7 @@ window.addEventListener('storage', function (e) {
 });
 
 const cv = $('cv'); let ctx = cv.getContext('2d'); let gcache = {};
+const IS_EMBEDDED = new URLSearchParams(window.location.search).get('embed') === '1';
 let G = null, running = false, curLevel = 0;
 let dpr = 1, dprCap = 2, cw = 0, ch = 0, sc = 1, ox = 0, oy = 0;
 let save = { unlocked: 1 };
@@ -609,7 +594,7 @@ function spawn(t, tid, owner) { if (G.troops.length >= 500) return; G.troops.pus
 
 function inc(t) { const s0 = slotsOf(t.level); t.level++; t.bump = 1; if (slotsOf(t.level) > s0 && t.owner) levelUp(t); }
 function levelUp(t) {
-  t.pop = 1; t.happy = 1.4; ring_(t.x, t.y + t.r * 0.4, '#F4B23E', 90); text_(t.x, t.y - t.r * 2.6, tt('levelUp'), '#2E7D5B');
+  t.pop = 1; t.happy = 1.4; ring_(t.x, t.y + t.r * 0.4, '#F4B23E', 90); text_(t.x, t.y - t.r * 2.6, tt('levelUp'), '#087F59');
   G.beams.push({ x: t.x, y: t.y + t.r * 0.5, c: COL[t.owner].c, l: 0.8 });
   for (let k = 0; k < 14; k++) spark_(t.x, t.y, COL[t.owner].l);
   if (t.owner === 1) SFX.up();
@@ -1137,14 +1122,14 @@ function drawOverlays() {
   if (ptr.trail.length) {
     ptr.trail = ptr.trail.filter(p => (p.l -= 0.016) > 0);
     ctx.lineCap = 'round'; ctx.lineJoin = 'round';
-    for (let i = 1; i < ptr.trail.length; i++) { const a = ptr.trail[i - 1], b = ptr.trail[i]; ctx.globalAlpha = Math.min(1, b.l * 3); ctx.strokeStyle = '#2E7D5B'; ctx.lineWidth = 5; ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke(); }
+    for (let i = 1; i < ptr.trail.length; i++) { const a = ptr.trail[i - 1], b = ptr.trail[i]; ctx.globalAlpha = Math.min(1, b.l * 3); ctx.strokeStyle = '#087F59'; ctx.lineWidth = 5; ctx.beginPath(); ctx.moveTo(a.x, a.y); ctx.lineTo(b.x, b.y); ctx.stroke(); }
     ctx.globalAlpha = 1;
   }
   if (G.guide && !G.madeLink && G.time > 0.8 && !G.over) {              // tutorial ghost finger
     const a = G.towers[G.guide.from], b = G.towers[G.guide.to], p = (G.anim % 2.6) / 2.0, q = Math.min(1, p), e = q * q * (3 - 2 * q);
     const x = a.x + (b.x - a.x) * e, y = anchorY(a) + (anchorY(b) - anchorY(a)) * e;
     ctx.globalAlpha = p > 1 ? Math.max(0, 1 - (p - 1) * 3) : 1;
-    dashLine(a.x, anchorY(a), x, y, 'rgba(24,57,43,0.5)', 5); finger(x, y, '#2E7D5B'); ctx.globalAlpha = 1;
+    dashLine(a.x, anchorY(a), x, y, 'rgba(24,57,43,0.5)', 5); finger(x, y, '#087F59'); ctx.globalAlpha = 1;
   }
   for (const b of G.bots) if (b.act) {                                  // enemy "hands" swiping
     const a = b.act, p = Math.min(1, a.t / a.dur), e = p * p * (3 - 2 * p), c = COL[b.id].c;
@@ -1249,7 +1234,7 @@ function startLevel(i) {
   $('bEnemies').innerHTML = G.bots.map(b => '<span style="color:' + COL[b.id].c + '">● ' + b.name + '</span> <small style="color:#8d9aa0">(' + PERS[b.pers].label + ')</small>').join('<br>');
   show('brief');
 }
-function beginPlay() { audio(); hideAll(); running = true; setHint(G.L.hint); }
+function beginPlay() { resetReflection(); audio(); hideAll(); running = true; setHint(G.L.hint); }
 function endGame(win) {
   G.over = true; running = false; ptr.down = false; ptr.mode = null;
   resetReflection();
@@ -1265,14 +1250,31 @@ function endGame(win) {
     $('eNext').textContent = 'New island'; $('eNext').style.display = ''; $('eRetry').textContent = 'Replay this one';
     if ($('research').classList.contains('show')) researchPanel = 'end';
     else show('end');
-    $('eReflect').style.display = lastSavedSessionId ? 'block' : 'none';
   }, 900);
 }
-function toMenu() { running = false; G = null; setHint(''); $('hud').style.display = 'none'; resize(); show('menu'); }
+function toMenu() { resetReflection(); running = false; G = null; setHint(''); $('hud').style.display = 'none'; resize(); show('menu'); }
 function setSound(m) { muted = m; const t = 'Sound: ' + (m ? 'Off' : 'On'); $('mSound').textContent = t; $('pSound').textContent = t; }
 function refreshMenu() { }
 function setDiffLabel() { const d = save.diff; $('mDiff').textContent = 'Difficulty: ' + d[0].toUpperCase() + d.slice(1); }
-function pauseGame() { if (G && running) { running = false; G.stats.pauses++; show('pause'); } }
+function pauseGame() {
+  if (!G || !running) return;
+  running = false;
+  G.stats.pauses++;
+  if (IS_EMBEDDED && window.parent !== window) {
+    hideAll();
+    window.parent.postMessage({ type: 'stillpoint:tower-pause' }, window.location.origin);
+  } else {
+    show('pause');
+  }
+}
+
+window.addEventListener('message', function (event) {
+  if (!IS_EMBEDDED || event.source !== window.parent || event.origin !== window.location.origin) return;
+  if (event.data && event.data.type === 'stillpoint:tower-resume' && G && !G.over) {
+    hideAll();
+    running = true;
+  }
+});
 
 /* Research note opens in place and freezes play without adding a pause. */
 let researchWasRunning = false, researchPanel = 'menu';
@@ -1293,23 +1295,18 @@ function toggleResearch() {
   else openResearch();
 }
 
-/* Save the result to the Think Calm dashboard (only when logged in; offline-safe). */
+/* Save results in the iframe and let the parent render the shared reflection UI. */
 let lastSavedSessionId = null;
-const MOOD_BTNS = [['eCalm', 'Calm'], ['eOkay', 'Okay'], ['eFrustrated', 'Frustrated']];
 
 function resetReflection() {
   lastSavedSessionId = null;
-  $('eReflect').style.display = 'none';
-  $('eMoodMsg').textContent = '';
-  MOOD_BTNS.forEach(function (pair) {
-    const b = $(pair[0]);
-    b.style.background = ''; b.style.borderColor = ''; b.style.color = '';
-  });
+  if (window.parent !== window) {
+    window.parent.postMessage({ type: 'stillpoint:tower-reflection-reset' }, location.origin);
+  }
 }
 
 function reportSession(win) {
   lastSavedSessionId = null;
-  $('eReflect').style.display = 'none';
   const gNow = G;
   if (!gNow || gNow.reported) return;
   gNow.reported = true;
@@ -1329,37 +1326,15 @@ function reportSession(win) {
     }).then(function (r) { return r.ok ? r.json() : null; }).then(function (data) {
       if (G !== gNow || !data || !data.session || !data.session.id) return;
       lastSavedSessionId = data.session.id;
-      if ($('end').classList.contains('show')) $('eReflect').style.display = 'block';
+      if (window.parent !== window) {
+        window.parent.postMessage(
+          { type: 'stillpoint:tower-reflection', sessionId: String(lastSavedSessionId) },
+          location.origin,
+        );
+      }
     }).catch(function () { });
   } catch (e) { }
 }
-
-function saveMood(mood) {
-  if (!lastSavedSessionId) return;
-  const token = localStorage.getItem('think_calm_token');
-  if (!token) return;
-  $('eMoodMsg').textContent = 'Saving...';
-  fetch('/api/game-sessions/' + lastSavedSessionId + '/mood', {
-    method: 'PATCH',
-    headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token },
-    body: JSON.stringify({ mood: mood })
-  }).then(function (r) {
-    if (!r.ok) throw new Error('save failed');
-    return r.json();
-  }).then(function () {
-    $('eMoodMsg').textContent = 'Reflection saved.';
-    MOOD_BTNS.forEach(function (pair) {
-      const b = $(pair[0]);
-      const on = pair[1] === mood;
-      b.style.background = on ? 'rgba(20,184,166,.2)' : '';
-      b.style.borderColor = on ? '#2dd4bf' : '';
-      b.style.color = on ? '#99f6e4' : '';
-    });
-  }).catch(function () { $('eMoodMsg').textContent = 'Could not save. Tap to try again.'; });
-}
-$('eCalm').onclick = function () { saveMood('Calm'); };
-$('eOkay').onclick = function () { saveMood('Okay'); };
-$('eFrustrated').onclick = function () { saveMood('Frustrated'); };
 
 $('mPlay').onclick = startRandom;
 $('mHow').onclick = () => { audio(); show('how'); };

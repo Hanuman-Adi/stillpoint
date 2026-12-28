@@ -19,6 +19,7 @@ import RedDisk from './pages/RedDisk'
 import Register from './pages/Register'
 import Research from './pages/Research'
 import ReverseArrow from './pages/ReverseArrow'
+import Share from './pages/Share'
 import SteadyDiya from './pages/SteadyDiya'
 import TowerStreams from './pages/TowerStreams'
 
@@ -153,6 +154,7 @@ function App() {
           }
         />
         <Route path="/research" element={<Research />} />
+        <Route path="/share" element={<Share />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </BrowserRouter>

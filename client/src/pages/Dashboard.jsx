@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { api, clearToken, getToken } from '../api'
-import { AreaBand, CornerAccent, FloatingShapes } from '../components/Accents'
 import AppHeader from '../components/AppHeader'
+import MoodDisplay from '../components/MoodDisplay'
 import PixelBadge from '../components/PixelBadge'
 import {
   POINTS_PER_GAME,
@@ -32,6 +32,13 @@ function formatDuration(totalSeconds) {
   return minutes ? `${minutes}m ${seconds}s` : `${seconds}s`
 }
 
+function avgRating(answers) {
+  if (!answers) return null
+  const values = Object.values(answers).filter((v) => typeof v === 'number')
+  if (values.length === 0) return null
+  return Math.round((values.reduce((a, b) => a + b, 0) / values.length) * 10) / 10
+}
+
 function Dashboard() {
   const navigate = useNavigate()
   const { t } = useLanguage()
@@ -40,6 +47,7 @@ function Dashboard() {
   const [after, setAfter] = useState(null)
   const [error, setError] = useState('')
   const [demo, setDemo] = useState(false)
+  const [openGames, setOpenGames] = useState({})
 
   useEffect(() => {
     let cancelled = false
@@ -75,6 +83,10 @@ function Dashboard() {
     }
   }, [navigate])
 
+  function toggleGame(gameId) {
+    setOpenGames((prev) => ({ ...prev, [gameId]: !prev[gameId] }))
+  }
+
   const sample = demo ? sampleData() : null
   const activeSessions = demo ? filterCurrentSessions(sample.sessions) : sessions
   const activeBefore = demo ? sample.before : before
@@ -84,276 +96,386 @@ function Dashboard() {
   const stats = activeSessions ? summary(activeSessions) : null
   const badgeList = activeSessions ? badges(activeSessions, activeAfter) : []
   const comparisons = activeSessions ? gameComparison(activeSessions) : []
+  const gamesCount = stats?.total ?? 0
+  const beforeAvg = avgRating(activeBefore?.answers)
+  const afterAvg = avgRating(activeAfter?.answers)
+  const avgDelta =
+    beforeAvg !== null && afterAvg !== null
+      ? Math.round((afterAvg - beforeAvg) * 10) / 10
+      : null
 
   return (
-    <main className="min-h-dvh px-4 pb-10 pt-2 text-[#2F3033] sm:px-8">
-      <div className="mx-auto w-full max-w-5xl">
+    <main className="min-h-dvh px-4 pb-12 pt-1 text-[#30283D] sm:px-6">
+      <div className="mx-auto w-full max-w-[1140px]">
         <AppHeader />
 
-        <section className="np-card tc-page-enter relative mt-3 p-4 sm:p-6">
-          <AreaBand variant="points" />
-          <CornerAccent variant="points" />
-          <p className="text-sm font-semibold text-[var(--tc-plum)]">{t('dash.eyebrow')}</p>
-          <h1 className="mt-2 text-3xl font-semibold sm:text-4xl">{t('dash.title')}</h1>
-
-          {demo && (
-            <p role="status" className="np-inset mt-4 px-4 py-3 text-sm font-semibold">
-              {t('dash.demoNotice')}
-            </p>
-          )}
-
-          {(sessions || demo) && (
-            <button
-              type="button"
-              onClick={() => setDemo(!demo)}
-              className="np-btn mt-4 w-full px-4 py-2 text-sm"
-            >
-              {demo ? t('dash.exitDemo') : t('dash.viewDemo')}
-            </button>
-          )}
+        <div className="tc-page-enter mt-5 space-y-5">
+          {/* Compact Page Heading */}
+          <div className="flex flex-wrap items-end justify-between gap-2 px-1">
+            <div>
+              <p className="text-xs font-bold uppercase tracking-[0.12em] text-[#5B32C9]">
+                {t('dash.eyebrow')}
+              </p>
+              <h1 className="mt-0.5 text-2xl font-bold tracking-tight text-[#30283D] sm:text-3xl">
+                Your progress, made visible
+              </h1>
+              <p className="mt-0.5 text-sm text-[#746F80]">
+                See how your skills have changed since you started.
+              </p>
+            </div>
+            {demo && (
+              <span className="rounded-full border border-[#F2C5A8] bg-[#FFF2E9] px-3 py-1 text-xs font-bold text-[#B77D5F]">
+                DEMO ONLY
+              </span>
+            )}
+          </div>
 
           {error ? (
-            <p role="alert" className="mt-4 text-sm text-[#8B2E2E]">
+            <p role="alert" className="rounded-2xl border border-[#F2C1B8] bg-[#FFF2E9] px-4 py-3 text-sm text-[#8A3122]">
               {error}
             </p>
           ) : !activeSessions ? (
-            <p className="mt-4 text-sm text-[var(--tc-muted)]">{t('dash.loading')}</p>
+            <p className="px-1 text-sm text-[#746F80]">{t('dash.loading')}</p>
           ) : (
-            <div className="mt-6 grid items-start gap-6 lg:grid-cols-2">
-              <div>
-                <div className="grid grid-cols-2 gap-3">
-                  <div className="np-inset relative p-4">
-                    <CornerAccent variant="points" className="!right-1 !top-1 h-10 w-10" />
-                    <p className="text-xs font-medium text-[var(--tc-plum)]">{t('dash.streak')}</p>
-                    <p className="mt-1 text-3xl font-semibold">
-                      {streak} {streak === 1 ? t('common.day') : t('common.days')}
+            <>
+              {/* 1. BEFORE vs AFTER — First & Most Important Section */}
+              <section
+                aria-label="Before vs After"
+                className="rounded-[24px] border border-[#E4D9FC]/80 bg-[#FFFDF9] p-5 sm:p-6"
+                style={{ boxShadow: '0 8px 30px rgba(58, 35, 130, 0.06)' }}
+              >
+                <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+                  {/* BEFORE panel */}
+                  <div className="rounded-[20px] bg-[#F0EAFE] p-4 sm:p-5">
+                    <p className="text-xs font-bold uppercase tracking-[0.1em] text-[#5B32C9]">
+                      BEFORE — Your starting point
                     </p>
-                  </div>
-                  <div className="np-inset p-4">
-                    <p className="text-xs font-medium text-[var(--tc-muted)]">{t('dash.games')}</p>
-                    <p className="mt-1 text-3xl font-semibold">{stats.total}</p>
-                  </div>
-                  <div className="np-inset p-4">
-                    <p className="text-xs font-medium text-[var(--tc-muted)]">{t('dash.avgAccuracy')}</p>
-                    <p className="mt-1 text-3xl font-semibold">
-                      {Math.round(stats.avgAccuracy)}%
-                    </p>
-                  </div>
-                  <div className="np-inset p-4">
-                    <p className="text-xs font-medium text-[var(--tc-muted)]">{t('dash.bestLevel')}</p>
-                    <p className="mt-1 text-3xl font-semibold">{stats.bestLevel}</p>
-                  </div>
-                  <div className="np-inset relative col-span-2 p-4">
-                    <CornerAccent variant="points" />
-                    <p className="text-xs font-medium text-[var(--tc-muted)]">{t('dash.points')}</p>
-                    <p className="mt-1 text-3xl font-semibold text-[var(--tc-plum)]">
-                      {totalPoints(activeSessions)}
-                    </p>
-                    <p className="mt-1 text-xs text-[var(--tc-faint)]">
-                      {t('dash.pointsPerGame', { count: POINTS_PER_GAME })}
-                    </p>
-                  </div>
-                </div>
-
-                {!demo && sessions && !after && (
-                  <div className="np-inset mt-6 p-4">
-                    <p className="text-sm font-semibold">{t('dash.after.title')}</p>
-                    {sessions.length >= 3 ? (
+                    {activeBefore ? (
                       <>
-                        <p className="mt-2 text-sm text-[var(--tc-muted)]">
-                          {t('dash.after.ready', { count: sessions.length })}
-                        </p>
-                        <button
-                          type="button"
-                          onClick={() => navigate('/after-test')}
-                          className="np-btn np-btn-primary mt-3 w-full px-4 py-3 text-base"
-                        >
-                          {t('dash.after.take')}
-                        </button>
+                        <div className="mt-2 flex items-baseline gap-2.5">
+                          <span className="text-3xl font-bold text-[#3A2382]">
+                            {beforeAvg ?? '–'}<span className="text-base font-medium text-[#746F80]"> / 5</span>
+                          </span>
+                          <span className="text-xs font-medium text-[#746F80]">
+                            {t(`skill.${activeBefore.skill}`)}
+                          </span>
+                        </div>
+                        {activeBefore.created_at && (
+                          <p className="mt-1 text-xs text-[#746F80]">
+                            {formatDay(activeBefore.created_at)}
+                          </p>
+                        )}
                       </>
                     ) : (
-                      <p className="mt-2 text-sm text-[var(--tc-muted)]">
-                        {t(
-                          3 - sessions.length === 1
-                            ? 'dash.after.remaining.one'
-                            : 'dash.after.remaining.many',
-                          { count: 3 - sessions.length },
-                        )}
-                      </p>
+                      <p className="mt-2 text-sm text-[#746F80]">{t('dash.noAssessments')}</p>
                     )}
                   </div>
-                )}
 
-                <h2 className="mt-8 text-base font-semibold">{t('dash.beforeAfter')}</h2>
-                {activeAfter ? (
-                  <div className="np-inset mt-3 p-4">
-                    {Object.entries(QUESTION_LABELS).map(([key, labelKey]) => {
-                      const beforeValue = activeBefore?.answers?.[key]
-                      const afterValue = activeAfter.answers[key]
-                      const delta = beforeValue ? afterValue - beforeValue : 0
-
-                      return (
-                        <div
-                          key={key}
-                          className="flex items-center justify-between border-b border-[var(--tc-border)] py-2 text-sm last:border-b-0"
-                        >
-                          <span className="text-[var(--tc-muted)]">{t(labelKey)}</span>
-                          <span className="text-[var(--tc-muted)]">
-                            {beforeValue ?? '–'} → {afterValue}
-                            {delta > 0 && <span className="ml-2 text-[var(--tc-plum)]">+{delta}</span>}
-                            {delta < 0 && <span className="ml-2 text-[#8B2E2E]">{delta}</span>}
+                  {/* AFTER panel */}
+                  {activeAfter ? (
+                    <div className="rounded-[20px] bg-[#EEF3E9] p-4 sm:p-5">
+                      <p className="text-xs font-bold uppercase tracking-[0.1em] text-[#3F7A52]">
+                        AFTER — Your latest result
+                      </p>
+                      <div className="mt-2 flex flex-wrap items-baseline gap-2.5">
+                        <span className="text-3xl font-bold text-[#3F5C47]">
+                          {afterAvg ?? '–'}<span className="text-base font-medium text-[#3F7A52]"> / 5</span>
+                        </span>
+                        {avgDelta !== null && (
+                          <span className="rounded-full bg-[#FFFDF9] px-2.5 py-0.5 text-xs font-bold text-[#30283D] shadow-sm">
+                            {avgDelta > 0
+                              ? `Improved by +${avgDelta}`
+                              : avgDelta < 0
+                                ? `Change ${avgDelta}`
+                                : 'Same as baseline'}
                           </span>
+                        )}
+                      </div>
+                      {activeAfter.created_at && (
+                        <p className="mt-1 text-xs text-[#3F7A52]">
+                          {formatDay(activeAfter.created_at)}
+                        </p>
+                      )}
+                    </div>
+                  ) : gamesCount >= 3 && !demo ? (
+                    <div className="flex flex-col justify-between rounded-[20px] bg-[#EEF3E9] p-4 sm:p-5">
+                      <div>
+                        <p className="text-xs font-bold uppercase tracking-[0.1em] text-[#3F7A52]">
+                          AFTER — Ready to unlock
+                        </p>
+                        <p className="mt-1.5 text-sm text-[#30283D]">
+                          {t('dash.after.ready', { count: gamesCount })}
+                        </p>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => navigate('/after-test')}
+                        className="np-btn np-btn-primary mt-3 w-full px-4 py-2.5 text-sm font-bold"
+                      >
+                        {t('dash.after.take')}
+                      </button>
+                    </div>
+                  ) : (
+                    <div className="rounded-[20px] border border-dashed border-[#E4D9FC] bg-[#F8F5FC] p-4 sm:p-5">
+                      <p className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-[0.1em] text-[#746F80]">
+                        <span aria-hidden="true">🔒</span> AFTER — Locked
+                      </p>
+                      <p className="mt-1.5 text-sm font-medium text-[#30283D]">
+                        Complete 3 games to unlock your progress comparison.
+                      </p>
+                      <p className="mt-1 text-xs font-semibold text-[#5B32C9]">
+                        {Math.min(gamesCount, 3)} of 3 games completed
+                      </p>
+                      <div className="mt-2.5 h-2 w-full overflow-hidden rounded-full bg-[#EAE4F3]">
+                        <div
+                          className="h-full rounded-full bg-[#5B32C9] transition-all duration-300"
+                          style={{ width: `${Math.min(100, Math.round((gamesCount / 3) * 100))}%` }}
+                        />
+                      </div>
+                    </div>
+                  )}
+                </div>
+
+                {/* Detailed comparable ratings when After Test exists */}
+                {activeAfter && (
+                  <div className="mt-4 grid grid-cols-1 gap-2 border-t border-[#E4D9FC]/60 pt-4 sm:grid-cols-2 lg:grid-cols-5">
+                    {Object.entries(QUESTION_LABELS).map(([key, labelKey]) => {
+                      const beforeVal = activeBefore?.answers?.[key]
+                      const afterVal = activeAfter?.answers?.[key]
+                      const delta = beforeVal ? afterVal - beforeVal : 0
+                      return (
+                        <div key={key} className="rounded-xl bg-[#F8F5FC] px-3 py-2 text-center">
+                          <p className="text-[11px] font-semibold text-[#746F80]">{t(labelKey)}</p>
+                          <p className="mt-0.5 text-sm font-bold text-[#30283D]">
+                            {beforeVal ?? '–'} → {afterVal}
+                          </p>
+                          {delta !== 0 && (
+                            <p className={`text-xs font-bold ${delta > 0 ? 'text-[#3F7A52]' : 'text-[#B77D5F]'}`}>
+                              {delta > 0 ? `+${delta}` : delta}
+                            </p>
+                          )}
                         </div>
                       )
                     })}
                   </div>
-                ) : (
-                  <p className="np-inset mt-3 p-4 text-sm text-[var(--tc-muted)]">
-                    {activeBefore ? t('dash.afterPending') : t('dash.noAssessments')}
-                  </p>
                 )}
+              </section>
 
-                <button
-                  type="button"
-                  onClick={() => navigate('/home')}
-                  className="np-btn mt-8 w-full px-4 py-4 text-lg"
-                >
-                  {t('dash.backHome')}
-                </button>
-              </div>
-
-              <div>
-                <h2 className="text-base font-semibold">{t('dash.badges')}</h2>
-                <div className="mt-3 grid grid-cols-2 gap-3">
-                  {badgeList.map((badge) => (
-                    <div
-                      key={badge.id}
-                      className={`np-inset p-4 ${badge.earned ? '' : 'opacity-65'}`}
-                    >
-                      <PixelBadge earned={badge.earned} />
-                      <p className="mt-1 text-sm font-semibold">{t(badge.label)}</p>
-                      <p className="text-xs text-[var(--tc-muted)]">{t(badge.hint)}</p>
-                    </div>
-                  ))}
-                </div>
-
-                <details className="np-inset mt-6 p-4">
-                  <summary className="cursor-pointer list-none text-base font-semibold text-[#2F3033]">
-                    {t('dash.comparison')} ▾
-                  </summary>
-                {comparisons.length === 0 ? (
-                  <p className="mt-3 text-sm text-[var(--tc-muted)]">
-                    {t('dash.noGamesTrend')}
+              {/* 2. Summary Statistics — Four Compact Cards in One Row */}
+              <section aria-label="Summary statistics" className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+                <div className="rounded-[20px] border border-[#F2C5A8]/60 bg-[#FFF2E9] p-4">
+                  <p className="text-xs font-semibold text-[#B77D5F]">Current streak</p>
+                  <p className="mt-1 text-2xl font-bold text-[#30283D] sm:text-3xl">
+                    {streak} <span className="text-sm font-medium text-[#746F80]">{streak === 1 ? t('common.day') : t('common.days')}</span>
                   </p>
-                ) : (
-                  <div className="mt-3 space-y-3">
-                    {comparisons.map((cmp) => (
-                      <div key={cmp.game} className="np-inset p-4">
-                        <div className="flex items-center justify-between">
-                          <p className="text-sm font-semibold">{labelGame(cmp.game)}</p>
-                          <p className="text-xs text-[var(--tc-muted)]">
-                            {cmp.count} {cmp.count === 1 ? t('common.game') : t('common.games')}
-                          </p>
-                        </div>
-                        <div className="mt-2 flex gap-4 text-xs text-[var(--tc-muted)]">
-                          <span className="flex items-center gap-1.5">
-                            <span className="h-2 w-4 rounded bg-[#75777C]" /> {t('dash.first')}
-                          </span>
-                          <span className="flex items-center gap-1.5">
-                            <span className="h-2 w-4 rounded bg-[var(--tc-plum)]" /> {t('dash.latest')}
-                          </span>
-                        </div>
+                </div>
+                <div className="rounded-[20px] border border-[#E4D9FC] bg-[#F0EAFE] p-4">
+                  <p className="text-xs font-semibold text-[#5B32C9]">Total points</p>
+                  <p className="mt-1 text-2xl font-bold text-[#3A2382] sm:text-3xl">
+                    {totalPoints(activeSessions)}
+                  </p>
+                </div>
+                <div className="rounded-[20px] border border-[#9BC5C5]/50 bg-[#EAF3F4] p-4">
+                  <p className="text-xs font-semibold text-[#548B91]">Games played</p>
+                  <p className="mt-1 text-2xl font-bold text-[#30283D] sm:text-3xl">
+                    {stats.total}
+                  </p>
+                </div>
+                <div className="rounded-[20px] border border-[#A9C6A5]/60 bg-[#EEF3E9] p-4">
+                  <p className="text-xs font-semibold text-[#3F7A52]">Average accuracy</p>
+                  <p className="mt-1 text-2xl font-bold text-[#30283D] sm:text-3xl">
+                    {Math.round(stats.avgAccuracy)}%
+                  </p>
+                  <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-white/80">
+                    <div
+                      className="h-full rounded-full bg-[#3F7A52]"
+                      style={{ width: `${Math.min(100, Math.round(stats.avgAccuracy))}%` }}
+                    />
+                  </div>
+                </div>
+              </section>
 
-                        {[
-                          {
-                            label: t('dash.metric.accuracy'),
-                            first: cmp.first.accuracy,
-                            latest: cmp.latest.accuracy,
-                            scale: 100,
-                            format: (value) => `${Math.round(value)}%`,
-                          },
-                          {
-                            label: t('dash.metric.level'),
-                            first: cmp.first.bestLevel,
-                            latest: cmp.latest.bestLevel,
-                            scale: Math.max(3, cmp.first.bestLevel, cmp.latest.bestLevel),
-                            format: (value) => String(value),
-                          },
-                          {
-                            label: t('dash.metric.time'),
-                            first: cmp.first.durationSec,
-                            latest: cmp.latest.durationSec,
-                            scale: Math.max(cmp.first.durationSec, cmp.latest.durationSec, 1),
-                            format: formatDuration,
-                          },
-                        ].map((metric) => (
-                          <div key={metric.label} className="mt-3">
-                            <p className="text-xs font-medium text-[var(--tc-muted)]">{metric.label}</p>
-                            {[
-                              { tag: 'first', value: metric.first, bar: 'bg-[#75777C]' },
-                              { tag: 'latest', value: metric.latest, bar: 'bg-[var(--tc-plum)]' },
-                            ].map((row) => (
-                              <div key={row.tag} className="mt-1 flex items-center gap-2 text-xs">
-                                <span className="w-14 shrink-0 text-[var(--tc-faint)]">
-                                  {t(`dash.${row.tag}`)}
-                                </span>
-                                <span className="h-3 flex-1 overflow-hidden rounded-full bg-[var(--tc-pale-sage)]">
-                                  <span
-                                    className={`np-smooth-fill block h-3 rounded-full ${row.bar}`}
-                                    style={{
-                                      width: `${Math.max(4, (row.value / metric.scale) * 100)}%`,
-                                    }}
-                                  />
-                                </span>
-                                <span className="w-16 shrink-0 text-right text-[var(--tc-muted)]">
-                                  {metric.format(row.value)}
-                                </span>
+              {/* 3. Game Progress (collapsible) & 4. Badges */}
+              <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-2">
+                <section
+                  className="rounded-[24px] border border-[#E4D9FC]/70 bg-[#FFFDF9] p-5"
+                  style={{ boxShadow: '0 8px 30px rgba(58, 35, 130, 0.05)' }}
+                >
+                  <h2 className="text-lg font-bold text-[#30283D]">Your game progress</h2>
+                  <p className="mt-0.5 text-xs text-[#746F80]">
+                    Explore how your performance is changing over time.
+                  </p>
+
+                  {comparisons.length === 0 ? (
+                    <p className="mt-3 rounded-xl bg-[#F8F5FC] p-4 text-sm text-[#746F80]">
+                      {t('dash.noGamesTrend')}
+                    </p>
+                  ) : (
+                    <div className="mt-3 space-y-2.5">
+                      {comparisons.map((cmp) => {
+                        const isOpen = Boolean(openGames[cmp.game])
+                        return (
+                          <div key={cmp.game} className="rounded-[18px] bg-[#F8F5FC] p-3.5">
+                            <button
+                              type="button"
+                              aria-expanded={isOpen}
+                              onClick={() => toggleGame(cmp.game)}
+                              className="flex w-full items-center justify-between gap-2 text-left"
+                            >
+                              <div>
+                                <p className="text-sm font-bold text-[#30283D]">{labelGame(cmp.game)}</p>
+                                <p className="text-xs text-[#746F80]">
+                                  {cmp.count} {cmp.count === 1 ? t('common.game') : t('common.games')} · {Math.round(cmp.first.accuracy)}% → {Math.round(cmp.latest.accuracy)}%
+                                </p>
                               </div>
-                            ))}
+                              <span
+                                aria-hidden="true"
+                                className={`text-sm font-bold text-[#746F80] transition-transform ${isOpen ? 'rotate-180' : ''}`}
+                              >
+                                ▾
+                              </span>
+                            </button>
+
+                            {isOpen && (
+                              <div className="mt-3 space-y-3 border-t border-[#E4D9FC]/70 pt-3">
+                                {[
+                                  {
+                                    label: t('dash.metric.accuracy'),
+                                    first: cmp.first.accuracy,
+                                    latest: cmp.latest.accuracy,
+                                    scale: 100,
+                                    format: (v) => `${Math.round(v)}%`,
+                                  },
+                                  {
+                                    label: t('dash.metric.level'),
+                                    first: cmp.first.bestLevel,
+                                    latest: cmp.latest.bestLevel,
+                                    scale: Math.max(3, cmp.first.bestLevel, cmp.latest.bestLevel),
+                                    format: (v) => String(v),
+                                  },
+                                  {
+                                    label: t('dash.metric.time'),
+                                    first: cmp.first.durationSec,
+                                    latest: cmp.latest.durationSec,
+                                    scale: Math.max(cmp.first.durationSec, cmp.latest.durationSec, 1),
+                                    format: formatDuration,
+                                  },
+                                ].map((metric) => (
+                                  <div key={metric.label}>
+                                    <p className="text-xs font-semibold text-[#746F80]">{metric.label}</p>
+                                    {[
+                                      { tag: 'first', value: metric.first, bar: 'bg-[#A39AAE]' },
+                                      { tag: 'latest', value: metric.latest, bar: 'bg-[#5B32C9]' },
+                                    ].map((row) => (
+                                      <div key={row.tag} className="mt-1 flex items-center gap-2 text-xs">
+                                        <span className="w-12 shrink-0 text-[#746F80]">{t(`dash.${row.tag}`)}</span>
+                                        <span className="h-2.5 flex-1 overflow-hidden rounded-full bg-white">
+                                          <span
+                                            className={`block h-2.5 rounded-full ${row.bar}`}
+                                            style={{ width: `${Math.max(4, (row.value / metric.scale) * 100)}%` }}
+                                          />
+                                        </span>
+                                        <span className="w-14 shrink-0 text-right font-semibold text-[#30283D]">
+                                          {metric.format(row.value)}
+                                        </span>
+                                      </div>
+                                    ))}
+                                  </div>
+                                ))}
+                              </div>
+                            )}
                           </div>
-                        ))}
+                        )
+                      })}
+                    </div>
+                  )}
+                </section>
+
+                <section
+                  className="rounded-[24px] border border-[#E4D9FC]/70 bg-[#FFFDF9] p-5"
+                  style={{ boxShadow: '0 8px 30px rgba(58, 35, 130, 0.05)' }}
+                >
+                  <h2 className="text-lg font-bold text-[#30283D]">Your achievements</h2>
+                  <p className="mt-0.5 text-xs text-[#746F80]">
+                    Earned badges light up as you keep showing up.
+                  </p>
+                  <div className="mt-3 grid grid-cols-2 gap-2.5 sm:grid-cols-3">
+                    {badgeList.map((badge) => (
+                      <div
+                        key={badge.id}
+                        className={`rounded-[18px] p-3 text-center transition ${
+                          badge.earned
+                            ? 'border border-[#E4D9FC] bg-[#F0EAFE]'
+                            : 'bg-[#F8F5FC] opacity-60'
+                        }`}
+                      >
+                        <div className="flex justify-center">
+                          <PixelBadge earned={badge.earned} />
+                        </div>
+                        <p className="mt-1.5 text-xs font-bold text-[#30283D]">{t(badge.label)}</p>
+                        <p className="mt-0.5 text-[11px] leading-snug text-[#746F80]">{t(badge.hint)}</p>
                       </div>
                     ))}
                   </div>
-                )}
-                </details>
+                </section>
+              </div>
 
-                <h2 className="mt-6 text-base font-semibold">{t('dash.recent')}</h2>
+              {/* 5. Recent Games — Compact Horizontal Rows */}
+              <section
+                className="rounded-[24px] border border-[#E4D9FC]/70 bg-[#FFFDF9] p-5"
+                style={{ boxShadow: '0 8px 30px rgba(58, 35, 130, 0.05)' }}
+              >
+                <h2 className="text-lg font-bold text-[#30283D]">Recently played</h2>
                 {stats.total === 0 ? (
-                  <p className="np-inset mt-3 p-4 text-sm text-[var(--tc-muted)]">{t('dash.noGames')}</p>
+                  <p className="mt-3 rounded-xl bg-[#F8F5FC] p-4 text-sm text-[#746F80]">
+                    {t('dash.noGames')}
+                  </p>
                 ) : (
-                  <ul className="mt-3 space-y-2">
-                    {activeSessions.slice(0, 5).map((session) => (
-                      <li key={session.id} className="np-inset px-4 py-3 text-sm">
-                        <div className="flex items-center justify-between gap-2">
-                          <span className="font-semibold">{labelGame(session.game)}</span>
-                          <span className="text-[var(--tc-muted)]">{formatDay(session.created_at)}</span>
+                  <ul className="mt-3 divide-y divide-[#E4D9FC]/60">
+                    {activeSessions.slice(0, 6).map((session) => (
+                      <li key={session.id} className="flex flex-wrap items-center justify-between gap-2 py-2.5 text-sm">
+                        <div className="min-w-0">
+                          <span className="font-bold text-[#30283D]">{labelGame(session.game)}</span>
+                          <span className="ml-2 text-xs text-[#746F80]">
+                            Score: {Math.round(session.accuracy)}% · +{POINTS_PER_GAME} pts
+                          </span>
                         </div>
-                        <div className="mt-1 text-[var(--tc-muted)]">
-                          {t('dash.accuracyLine', {
-                            accuracy: Math.round(session.accuracy),
-                            level: session.best_level,
-                            duration: formatDuration(session.duration_sec),
-                            pauses:
-                              session.pauses === 1
-                                ? t('common.pause')
-                                : t('common.pausesLower'),
-                            points: POINTS_PER_GAME,
-                          })}
+                        <div className="flex items-center gap-2 text-xs">
+                          {session.mood && (
+                            <span className="inline-flex items-center gap-1 rounded-full bg-[#F0EAFE] px-2.5 py-0.5 text-[#3A2382]">
+                              <span className="font-semibold">{t('dash.felt')}</span>
+                              <MoodDisplay mood={session.mood} />
+                            </span>
+                          )}
+                          <span className="text-[#A39AAE]">{formatDay(session.created_at)}</span>
                         </div>
-                        {session.mood && (
-                          <p className="mt-1 text-xs text-[var(--tc-plum)]">
-                            {t('dash.felt', { mood: t(`mood.${session.mood}`).toLowerCase() })}
-                          </p>
-                        )}
                       </li>
                     ))}
                   </ul>
                 )}
-              </div>
-            </div>
+              </section>
+
+              {/* 6. Demo Sample Data Controls */}
+              <section className="flex flex-wrap items-center justify-between gap-3 rounded-[20px] border border-dashed border-[#E4D9FC] bg-[#F8F5FC] px-4 py-3">
+                <div className="flex items-center gap-2 text-xs text-[#746F80]">
+                  <span className="rounded-full bg-[#FFF2E9] px-2 py-0.5 font-bold text-[#B77D5F]">
+                    DEMO ONLY
+                  </span>
+                  <span>
+                    {demo ? t('dash.demoNotice') : 'Preview sample progress without affecting your saved data.'}
+                  </span>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setDemo(!demo)}
+                  className="np-btn px-4 py-2 text-xs font-bold"
+                >
+                  {demo ? t('dash.exitDemo') : 'Load demo data'}
+                </button>
+              </section>
+            </>
           )}
-        </section>
+        </div>
       </div>
     </main>
   )

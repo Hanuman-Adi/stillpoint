@@ -12,9 +12,11 @@ const SKILL_CARDS = [
     tint: '#E6EEE7',
     accent: '#5E725F',
     icon: (
-      <svg viewBox="0 0 24 24" className="h-5 w-5" aria-hidden="true">
-        <circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" strokeWidth="2" />
-        <circle cx="12" cy="12" r="3" fill="currentColor" />
+      <svg viewBox="0 0 56 56" className="h-14 w-14" aria-hidden="true">
+        <circle cx="34" cy="23" r="18" fill="none" stroke="currentColor" strokeWidth="2.5" />
+        <circle cx="34" cy="23" r="11" fill="none" stroke="currentColor" strokeWidth="2.5" />
+        <circle cx="34" cy="23" r="4" fill="currentColor" />
+        <path d="M5 51 27 29m-9 1 9-1-1 9" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
       </svg>
     ),
   },
@@ -25,9 +27,9 @@ const SKILL_CARDS = [
     tint: '#F2D8C9',
     accent: '#6F5B7E',
     icon: (
-      <svg viewBox="0 0 24 24" className="h-5 w-5" aria-hidden="true">
-        <path d="M4 12 q4 -5 8 0 t8 0" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
-        <path d="M4 17 q4 -4 8 0 t8 0" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+      <svg viewBox="0 0 56 56" className="h-14 w-14" aria-hidden="true">
+        <path d="M15 7h26M15 49h26M18 8c0 10 3 13 10 20-7 7-10 10-10 20m20-40c0 10-3 13-10 20 7 7 10 10 10 20" fill="none" stroke="currentColor" strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round" />
+        <path d="M23 15h10l-5 8-5-8Zm0 26h10l-5-8-5 8Z" fill="currentColor" />
       </svg>
     ),
   },
@@ -38,11 +40,21 @@ const SKILL_CARDS = [
     tint: '#EEE8F2',
     accent: '#6F5B7E',
     icon: (
-      <svg viewBox="0 0 24 24" className="h-5 w-5" aria-hidden="true">
-        <rect x="4" y="4" width="6.5" height="6.5" rx="1.5" fill="currentColor" />
-        <rect x="13.5" y="4" width="6.5" height="6.5" rx="1.5" fill="currentColor" />
-        <rect x="4" y="13.5" width="6.5" height="6.5" rx="1.5" fill="currentColor" />
-        <rect x="13.5" y="13.5" width="6.5" height="6.5" rx="1.5" fill="#5E725F" />
+      <svg viewBox="0 0 56 56" className="h-14 w-14" aria-hidden="true">
+        <path d="M27 12c-2-5-10-4-10 2-6-2-10 4-7 9-5 3-4 10 1 12-2 6 3 11 8 9 2 5 7 5 9 1V14m2-2c2-5 10-4 10 2 6-2 10 4 7 9 5 3 4 10-1 12 2 6-3 11-8 9-2 5-7 5-9 1V14" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" />
+        <path d="M19 22c4-2 7 1 7 4m-11 5c4-2 8 0 9 4m14-13c-4-2-7 1-7 4m11 5c-4-2-8 0-9 4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+      </svg>
+    ),
+  },
+  {
+    key: 'flexibility',
+    titleKey: 'skill.Flexibility',
+    lineKey: 'front.card.flexibility.line',
+    tint: '#E8E5F4',
+    accent: '#685A9F',
+    icon: (
+      <svg viewBox="0 0 56 56" className="h-14 w-14" aria-hidden="true">
+        <path d="M8 19h25c7 0 11 4 11 11v1m0 0-7-7m7 7 7-7M48 38H23c-7 0-11-4-11-11v-1m0 0 7 7m-7-7-7 7" fill="none" stroke="currentColor" strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round" />
       </svg>
     ),
   },
@@ -59,10 +71,10 @@ function FrontPage() {
 
         <section className="tc-page-enter mt-6 grid grid-cols-1 items-center gap-8 py-4 sm:mt-8 lg:grid-cols-2 lg:gap-12 lg:py-10">
           <div className="text-center lg:text-left">
-            <h1 className="font-bold leading-tight text-[#2F3033]">
+            <h1 className="text-[clamp(1.76rem,3.08vw,2.75rem)] font-bold leading-tight text-[#2F3033]">
               {t('front.title')}
             </h1>
-            <p className="mx-auto mt-4 max-w-md text-lg leading-7 text-[#56585D] lg:mx-0">
+            <p className="mx-auto mt-4 max-w-md text-[clamp(1.24rem,3vw,1.29rem)] leading-7 text-[#56585D] lg:mx-0">
               {t('front.subtitle')}
             </p>
 
@@ -98,20 +110,20 @@ function FrontPage() {
         </section>
 
         <section className="tc-page-enter mt-6 pb-6 sm:mt-8" aria-label="Skills">
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-3 sm:gap-5">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-5 lg:grid-cols-4">
             {SKILL_CARDS.map((card) => (
               <article
                 key={card.key}
                 className="np-card flex flex-col bg-white/90 p-5 backdrop-blur-sm transition-transform duration-200 hover:-translate-y-1 sm:p-6"
               >
                 <div
-                  className="flex h-10 w-10 items-center justify-center rounded-xl"
+                  className="flex h-16 w-16 items-center justify-center rounded-2xl"
                   style={{ backgroundColor: card.tint, color: card.accent }}
                 >
                   {card.icon}
                 </div>
-                <h2 className="mt-4 text-lg font-bold text-[#2F3033]">{t(card.titleKey)}</h2>
-                <p className="mt-1 flex-1 text-base leading-6 text-[#56585D]">{t(card.lineKey)}</p>
+                <h2 className="mt-4 text-[clamp(1.24rem,2.4vw,1.29rem)] font-bold text-[#2F3033]">{t(card.titleKey)}</h2>
+                <p className="mt-1 flex-1 text-[clamp(1.1rem,2.8vw,1.15rem)] leading-6 text-[#56585D]">{t(card.lineKey)}</p>
                 <div className="mt-4 flex flex-wrap items-center gap-x-3 gap-y-1 border-t border-[#E0DBD0]/80 pt-3 text-sm font-semibold">
                   {loggedIn ? (
                     <Link

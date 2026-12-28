@@ -8,7 +8,7 @@ function CursorFirefly() {
   const { pathname } = useLocation()
   const dotRef = useRef(null)
   const [enabled, setEnabled] = useState(false)
-  const isGame = pathname.startsWith('/games/')
+  const isGame = pathname.startsWith('/games/') || pathname === '/share'
 
   useEffect(() => {
     if (typeof window === 'undefined' || !window.matchMedia) return

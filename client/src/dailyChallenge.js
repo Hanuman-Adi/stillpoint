@@ -3,8 +3,9 @@
 
 import { formatDay } from './dashboardLogic'
 import { isCurrentGame } from './gamesList'
+import { MOODS } from './moods'
 
-export const MOODS = ['Calm', 'Okay', 'Frustrated']
+export { MOODS }
 
 const MOOD_CHECK_KEY = 'think_calm_mood_check'
 

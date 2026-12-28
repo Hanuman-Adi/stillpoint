@@ -7,6 +7,7 @@ import { ColourFocusDemo } from '../components/GameDemos'
 import HowToPlay from '../components/HowToPlay'
 import PixelSparkle from '../components/PixelSparkle'
 import ReflectionQuestion from '../components/ReflectionQuestion'
+import TimerRunner from '../components/TimerRunner'
 import { saveGameResult } from '../gameSessions'
 import {
   BREATH_SECONDS,
@@ -116,11 +117,13 @@ function Intro({ onStart }) {
   return (
     <HowToPlay
       area="focus"
+      accent="#CF1F6B"
       eyebrow="Colour Focus"
       titleKey="colour.intro.title"
       stepKeys={['colour.how.1', 'colour.how.2', 'colour.how.3']}
       demo={<ColourFocusDemo />}
       onStart={onStart}
+      onClose={() => window.location.assign('/home')}
     />
   )
 }
@@ -135,7 +138,7 @@ function ResultScreen({ state, saveStatus, onRetry, sessionId }) {
   const { t } = useLanguage()
 
   return (
-    <section className="np-card mt-8 p-6 text-center sm:p-8">
+    <section className="np-card mt-4 p-5 text-center sm:p-6">
       <p className="flex items-center justify-center gap-2 text-sm font-semibold text-[var(--tc-plum)]"><PixelSparkle className="h-5 w-5" /> {t('game.complete.colour-focus')}</p>
       <h1 className="mt-2 text-3xl font-semibold text-[var(--tc-charcoal)]">{t('game.result.title')}</h1>
       <p className="mt-3 text-base leading-7 text-[var(--tc-muted)]">{getKindMessage(state.accuracy, t)}</p>
@@ -285,8 +288,8 @@ function ColourFocus() {
     <main
       className={
         isPlaying
-          ? 'flex h-[100dvh] flex-col overflow-hidden bg-[var(--tc-cream)] px-5 py-3 text-[var(--tc-charcoal)] sm:py-6'
-          : 'min-h-screen bg-[var(--tc-cream)] px-5 py-8 text-[var(--tc-charcoal)] sm:py-12'
+          ? 'tc-game-screen tc-bg-colour-focus flex min-h-dvh flex-col px-4 pb-4 pt-1 text-[var(--tc-charcoal)] sm:px-6 sm:pt-2'
+          : 'tc-game-screen tc-bg-colour-focus min-h-dvh px-4 pb-4 pt-1 text-[var(--tc-charcoal)] sm:px-6 sm:pt-2'
       }
     >
       <div
@@ -304,6 +307,7 @@ function ColourFocus() {
           <BreathingPause
             seconds={BREATH_SECONDS}
             paused={infoOpen}
+            recovery
             onDone={(completed) => dispatch({ type: 'END_BREATHING', completed })}
           />
         )}
@@ -336,13 +340,22 @@ function ColourFocus() {
               </div>
             </div>
 
-            <div className="mt-3 h-2 shrink-0 overflow-hidden rounded-full bg-[var(--tc-pale-sage)]">
-              <div
-                className={`h-full rounded-full transition-all duration-1000 ${
-                  state.timeLeft <= 2 ? 'bg-[#FFB84D]' : 'bg-[var(--tc-plum)]'
-                }`}
-                style={{ width: `${timerPercent}%` }}
+            <div className="mt-3 shrink-0">
+              <TimerRunner
+                progress={100 - timerPercent}
+                accent="#CF1F6B"
+                prize="spark"
+                feedback={state.phase === 'feedback' ? state.feedback : null}
+                resetKey={state.index}
               />
+              <div className="mt-1 h-2 overflow-hidden rounded-full bg-[var(--tc-pale-sage)]">
+                <div
+                  className={`h-full rounded-full transition-all duration-1000 ${
+                    state.timeLeft <= 2 ? 'bg-[#FFB84D]' : 'bg-[var(--tc-plum)]'
+                  }`}
+                  style={{ width: `${timerPercent}%` }}
+                />
+              </div>
             </div>
             <p className="mt-1 shrink-0 text-right text-xs text-[var(--tc-faint)] sm:text-sm">
               {t('colour.timeLeft', { seconds: state.timeLeft, level: levelSeconds })}

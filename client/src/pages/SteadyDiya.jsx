@@ -2,7 +2,10 @@ import { useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import AppHeader from '../components/AppHeader'
 import BreathingPause from '../components/BreathingPause'
+import HowToPlay from '../components/HowToPlay'
+import ReflectionQuestion from '../components/ReflectionQuestion'
 import { saveGameResult } from '../gameSessions'
+import { playSound } from '../sounds'
 import { useLanguage } from '../LanguageContext'
 
 // Three winding SVG paths (viewBox 0 0 360 220)
@@ -46,13 +49,14 @@ function SteadyDiya() {
   const startTimeRef = useRef(null)
 
   const [levelIdx, setLevelIdx] = useState(0)
-  const [phase, setPhase] = useState('ready') // ready | carrying | out | roundDone | pause | finish
+  const [phase, setPhase] = useState('intro') // intro | ready | carrying | out | roundDone | pause | finish
   const [diyaPos, setDiyaPos] = useState(LEVELS[0].start)
   const [speedRatio, setSpeedRatio] = useState(0)
   const [outReason, setOutReason] = useState('')
   const [outCount, setOutCount] = useState(0)
   const [pauses, setPauses] = useState(0)
   const [saveState, setSaveState] = useState('idle')
+  const [sessionId, setSessionId] = useState(null)
 
   const current = LEVELS[levelIdx]
 
@@ -100,6 +104,7 @@ function SteadyDiya() {
   }
 
   function extinguish(reason) {
+    playSound('wrong')
     setOutReason(reason)
     setOutCount((c) => {
       const next = c + 1
@@ -162,6 +167,7 @@ function SteadyDiya() {
   }
 
   async function finishGame() {
+    playSound('win')
     setPhase('finish')
     setSaveState('saving')
     const durationSec = Math.max(
@@ -170,13 +176,14 @@ function SteadyDiya() {
     )
     const accuracy = Math.max(30, Math.round(100 - outCount * 12))
     try {
-      await saveGameResult({
+      const saved = await saveGameResult({
         game: 'steady-diya',
         accuracy,
         bestLevel: LEVELS.length,
         durationSec,
         pauses,
       })
+      setSessionId(saved?.session?.id ?? null)
       setSaveState('saved')
     } catch {
       setSaveState('error')
@@ -186,9 +193,25 @@ function SteadyDiya() {
   const finalAccuracy = Math.max(30, Math.round(100 - outCount * 12))
 
   return (
-    <main className="min-h-dvh px-4 pb-12 pt-2 text-[#2F3033] sm:px-8">
+    <main className="tc-game-screen tc-bg-steady-diya min-h-dvh px-4 pb-4 pt-1 text-[#2F3033] sm:px-6 sm:pt-2">
       <div className="mx-auto w-full max-w-2xl">
         <AppHeader />
+
+        {phase === 'intro' && (
+          <HowToPlay
+            area="patience"
+            accent="#B0218A"
+            eyebrow={t('diya.title')}
+            titleKey="diya.subtitle"
+            stepKeys={[
+              'diya.holdStart',
+              'diya.slowDown',
+              'diya.offPath',
+            ]}
+            onStart={() => setPhase('ready')}
+            onClose={() => navigate('/home')}
+          />
+        )}
 
         <section className="np-card tc-page-enter mt-4 p-5 sm:p-6">
           <div className="flex flex-wrap items-center justify-between gap-2">
@@ -205,6 +228,7 @@ function SteadyDiya() {
             <div className="mt-5">
               <BreathingPause
                 seconds={20}
+                recovery
                 onDone={() => {
                   setDiyaPos(current.start)
                   setPhase('ready')
@@ -241,6 +265,7 @@ function SteadyDiya() {
                       ? t('common.couldNotSave')
                       : ''}
               </p>
+              <ReflectionQuestion sessionId={sessionId} />
               <div className="mt-5 flex flex-wrap justify-center gap-3">
                 <button
                   type="button"
@@ -249,6 +274,7 @@ function SteadyDiya() {
                     setOutCount(0)
                     setPauses(0)
                     setSaveState('idle')
+                    setSessionId(null)
                     startTimeRef.current = null
                     setPhase('ready')
                   }}

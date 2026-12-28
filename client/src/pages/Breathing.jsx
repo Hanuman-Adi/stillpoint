@@ -1,6 +1,5 @@
 import { useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
-import { AreaBand, CornerAccent, FloatingShapes } from '../components/Accents'
 import AppHeader from '../components/AppHeader'
 import BreathingPause from '../components/BreathingPause'
 import { nextGameAfterBreathing } from '../dailyChallenge'
@@ -16,64 +15,74 @@ function Breathing() {
   const [infoOpen, setInfoOpen] = useState(false)
 
   return (
-    <main className="min-h-dvh px-4 pb-10 pt-2 text-[#2F3033] sm:px-8">
-      <div className="mx-auto w-full max-w-5xl">
-        <AppHeader />
-        <div className="tc-breathing-scope tc-page-enter mt-3">
+    <main className="min-h-dvh px-4 pb-8 pt-1 text-[#30283D] sm:px-6">
+      <div className="mx-auto w-full max-w-[1140px]">
+        <AppHeader onInfoOpenChange={setInfoOpen} />
 
-        {completed === null ? (
-          <BreathingPause
-            key={round}
-            eyebrow={t('breathing.page.eyebrow')}
-            hint={t('breathing.page.hint')}
-            paused={infoOpen}
-            onDone={(didComplete) => setCompleted(didComplete)}
-          />
-        ) : (
-          <section className="np-card relative mt-8 p-6 text-center sm:p-8">
-            <AreaBand variant="breathing" />
-            <CornerAccent variant="breathing" />
-            <p className="text-sm font-semibold text-[#13868A]">{t('breathing.page.eyebrow')}</p>
-            <h1 className="mt-3 text-3xl font-semibold text-[var(--tc-charcoal)]">
-              {completed ? t('breathing.page.doneTitle') : t('breathing.page.pausedTitle')}
+        <div className="tc-page-enter mx-auto mt-4 flex w-full max-w-[540px] flex-col">
+          <div className="mb-3 text-center">
+            <h1 className="text-xl font-bold text-[#30283D] sm:text-2xl">
+              Take a moment for yourself.
             </h1>
-            <p className="mt-3 text-base leading-7 text-[var(--tc-muted)]">
-              {completed ? t('breathing.page.doneText') : t('breathing.page.pausedText')}
+            <p className="mt-0.5 text-sm text-[#746F80]">
+              Slow down, relax and breathe.
             </p>
+          </div>
 
-            {nextGame && (
-              <button
-                type="button"
-                onClick={() => navigate(nextGame.to)}
-                className="mt-6 w-full rounded-xl bg-[var(--tc-plum)] px-4 py-3.5 font-semibold text-white transition hover:bg-[var(--tc-plum-deep)]"
-              >
-                {t('breathing.page.goTo', { game: t(nextGame.name) })}
-              </button>
-            )}
+          {completed === null ? (
+            <BreathingPause
+              key={round}
+              eyebrow={t('breathing.page.eyebrow')}
+              hint={t('breathing.page.hint')}
+              paused={infoOpen}
+              inline
+              onDone={(didComplete) => setCompleted(didComplete)}
+            />
+          ) : (
+            <section
+              className="rounded-[24px] border border-[#E4D9FC]/80 bg-[#FFFDF9] p-6 text-center sm:p-8"
+              style={{ boxShadow: '0 8px 30px rgba(58, 35, 130, 0.06)' }}
+            >
+              <p className="text-xs font-bold uppercase tracking-[0.12em] text-[#3F7A52]">
+                {t('breathing.page.eyebrow')}
+              </p>
+              <h2 className="mt-2 text-2xl font-bold text-[#30283D]">
+                {completed ? t('breathing.page.doneTitle') : t('breathing.page.pausedTitle')}
+              </h2>
+              <p className="mt-2 text-sm leading-6 text-[#746F80]">
+                {completed ? t('breathing.page.doneText') : t('breathing.page.pausedText')}
+              </p>
 
-            <button
-              type="button"
-              onClick={() => navigate('/home')}
-              className={
-                nextGame
-                  ? 'mt-3 w-full rounded-xl border border-[var(--tc-border)] bg-[var(--tc-cream)] px-4 py-3.5 font-semibold text-[var(--tc-charcoal)] transition hover:border-[var(--tc-plum)] hover:bg-[var(--tc-lavender)]'
-                  : 'mt-6 w-full rounded-xl bg-[var(--tc-plum)] px-4 py-3.5 font-semibold text-white transition hover:bg-[var(--tc-plum-deep)]'
-              }
-            >
-              {t('common.backToHome')}
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                setCompleted(null)
-                setRound((current) => current + 1)
-              }}
-              className="mt-3 w-full rounded-xl border border-[var(--tc-border)] bg-[var(--tc-cream)] px-4 py-3.5 font-semibold text-[var(--tc-charcoal)] transition hover:border-[var(--tc-plum)] hover:bg-[var(--tc-lavender)]"
-            >
-              {t('breathing.page.breatheAgain')}
-            </button>
-          </section>
-        )}
+              <div className="mt-5 flex flex-col gap-2.5 sm:flex-row sm:justify-center">
+                {nextGame && (
+                  <button
+                    type="button"
+                    onClick={() => navigate(nextGame.to)}
+                    className="np-btn np-btn-primary px-5 py-2.5 text-sm font-bold"
+                  >
+                    {t('breathing.page.goTo', { game: t(nextGame.name) })}
+                  </button>
+                )}
+                <button
+                  type="button"
+                  onClick={() => {
+                    setCompleted(null)
+                    setRound((current) => current + 1)
+                  }}
+                  className={nextGame ? 'np-btn px-5 py-2.5 text-sm' : 'np-btn np-btn-primary px-5 py-2.5 text-sm font-bold'}
+                >
+                  {t('breathing.page.breatheAgain')}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => navigate('/home')}
+                  className="np-btn px-5 py-2.5 text-sm"
+                >
+                  {t('common.backToHome')}
+                </button>
+              </div>
+            </section>
+          )}
         </div>
       </div>
     </main>

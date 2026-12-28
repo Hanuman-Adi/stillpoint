@@ -2,7 +2,10 @@ import { useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import AppHeader from '../components/AppHeader'
 import BreathingPause from '../components/BreathingPause'
+import HowToPlay from '../components/HowToPlay'
+import ReflectionQuestion from '../components/ReflectionQuestion'
 import { saveGameResult } from '../gameSessions'
+import { playSound } from '../sounds'
 import { useLanguage } from '../LanguageContext'
 
 const ITEMS = [
@@ -47,13 +50,14 @@ function MarketBag() {
 
   const [roundNum, setRoundNum] = useState(1)
   const [round, setRound] = useState(() => buildRound(1))
-  const [phase, setPhase] = useState('show') // show | pick | feedback | pause | finish
+  const [phase, setPhase] = useState('intro') // intro | show | pick | feedback | pause | finish
   const [timeLeft, setTimeLeft] = useState(round.showSeconds)
   const [picked, setPicked] = useState([])
   const [scores, setScores] = useState([])
   const [wrongStreak, setWrongStreak] = useState(0)
   const [pauses, setPauses] = useState(0)
   const [saveState, setSaveState] = useState('idle')
+  const [sessionId, setSessionId] = useState(null)
 
   useEffect(() => {
     if (phase !== 'show') return undefined
@@ -85,6 +89,7 @@ function MarketBag() {
   function checkAnswer() {
     const correct = picked.filter((id) => targetIds.has(id)).length
     const roundAcc = Math.round((correct / round.targets.length) * 100)
+    playSound(roundAcc === 100 ? 'correct' : 'wrong')
     const nextScores = [...scores, roundAcc]
     setScores(nextScores)
 
@@ -100,18 +105,20 @@ function MarketBag() {
 
   async function nextRound() {
     if (roundNum >= TOTAL_ROUNDS) {
+      playSound('win')
       setPhase('finish')
       setSaveState('saving')
       const avg = Math.round(scores.reduce((a, b) => a + b, 0) / Math.max(1, scores.length))
       const durationSec = Math.max(1, Math.round((Date.now() - startTimeRef.current) / 1000))
       try {
-        await saveGameResult({
+        const saved = await saveGameResult({
           game: 'market-bag',
           accuracy: avg,
           bestLevel: Math.max(1, scores.filter((s) => s === 100).length || 1),
           durationSec,
           pauses,
         })
+        setSessionId(saved?.session?.id ?? null)
         setSaveState('saved')
       } catch {
         setSaveState('error')
@@ -130,7 +137,7 @@ function MarketBag() {
   const avgScore = Math.round(scores.reduce((a, b) => a + b, 0) / Math.max(1, scores.length))
 
   return (
-    <main className="min-h-dvh px-4 pb-12 pt-2 text-[#2F3033] sm:px-8">
+    <main className="tc-game-screen tc-bg-market-bag min-h-dvh px-4 pb-4 pt-1 text-[#2F3033] sm:px-6 sm:pt-2">
       <div className="mx-auto w-full max-w-2xl">
         <AppHeader />
 
@@ -146,9 +153,25 @@ function MarketBag() {
           </div>
 
           {phase === 'pause' && (
-            <div className="mt-5">
-              <BreathingPause seconds={20} onDone={nextRound} />
+            <div className="mt-3">
+              <BreathingPause seconds={20} recovery onDone={nextRound} />
             </div>
+          )}
+
+          {phase === 'intro' && (
+            <HowToPlay
+              area="memory"
+              accent="#D94325"
+              eyebrow={t('market.title')}
+              titleKey="market.subtitle"
+              stepKeys={[
+                'market.subtitle',
+                'market.readyNow',
+                'market.check',
+              ]}
+              onStart={() => setPhase('show')}
+              onClose={() => navigate('/home')}
+            />
           )}
 
           {phase === 'show' && (
@@ -272,6 +295,7 @@ function MarketBag() {
                       ? t('common.couldNotSave')
                       : ''}
               </p>
+              <ReflectionQuestion sessionId={sessionId} />
               <div className="mt-5 flex flex-wrap justify-center gap-3">
                 <button
                   type="button"
@@ -283,6 +307,7 @@ function MarketBag() {
                     setWrongStreak(0)
                     setPauses(0)
                     setSaveState('idle')
+                    setSessionId(null)
                     startTimeRef.current = Date.now()
                     setPhase('show')
                   }}
