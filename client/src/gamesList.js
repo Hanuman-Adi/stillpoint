@@ -1,4 +1,4 @@
-// The three games and which skill each one trains.
+// The games and which skill each one trains.
 
 export const GAMES = [
   {
@@ -6,6 +6,12 @@ export const GAMES = [
     to: '/games/colour-focus',
     skill: 'Focus',
     label: 'Play Colour Focus (Focus)',
+  },
+  {
+    id: 'tower-streams',
+    to: '/games/tower-streams',
+    skill: 'Focus',
+    label: 'Play Tower Streams (Focus)',
   },
   {
     id: 'calm-math',
@@ -27,4 +33,8 @@ export function mainGameFor(skill) {
 
 export function otherGamesFor(skill) {
   return GAMES.filter((game) => game.skill !== skill)
+}
+
+export function skillGamesFor(skill) {
+  return GAMES.filter((game) => game.skill === skill)
 }

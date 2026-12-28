@@ -50,7 +50,9 @@
 - Tower results save to the dashboard: on win/lose the page POSTs to
   /api/game-sessions (game 'tower-streams', accuracy 100/0, bestLevel =
   towers captured, duration, pauses) when logged in; dashboard label added;
-  Home has a "Play Tower Streams (bonus game)" link. Build passes (46 modules).
+  Home lists Tower Streams under Focus and links to /games/tower-streams,
+  which embeds /tower/index.html?embed=1 with app header, Back button and
+  research note button. Build passes.
 
 ## Pending
 - None right now.

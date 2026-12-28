@@ -13,6 +13,7 @@ import Login from './pages/Login'
 import PatternRecall from './pages/PatternRecall'
 import Register from './pages/Register'
 import Research from './pages/Research'
+import TowerStreams from './pages/TowerStreams'
 
 function ProtectedRoute({ children }) {
   if (!getToken()) {
@@ -74,6 +75,14 @@ function App() {
           element={
             <ProtectedRoute>
               <ColourFocus />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/games/tower-streams"
+          element={
+            <ProtectedRoute>
+              <TowerStreams />
             </ProtectedRoute>
           }
         />

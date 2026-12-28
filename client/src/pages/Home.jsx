@@ -12,7 +12,7 @@ import {
   todayGameFor,
 } from '../dailyChallenge'
 import { POINTS_PER_GAME, totalPoints } from '../dashboardLogic'
-import { mainGameFor, otherGamesFor } from '../gamesList'
+import { mainGameFor, otherGamesFor, skillGamesFor } from '../gamesList'
 
 function Home() {
   const navigate = useNavigate()
@@ -62,6 +62,10 @@ function Home() {
   }, [navigate])
 
   const mainGame = assessment ? mainGameFor(assessment.skill) : null
+  const extraSkillGames =
+    assessment && mainGame
+      ? skillGamesFor(assessment.skill).filter((game) => game.id !== mainGame.id)
+      : []
   const otherGames = assessment ? otherGamesFor(assessment.skill) : []
   const todayGame = assessment ? todayGameFor(assessment.skill, mood) : null
   const dailyDone = todayGame
@@ -195,6 +199,17 @@ function Home() {
                 {mainGame.label}
               </button>
 
+              {extraSkillGames.map((game) => (
+                <button
+                  key={game.id}
+                  type="button"
+                  onClick={() => navigate(game.to)}
+                  className="mt-3 w-full rounded-xl border border-slate-700 px-4 py-4 text-lg font-semibold text-slate-200 transition hover:border-slate-500 hover:bg-slate-900"
+                >
+                  {game.label}
+                </button>
+              ))}
+
               {otherGames.map((game) => (
                 <button
                   key={game.id}
@@ -213,13 +228,6 @@ function Home() {
               >
                 Breathing
               </button>
-
-              <a
-                href="/tower/index.html"
-                className="mt-3 block w-full rounded-xl border border-teal-500/40 bg-teal-500/10 px-4 py-4 text-center text-lg font-semibold text-teal-200 transition hover:border-teal-400 hover:bg-teal-500/20"
-              >
-                Play Tower Streams (bonus game)
-              </a>
 
               <button
                 type="button"

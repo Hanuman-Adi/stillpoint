@@ -7,6 +7,8 @@ import ReflectionQuestion from '../components/ReflectionQuestion'
 import { saveGameResult } from '../gameSessions'
 import {
   BREATH_SECONDS,
+  COLOUR_HEX,
+  COLOUR_NAMES,
   colourFocusReducer,
   GAME_ID,
   initialColourFocusState,
@@ -15,27 +17,8 @@ import {
 } from '../games/colourFocusLogic'
 
 const FEEDBACK_MS = 900
-
-const INK = {
-  red: 'text-red-500',
-  blue: 'text-blue-500',
-  green: 'text-green-500',
-  yellow: 'text-amber-400',
-}
-
-const SWATCH = {
-  red: 'bg-red-500',
-  blue: 'bg-blue-500',
-  green: 'bg-green-500',
-  yellow: 'bg-amber-400',
-}
-
-const NAMES = {
-  red: 'Red',
-  blue: 'Blue',
-  green: 'Green',
-  yellow: 'Yellow',
-}
+const TIMER_TICK_MS = 500
+const TIMER_TICK_SECONDS = 0.5
 
 function Intro({ onStart }) {
   return (
@@ -49,7 +32,10 @@ function Intro({ onStart }) {
           A colour word appears in a different ink colour. Tap the{' '}
           <span className="font-semibold text-teal-300">ink colour</span> — not the word.
         </li>
-        <li>20 rounds. Level 1 gives 6s, level 2 gives 4s, level 3 gives 3s per round.</li>
+        <li>
+          20 rounds. Level 1 has four colours and 6s, level 2 adds orange and purple with
+          4.5s, level 3 uses six similar shades with 3.5s per round.
+        </li>
         <li>Three correct in a row moves you up. Two wrong in a row offers a slow breath.</li>
       </ul>
       <button
@@ -140,7 +126,10 @@ function ColourFocus() {
 
   useEffect(() => {
     if (infoOpen || state.phase !== 'question') return
-    const timer = setTimeout(() => dispatch({ type: 'TICK' }), 1000)
+    const timer = setTimeout(
+      () => dispatch({ type: 'TICK', seconds: TIMER_TICK_SECONDS }),
+      TIMER_TICK_MS,
+    )
     return () => clearTimeout(timer)
   }, [state.phase, state.timeLeft, state.index, infoOpen])
 
@@ -264,9 +253,8 @@ function ColourFocus() {
 
             <div className="mt-4 rounded-2xl border border-slate-800 bg-slate-900 p-8 text-center shadow-xl">
               <p
-                className={`text-5xl font-bold uppercase tracking-wide sm:text-6xl ${
-                  INK[state.round.ink]
-                }`}
+                className="text-5xl font-bold uppercase tracking-wide sm:text-6xl"
+                style={{ color: COLOUR_HEX[state.round.ink] }}
               >
                 {state.round.word}
               </p>
@@ -275,19 +263,24 @@ function ColourFocus() {
               </p>
             </div>
 
-            <div className="mt-5 grid grid-cols-2 gap-3">
+            <div
+              className={`mt-5 grid gap-3 ${
+                state.round.options.length > 4 ? 'grid-cols-3' : 'grid-cols-2'
+              }`}
+            >
               {state.round.options.map((option) => {
                 const answered = state.phase === 'feedback'
-                const base = 'flex items-center justify-center gap-3 rounded-xl border px-4 py-5 text-xl font-semibold transition'
+                const base =
+                  'flex min-h-20 items-center justify-center rounded-xl border-2 p-4 transition'
                 let look =
-                  'border-slate-700 bg-slate-800 text-slate-100 hover:border-slate-500 hover:bg-slate-700 active:scale-95 cursor-pointer'
+                  'cursor-pointer border-slate-700 bg-slate-800 hover:border-slate-400 hover:bg-slate-700 active:scale-95'
 
                 if (answered && option === state.round.answer) {
-                  look = 'border-teal-300 bg-teal-300 text-slate-950'
+                  look = 'border-teal-300 bg-teal-300/15'
                 } else if (answered && option === state.selected) {
-                  look = 'border-rose-300 bg-rose-400/80 text-slate-950'
+                  look = 'border-rose-400 bg-rose-400/15'
                 } else if (answered) {
-                  look = 'border-slate-800 bg-slate-900 text-slate-500'
+                  look = 'border-slate-800 bg-slate-900 opacity-40'
                 }
 
                 return (
@@ -299,11 +292,11 @@ function ColourFocus() {
                     className={`${base} ${look}`}
                   >
                     <span
-                      className={`h-6 w-6 shrink-0 rounded-full border border-slate-950/40 ${
-                        SWATCH[option]
-                      }`}
+                      aria-hidden="true"
+                      className="h-12 w-12 rounded-2xl border border-slate-950/30 shadow-inner"
+                      style={{ backgroundColor: COLOUR_HEX[option] }}
                     />
-                    {NAMES[option]}
+                    <span className="sr-only">{COLOUR_NAMES[option]}</span>
                   </button>
                 )
               })}
