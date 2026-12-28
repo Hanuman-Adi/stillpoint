@@ -47,9 +47,9 @@ function GroupPixelIcon({ skill }) {
   if (skill === 'Focus') {
     return (
       <svg viewBox="0 0 12 12" className="h-6 w-6 shrink-0" aria-hidden="true" shapeRendering="crispEdges">
-        <rect x="0" y="0" width="12" height="12" fill="#F4F7FD" />
+        <rect x="0" y="0" width="12" height="12" fill="#FFFFFF" />
         <rect x="2" y="2" width="8" height="8" fill={color} />
-        <rect x="4" y="4" width="4" height="4" fill="#F4F7FD" />
+        <rect x="4" y="4" width="4" height="4" fill="#FFFFFF" />
         <rect x="5" y="5" width="2" height="2" fill={color} />
       </svg>
     )
@@ -57,8 +57,8 @@ function GroupPixelIcon({ skill }) {
   if (skill === 'Patience') {
     return (
       <svg viewBox="0 0 12 12" className="h-6 w-6 shrink-0" aria-hidden="true" shapeRendering="crispEdges">
-        <rect x="1" y="0" width="10" height="1" fill="#565C7E" />
-        <rect x="1" y="11" width="10" height="1" fill="#565C7E" />
+        <rect x="1" y="0" width="10" height="1" fill="#5A5C61" />
+        <rect x="1" y="11" width="10" height="1" fill="#5A5C61" />
         <rect x="2" y="1" width="8" height="1" fill={color} opacity="0.5" />
         <rect x="3" y="2" width="6" height="1" fill={color} opacity="0.7" />
         <rect x="4" y="3" width="4" height="1" fill={color} />
@@ -97,10 +97,10 @@ function GamePixelIcon({ gameId }) {
   if (gameId === 'tower-streams') {
     return (
       <svg viewBox="0 0 16 16" className="h-8 w-8" aria-hidden="true" shapeRendering="crispEdges">
-        <rect x="3" y="11" width="10" height="3" fill="#5B4BCF" />
-        <rect x="5" y="6" width="6" height="5" fill="#5B4BCF" />
-        <rect x="7" y="8" width="2" height="2" fill="#F4F7FD" />
-        <rect x="5" y="1" width="1" height="5" fill="#565C7E" />
+        <rect x="3" y="11" width="10" height="3" fill="#6F5B7E" />
+        <rect x="5" y="6" width="6" height="5" fill="#6F5B7E" />
+        <rect x="7" y="8" width="2" height="2" fill="#FFFFFF" />
+        <rect x="5" y="1" width="1" height="5" fill="#5A5C61" />
         <rect x="6" y="1" width="4" height="2" fill="#FFB84D" />
       </svg>
     )
@@ -108,8 +108,8 @@ function GamePixelIcon({ gameId }) {
   if (gameId === 'calm-math') {
     return (
       <svg viewBox="0 0 16 16" className="h-8 w-8" aria-hidden="true" shapeRendering="crispEdges">
-        <rect x="1" y="6" width="7" height="2" fill="#5B4BCF" />
-        <rect x="3" y="4" width="2" height="6" fill="#5B4BCF" />
+        <rect x="1" y="6" width="7" height="2" fill="#6F5B7E" />
+        <rect x="3" y="4" width="2" height="6" fill="#6F5B7E" />
         <rect x="10" y="5" width="5" height="2" fill="#FFB84D" />
         <rect x="10" y="9" width="5" height="2" fill="#FFB84D" />
       </svg>
@@ -117,15 +117,15 @@ function GamePixelIcon({ gameId }) {
   }
   return (
     <svg viewBox="0 0 16 16" className="h-8 w-8" aria-hidden="true" shapeRendering="crispEdges">
-      <rect x="1" y="1" width="4" height="4" fill="#5B4BCF" />
-      <rect x="6" y="1" width="4" height="4" fill="#C9D4E8" />
-      <rect x="11" y="1" width="4" height="4" fill="#C9D4E8" />
-      <rect x="1" y="6" width="4" height="4" fill="#C9D4E8" />
-      <rect x="6" y="6" width="4" height="4" fill="#C9D4E8" />
-      <rect x="11" y="6" width="4" height="4" fill="#5B4BCF" />
-      <rect x="1" y="11" width="4" height="4" fill="#C9D4E8" />
-      <rect x="6" y="11" width="4" height="4" fill="#C9D4E8" />
-      <rect x="11" y="11" width="4" height="4" fill="#C9D4E8" />
+      <rect x="1" y="1" width="4" height="4" fill="#6F5B7E" />
+      <rect x="6" y="1" width="4" height="4" fill="#E6EEE7" />
+      <rect x="11" y="1" width="4" height="4" fill="#E6EEE7" />
+      <rect x="1" y="6" width="4" height="4" fill="#E6EEE7" />
+      <rect x="6" y="6" width="4" height="4" fill="#E6EEE7" />
+      <rect x="11" y="6" width="4" height="4" fill="#6F5B7E" />
+      <rect x="1" y="11" width="4" height="4" fill="#E6EEE7" />
+      <rect x="6" y="11" width="4" height="4" fill="#E6EEE7" />
+      <rect x="11" y="11" width="4" height="4" fill="#E6EEE7" />
     </svg>
   )
 }
@@ -137,8 +137,8 @@ function ProgressSteps({ currentStep, done }) {
   return (
     <div className="mt-4">
       <div className="flex items-center justify-between gap-2">
-        <p className="text-sm font-semibold text-[#5B4BCF]">{t('guide.today')}</p>
-        <p className="text-xs text-[#8A90AC]">
+        <p className="text-sm font-semibold text-[var(--tc-plum)]">{t('guide.today')}</p>
+        <p className="text-xs text-[var(--tc-faint)]">
           {t('common.stepOf', { current: currentStep })}
         </p>
       </div>
@@ -151,12 +151,12 @@ function ProgressSteps({ currentStep, done }) {
             <li key={label} aria-current={active ? 'step' : undefined} className="text-center">
               <div
                 className={`h-1.5 rounded-full ${
-                  complete ? 'bg-[#5B4BCF]' : active ? 'bg-[#C8E0F4]' : 'bg-[#B9C3D8]'
+                  complete ? 'bg-[var(--tc-plum)]' : active ? 'bg-[#C8E0F4]' : 'bg-[#E2DDD2]'
                 }`}
               />
               <p
                 className={`mt-1.5 text-[11px] font-medium ${
-                  active ? 'text-[#2B2F45]' : complete ? 'text-[#5B4BCF]' : 'text-[#8A90AC]'
+                  active ? 'text-[var(--tc-charcoal)]' : complete ? 'text-[var(--tc-plum)]' : 'text-[var(--tc-faint)]'
                 }`}
               >
                 {t(`guide.step.${label.toLowerCase()}`)}
@@ -182,14 +182,14 @@ function StreakCard({ streak, week, playedToday }) {
       <div className="flex items-center gap-3">
         <StreakFlame lit={playedToday} streak={streak} />
         <div className="min-w-0 flex-1">
-          <p className="text-sm font-semibold text-[#2B2F45]">{t('streak.week')}</p>
+          <p className="text-sm font-semibold text-[var(--tc-charcoal)]">{t('streak.week')}</p>
           <p className="mt-1 flex items-baseline gap-1.5">
-            <span className="text-5xl font-semibold leading-none text-[#2B2F45]">{streak}</span>
-            <span className="text-sm font-medium text-[#565C7E]">
+            <span className="text-5xl font-semibold leading-none text-[var(--tc-charcoal)]">{streak}</span>
+            <span className="text-sm font-medium text-[var(--tc-muted)]">
               {streak === 1 ? t('common.day') : t('common.days')}
             </span>
           </p>
-          <p className="mt-2 text-xs leading-5 text-[#565C7E]">
+          <p className="mt-2 text-xs leading-5 text-[var(--tc-muted)]">
             {playedToday ? t('streak.lit') : t('streak.unlit')}
           </p>
         </div>
@@ -197,7 +197,7 @@ function StreakCard({ streak, week, playedToday }) {
       <ol className="mt-4 grid grid-cols-7 gap-1.5" aria-label={t('streak.last7')}>
         {week.map((day) => (
           <li key={day.day} className="flex flex-col items-center gap-1">
-            <span aria-hidden="true" className="text-[10px] font-medium text-[#8A90AC]">
+            <span aria-hidden="true" className="text-[10px] font-medium text-[var(--tc-faint)]">
               {day.weekday}
             </span>
             <span
@@ -205,11 +205,11 @@ function StreakCard({ streak, week, playedToday }) {
               title={day.day}
               className={`flex h-8 w-8 items-center justify-center rounded-full text-xs font-semibold ${
                 day.played
-                  ? 'bg-[#C8E0F4] text-[#2B2F45]'
-                  : 'np-inset !rounded-full text-[#8A90AC]'
+                  ? 'bg-[#C8E0F4] text-[var(--tc-charcoal)]'
+                  : 'np-inset !rounded-full text-[var(--tc-faint)]'
               } ${
                 day.isToday
-                  ? 'ring-2 ring-[#5B4BCF] ring-offset-2 ring-offset-[#DCE3F0]'
+                  ? 'ring-2 ring-[var(--tc-plum)] ring-offset-2 ring-offset-[#F7F5EF]'
                   : ''
               }`}
             >
@@ -358,7 +358,7 @@ function Home() {
   }
 
   return (
-    <main className="min-h-screen bg-[#DCE3F0] px-5 py-8 text-[#2B2F45] sm:py-12">
+    <main className="min-h-screen bg-[var(--tc-cream)] px-5 py-8 text-[var(--tc-charcoal)] sm:py-12">
       <FloatingShapes />
       <div className="mx-auto w-full max-w-md lg:max-w-[1100px]">
         <AppHeader />
@@ -372,7 +372,7 @@ function Home() {
             <section className="np-card relative mt-8 p-6 sm:p-8">
               <AreaBand variant="breathing" />
               <CornerAccent variant="breathing" />
-              <p className="text-sm text-[#565C7E]">
+              <p className="text-sm text-[var(--tc-muted)]">
                 {t('guide.signedIn', { username: user.username })}
               </p>
               <h1 className="mt-2 text-3xl font-semibold sm:text-4xl">
@@ -380,7 +380,7 @@ function Home() {
               </h1>
 
               {!playedToday && (
-                <p className="np-inset mt-5 p-4 text-sm font-semibold text-[#2B2F45]">
+                <p className="np-inset mt-5 p-4 text-sm font-semibold text-[var(--tc-charcoal)]">
                   {t('guide.todayReminder')}
                 </p>
               )}
@@ -411,7 +411,7 @@ function Home() {
                         <h2 className="text-2xl font-semibold">
                           {t('guide.moodQuestion')}
                         </h2>
-                        <p className="mt-1 text-sm leading-6 text-[#565C7E]">
+                        <p className="mt-1 text-sm leading-6 text-[var(--tc-muted)]">
                           {t('guide.moodInstruction')}
                         </p>
                         <div className="mt-4 grid grid-cols-1 gap-2 sm:grid-cols-3">
@@ -445,7 +445,7 @@ function Home() {
                             </span>
                           )}
                         </div>
-                        <p className="mt-1 text-sm leading-6 text-[#565C7E]">
+                        <p className="mt-1 text-sm leading-6 text-[var(--tc-muted)]">
                           {mood === 'Frustrated'
                             ? t('guide.breathFrustrated')
                             : t('guide.breathCalm')}{' '}
@@ -472,10 +472,10 @@ function Home() {
                             {t('guide.suggestedForMood', { mood: t(`mood.${mood}`) })}
                           </span>
                         </div>
-                        <p className="mt-2 text-sm leading-6 text-[#565C7E]">
+                        <p className="mt-2 text-sm leading-6 text-[var(--tc-muted)]">
                           {t(todayGame.reason)}
                         </p>
-                        <p className="mt-2 text-xs font-medium text-[#565C7E]">
+                        <p className="mt-2 text-xs font-medium text-[var(--tc-muted)]">
                           {t('guide.skill', { skill: todayGame.skill })}
                         </p>
                         <button
@@ -485,7 +485,7 @@ function Home() {
                         >
                           {t('guide.playGame', { game: todayGame.name })}
                         </button>
-                        <p className="mt-2 text-xs leading-5 text-[#8A90AC]">
+                        <p className="mt-2 text-xs leading-5 text-[var(--tc-faint)]">
                           {t('guide.finishInstructions')}
                         </p>
                       </div>
@@ -496,7 +496,7 @@ function Home() {
                         <h2 className="text-2xl font-semibold">
                           {t('guide.reflectionTitle')}
                         </h2>
-                        <p className="mt-1 text-sm leading-6 text-[#565C7E]">
+                        <p className="mt-1 text-sm leading-6 text-[var(--tc-muted)]">
                           {t('guide.reflectionIntro', { game: todayGame.name })}
                         </p>
                         <ReflectionQuestion
@@ -520,7 +520,7 @@ function Home() {
                             <h2 className="text-2xl font-semibold">
                               {t('guide.summaryTitle')}
                             </h2>
-                            <p className="mt-1 text-sm text-[#565C7E]">
+                            <p className="mt-1 text-sm text-[var(--tc-muted)]">
                               {todayGame.name} · {todayGame.skill}
                             </p>
                           </div>
@@ -534,39 +534,39 @@ function Home() {
                         {activeGuide.done && (
                           <p
                             role="status"
-                            className="np-inset mt-3 flex items-center gap-2 p-3 text-sm text-[#2B2F45]"
+                            className="np-inset mt-3 flex items-center gap-2 p-3 text-sm text-[var(--tc-charcoal)]"
                           >
                             <PixelSparkle /> {t('guide.sessionComplete')}
                           </p>
                         )}
 
                         <div className="np-inset mt-4 p-4">
-                          <p className="text-xs font-medium text-[#565C7E]">
+                          <p className="text-xs font-medium text-[var(--tc-muted)]">
                             {t('guide.scoreVsLast')}
                           </p>
                           <div className="mt-1 flex items-baseline gap-3">
-                            <p className="text-2xl font-semibold text-[#5B4BCF]">{summary.today}%</p>
+                            <p className="text-2xl font-semibold text-[var(--tc-plum)]">{summary.today}%</p>
                             {summary.previous !== null && (
-                              <p className="text-xs text-[#8A90AC]">
+                              <p className="text-xs text-[var(--tc-faint)]">
                                 {t('guide.lastTime', { score: summary.previous })}
                               </p>
                             )}
                           </div>
-                          <p className="mt-2 text-sm leading-6 text-[#2B2F45]">
+                          <p className="mt-2 text-sm leading-6 text-[var(--tc-charcoal)]">
                             {t(summary.messageKey, summary.messageParams)}
                           </p>
                         </div>
 
                         <div className="np-inset mt-3 p-4">
-                          <p className="text-xs font-medium text-[#565C7E]">{t('guide.oneTip')}</p>
-                          <p className="mt-1 text-sm leading-6 text-[#2B2F45]">{t(tip)}</p>
+                          <p className="text-xs font-medium text-[var(--tc-muted)]">{t('guide.oneTip')}</p>
+                          <p className="mt-1 text-sm leading-6 text-[var(--tc-charcoal)]">{t(tip)}</p>
                         </div>
 
                         <div className="np-inset mt-3 p-4">
-                          <p className="text-xs font-medium text-[#565C7E]">
+                          <p className="text-xs font-medium text-[var(--tc-muted)]">
                             {t('guide.realMission', { skill: todayGame.skill })}
                           </p>
-                          <p className="mt-1 text-sm leading-6 text-[#2B2F45]">{t(mission)}</p>
+                          <p className="mt-1 text-sm leading-6 text-[var(--tc-charcoal)]">{t(mission)}</p>
                         </div>
 
                         <button
@@ -587,9 +587,9 @@ function Home() {
                 <section className="np-card relative p-4 text-center sm:p-5">
                   <AreaBand variant="points" />
                   <CornerAccent variant="points" />
-                  <p className="text-xs font-medium text-[#565C7E]">{t('guide.points')}</p>
-                  <p className="mt-1 text-4xl font-semibold text-[#5B4BCF]">{points}</p>
-                  <p className="mt-1 text-xs text-[#8A90AC]">
+                  <p className="text-xs font-medium text-[var(--tc-muted)]">{t('guide.points')}</p>
+                  <p className="mt-1 text-4xl font-semibold text-[var(--tc-plum)]">{points}</p>
+                  <p className="mt-1 text-xs text-[var(--tc-faint)]">
                     {t('guide.pointsPerGame', { count: POINTS_PER_GAME })}
                   </p>
                 </section>
@@ -602,7 +602,7 @@ function Home() {
 
             <section className="np-card mt-6 p-6 sm:p-8">
               <h2 className="text-base font-semibold">{t('guide.playAny')}</h2>
-              <p className="mt-1 text-xs leading-5 text-[#8A90AC]">{t('guide.moreGames')}</p>
+              <p className="mt-1 text-xs leading-5 text-[var(--tc-faint)]">{t('guide.moreGames')}</p>
 
               <div className="mt-5 space-y-6">
                 {gameGroups.map((group) => {
@@ -611,7 +611,7 @@ function Home() {
                     <section
                       key={group.skill}
                       aria-label={t(`skill.${group.skill}`)}
-                      className={`rounded-3xl p-3 ${isGoal ? 'ring-4 ring-[#5B4BCF]' : ''}`}
+                      className={`rounded-3xl p-3 ${isGoal ? 'ring-4 ring-[var(--tc-plum)]' : ''}`}
                     >
                       <div className="flex flex-wrap items-center gap-2">
                         <GroupPixelIcon skill={group.skill} />
@@ -622,7 +622,7 @@ function Home() {
                           {t(`skill.${group.skill}`)}
                         </h3>
                         {isGoal && (
-                          <span className="np-badge bg-[#5B4BCF] text-white">
+                          <span className="np-badge bg-[var(--tc-plum)] text-white">
                             {t('guide.yourGoal')}
                           </span>
                         )}
@@ -644,10 +644,10 @@ function Home() {
                                 <GamePixelIcon gameId={game.id} />
                               </span>
                               <span className="min-w-0 flex-1">
-                                <span className="block text-lg font-semibold text-[#2B2F45]">
+                                <span className="block text-lg font-semibold text-[var(--tc-charcoal)]">
                                   {meta.name}
                                 </span>
-                                <span className="mt-0.5 block text-sm leading-5 text-[#565C7E]">
+                                <span className="mt-0.5 block text-sm leading-5 text-[var(--tc-muted)]">
                                   {t(meta.brief)}
                                 </span>
                               </span>
@@ -686,7 +686,7 @@ function Home() {
             </section>
           </>
         ) : (
-          <p className="mt-8 text-sm text-[#565C7E]">{t('guide.loading')}</p>
+          <p className="mt-8 text-sm text-[var(--tc-muted)]">{t('guide.loading')}</p>
         )}
       </div>
     </main>

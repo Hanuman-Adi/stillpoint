@@ -86,7 +86,7 @@ function Dashboard() {
   const comparisons = activeSessions ? gameComparison(activeSessions) : []
 
   return (
-    <main className="min-h-screen bg-[#DCE3F0] px-5 py-8 text-[#2B2F45] sm:py-12">
+    <main className="min-h-screen bg-[var(--tc-cream)] px-5 py-8 text-[var(--tc-charcoal)] sm:py-12">
       <FloatingShapes />
       <div className="mx-auto w-full max-w-md lg:max-w-[1100px]">
         <AppHeader />
@@ -94,7 +94,7 @@ function Dashboard() {
         <section className="np-card relative mt-8 p-6 sm:p-8">
           <AreaBand variant="points" />
           <CornerAccent variant="points" />
-          <p className="text-sm font-semibold text-[#5B4BCF]">{t('dash.eyebrow')}</p>
+          <p className="text-sm font-semibold text-[var(--tc-plum)]">{t('dash.eyebrow')}</p>
           <h1 className="mt-2 text-3xl font-semibold sm:text-4xl">{t('dash.title')}</h1>
 
           {demo && (
@@ -118,39 +118,39 @@ function Dashboard() {
               {error}
             </p>
           ) : !activeSessions ? (
-            <p className="mt-4 text-sm text-[#565C7E]">{t('dash.loading')}</p>
+            <p className="mt-4 text-sm text-[var(--tc-muted)]">{t('dash.loading')}</p>
           ) : (
             <div className="mt-6 grid items-start gap-6 lg:grid-cols-2">
               <div>
                 <div className="grid grid-cols-2 gap-3">
                   <div className="np-inset relative p-4">
                     <CornerAccent variant="points" className="!right-1 !top-1 h-10 w-10" />
-                    <p className="text-xs font-medium text-[#5B4BCF]">{t('dash.streak')}</p>
+                    <p className="text-xs font-medium text-[var(--tc-plum)]">{t('dash.streak')}</p>
                     <p className="mt-1 text-3xl font-semibold">
                       {streak} {streak === 1 ? t('common.day') : t('common.days')}
                     </p>
                   </div>
                   <div className="np-inset p-4">
-                    <p className="text-xs font-medium text-[#565C7E]">{t('dash.games')}</p>
+                    <p className="text-xs font-medium text-[var(--tc-muted)]">{t('dash.games')}</p>
                     <p className="mt-1 text-3xl font-semibold">{stats.total}</p>
                   </div>
                   <div className="np-inset p-4">
-                    <p className="text-xs font-medium text-[#565C7E]">{t('dash.avgAccuracy')}</p>
+                    <p className="text-xs font-medium text-[var(--tc-muted)]">{t('dash.avgAccuracy')}</p>
                     <p className="mt-1 text-3xl font-semibold">
                       {Math.round(stats.avgAccuracy)}%
                     </p>
                   </div>
                   <div className="np-inset p-4">
-                    <p className="text-xs font-medium text-[#565C7E]">{t('dash.bestLevel')}</p>
+                    <p className="text-xs font-medium text-[var(--tc-muted)]">{t('dash.bestLevel')}</p>
                     <p className="mt-1 text-3xl font-semibold">{stats.bestLevel}</p>
                   </div>
                   <div className="np-inset relative col-span-2 p-4">
                     <CornerAccent variant="points" />
-                    <p className="text-xs font-medium text-[#565C7E]">{t('dash.points')}</p>
-                    <p className="mt-1 text-3xl font-semibold text-[#5B4BCF]">
+                    <p className="text-xs font-medium text-[var(--tc-muted)]">{t('dash.points')}</p>
+                    <p className="mt-1 text-3xl font-semibold text-[var(--tc-plum)]">
                       {totalPoints(activeSessions)}
                     </p>
-                    <p className="mt-1 text-xs text-[#8A90AC]">
+                    <p className="mt-1 text-xs text-[var(--tc-faint)]">
                       {t('dash.pointsPerGame', { count: POINTS_PER_GAME })}
                     </p>
                   </div>
@@ -161,7 +161,7 @@ function Dashboard() {
                     <p className="text-sm font-semibold">{t('dash.after.title')}</p>
                     {sessions.length >= 3 ? (
                       <>
-                        <p className="mt-2 text-sm text-[#565C7E]">
+                        <p className="mt-2 text-sm text-[var(--tc-muted)]">
                           {t('dash.after.ready', { count: sessions.length })}
                         </p>
                         <button
@@ -173,7 +173,7 @@ function Dashboard() {
                         </button>
                       </>
                     ) : (
-                      <p className="mt-2 text-sm text-[#565C7E]">
+                      <p className="mt-2 text-sm text-[var(--tc-muted)]">
                         {t(
                           3 - sessions.length === 1
                             ? 'dash.after.remaining.one'
@@ -196,12 +196,12 @@ function Dashboard() {
                       return (
                         <div
                           key={key}
-                          className="flex items-center justify-between border-b border-[#B9C3D8] py-2 text-sm last:border-b-0"
+                          className="flex items-center justify-between border-b border-[var(--tc-border)] py-2 text-sm last:border-b-0"
                         >
-                          <span className="text-[#565C7E]">{t(labelKey)}</span>
-                          <span className="text-[#565C7E]">
+                          <span className="text-[var(--tc-muted)]">{t(labelKey)}</span>
+                          <span className="text-[var(--tc-muted)]">
                             {beforeValue ?? '–'} → {afterValue}
-                            {delta > 0 && <span className="ml-2 text-[#5B4BCF]">+{delta}</span>}
+                            {delta > 0 && <span className="ml-2 text-[var(--tc-plum)]">+{delta}</span>}
                             {delta < 0 && <span className="ml-2 text-[#8B2E2E]">{delta}</span>}
                           </span>
                         </div>
@@ -209,7 +209,7 @@ function Dashboard() {
                     })}
                   </div>
                 ) : (
-                  <p className="np-inset mt-3 p-4 text-sm text-[#565C7E]">
+                  <p className="np-inset mt-3 p-4 text-sm text-[var(--tc-muted)]">
                     {activeBefore ? t('dash.afterPending') : t('dash.noAssessments')}
                   </p>
                 )}
@@ -233,14 +233,14 @@ function Dashboard() {
                     >
                       <PixelBadge earned={badge.earned} />
                       <p className="mt-1 text-sm font-semibold">{t(badge.label)}</p>
-                      <p className="text-xs text-[#565C7E]">{t(badge.hint)}</p>
+                      <p className="text-xs text-[var(--tc-muted)]">{t(badge.hint)}</p>
                     </div>
                   ))}
                 </div>
 
                 <h2 className="mt-8 text-base font-semibold">{t('dash.comparison')}</h2>
                 {comparisons.length === 0 ? (
-                  <p className="np-inset mt-3 p-4 text-sm text-[#565C7E]">
+                  <p className="np-inset mt-3 p-4 text-sm text-[var(--tc-muted)]">
                     {t('dash.noGamesTrend')}
                   </p>
                 ) : (
@@ -249,16 +249,16 @@ function Dashboard() {
                       <div key={cmp.game} className="np-inset p-4">
                         <div className="flex items-center justify-between">
                           <p className="text-sm font-semibold">{labelGame(cmp.game)}</p>
-                          <p className="text-xs text-[#565C7E]">
+                          <p className="text-xs text-[var(--tc-muted)]">
                             {cmp.count} {cmp.count === 1 ? t('common.game') : t('common.games')}
                           </p>
                         </div>
-                        <div className="mt-2 flex gap-4 text-xs text-[#565C7E]">
+                        <div className="mt-2 flex gap-4 text-xs text-[var(--tc-muted)]">
                           <span className="flex items-center gap-1.5">
-                            <span className="h-2 w-4 rounded bg-[#8A90AC]" /> {t('dash.first')}
+                            <span className="h-2 w-4 rounded bg-[#75777C]" /> {t('dash.first')}
                           </span>
                           <span className="flex items-center gap-1.5">
-                            <span className="h-2 w-4 rounded bg-[#5B4BCF]" /> {t('dash.latest')}
+                            <span className="h-2 w-4 rounded bg-[var(--tc-plum)]" /> {t('dash.latest')}
                           </span>
                         </div>
 
@@ -286,16 +286,16 @@ function Dashboard() {
                           },
                         ].map((metric) => (
                           <div key={metric.label} className="mt-3">
-                            <p className="text-xs font-medium text-[#565C7E]">{metric.label}</p>
+                            <p className="text-xs font-medium text-[var(--tc-muted)]">{metric.label}</p>
                             {[
-                              { tag: 'first', value: metric.first, bar: 'bg-[#8A90AC]' },
-                              { tag: 'latest', value: metric.latest, bar: 'bg-[#5B4BCF]' },
+                              { tag: 'first', value: metric.first, bar: 'bg-[#75777C]' },
+                              { tag: 'latest', value: metric.latest, bar: 'bg-[var(--tc-plum)]' },
                             ].map((row) => (
                               <div key={row.tag} className="mt-1 flex items-center gap-2 text-xs">
-                                <span className="w-14 shrink-0 text-[#8A90AC]">
+                                <span className="w-14 shrink-0 text-[var(--tc-faint)]">
                                   {t(`dash.${row.tag}`)}
                                 </span>
-                                <span className="h-3 flex-1 overflow-hidden rounded-full bg-[#C9D4E8]">
+                                <span className="h-3 flex-1 overflow-hidden rounded-full bg-[var(--tc-pale-sage)]">
                                   <span
                                     className={`np-smooth-fill block h-3 rounded-full ${row.bar}`}
                                     style={{
@@ -303,7 +303,7 @@ function Dashboard() {
                                     }}
                                   />
                                 </span>
-                                <span className="w-16 shrink-0 text-right text-[#565C7E]">
+                                <span className="w-16 shrink-0 text-right text-[var(--tc-muted)]">
                                   {metric.format(row.value)}
                                 </span>
                               </div>
@@ -317,16 +317,16 @@ function Dashboard() {
 
                 <h2 className="mt-8 text-base font-semibold">{t('dash.recent')}</h2>
                 {stats.total === 0 ? (
-                  <p className="np-inset mt-3 p-4 text-sm text-[#565C7E]">{t('dash.noGames')}</p>
+                  <p className="np-inset mt-3 p-4 text-sm text-[var(--tc-muted)]">{t('dash.noGames')}</p>
                 ) : (
                   <ul className="mt-3 space-y-2">
                     {activeSessions.slice(0, 5).map((session) => (
                       <li key={session.id} className="np-inset px-4 py-3 text-sm">
                         <div className="flex items-center justify-between gap-2">
                           <span className="font-semibold">{labelGame(session.game)}</span>
-                          <span className="text-[#565C7E]">{formatDay(session.created_at)}</span>
+                          <span className="text-[var(--tc-muted)]">{formatDay(session.created_at)}</span>
                         </div>
-                        <div className="mt-1 text-[#565C7E]">
+                        <div className="mt-1 text-[var(--tc-muted)]">
                           {t('dash.accuracyLine', {
                             accuracy: Math.round(session.accuracy),
                             level: session.best_level,
@@ -339,7 +339,7 @@ function Dashboard() {
                           })}
                         </div>
                         {session.mood && (
-                          <p className="mt-1 text-xs text-[#5B4BCF]">
+                          <p className="mt-1 text-xs text-[var(--tc-plum)]">
                             {t('dash.felt', { mood: t(`mood.${session.mood}`).toLowerCase() })}
                           </p>
                         )}

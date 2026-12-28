@@ -15,8 +15,8 @@ function HowToPlay({ area, eyebrow, titleKey, stepKeys, demo, onStart, startLabe
       <p className="px-font text-[10px]" style={{ color }}>
         {eyebrow}
       </p>
-      <h1 className="mt-2 text-3xl font-semibold text-[#2B2F45]">{t('how.title')}</h1>
-      <p className="mt-1 text-base leading-7 text-[#565C7E]">{t(titleKey)}</p>
+      <h1 className="mt-2 text-3xl font-semibold text-[var(--tc-charcoal)]">{t('how.title')}</h1>
+      <p className="mt-1 text-base leading-7 text-[var(--tc-muted)]">{t(titleKey)}</p>
 
       <ol className="mt-5 space-y-4">
         {stepKeys.map((key, index) => (
@@ -28,7 +28,7 @@ function HowToPlay({ area, eyebrow, titleKey, stepKeys, demo, onStart, startLabe
             >
               {index + 1}
             </span>
-            <span className="pt-0.5 text-base leading-7 text-[#565C7E]">{t(key)}</span>
+            <span className="pt-0.5 text-base leading-7 text-[var(--tc-muted)]">{t(key)}</span>
           </li>
         ))}
       </ol>

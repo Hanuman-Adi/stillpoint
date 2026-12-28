@@ -98,8 +98,8 @@ function MirrorPathBoard({ puzzle, phase, selectedDot, paused, onSelectDot, t })
           width={size}
           height={size}
           rx={0.14}
-          fill="#F4F7FD"
-          stroke="#9DAAC4"
+          fill="#FFFFFF"
+          stroke="#CFC8BA"
           strokeWidth={0.05}
         />
 
@@ -111,7 +111,7 @@ function MirrorPathBoard({ puzzle, phase, selectedDot, paused, onSelectDot, t })
               y1={MARGIN + i + 1}
               x2={MARGIN + size}
               y2={MARGIN + i + 1}
-              stroke="#D3DCEB"
+              stroke="#E6E1D6"
               strokeWidth={0.03}
             />
             <line
@@ -119,7 +119,7 @@ function MirrorPathBoard({ puzzle, phase, selectedDot, paused, onSelectDot, t })
               y1={MARGIN}
               x2={MARGIN + i + 1}
               y2={MARGIN + size}
-              stroke="#D3DCEB"
+              stroke="#E6E1D6"
               strokeWidth={0.03}
             />
           </g>
@@ -146,7 +146,7 @@ function MirrorPathBoard({ puzzle, phase, selectedDot, paused, onSelectDot, t })
                   y1={y1}
                   x2={x2}
                   y2={y2}
-                  stroke={isHit ? '#1F8A64' : '#2B2F45'}
+                  stroke={isHit ? '#1F8A64' : '#2F3033'}
                   strokeWidth={isHit ? 0.13 : 0.11}
                   strokeLinecap="round"
                 />
@@ -170,7 +170,7 @@ function MirrorPathBoard({ puzzle, phase, selectedDot, paused, onSelectDot, t })
             points={rayPoints}
             pathLength="1"
             fill="none"
-            stroke="#5B4BCF"
+            stroke="#6F5B7E"
             strokeWidth={0.09}
             strokeLinecap="round"
             strokeLinejoin="round"
@@ -181,7 +181,7 @@ function MirrorPathBoard({ puzzle, phase, selectedDot, paused, onSelectDot, t })
 
         {/* Entry arrow */}
         {showEntry && entryDot && (
-          <polygon points={getEntryArrowPoints(entryDot, size)} fill="#5B4BCF" />
+          <polygon points={getEntryArrowPoints(entryDot, size)} fill="#6F5B7E" />
         )}
 
         {/* Numbered side dots */}
@@ -192,13 +192,13 @@ function MirrorPathBoard({ puzzle, phase, selectedDot, paused, onSelectDot, t })
           const isSelectedWrong = phase === 'feedback' && dot.id === selectedDot && dot.id !== exitId
           const interactive = phase === 'input'
 
-          let fill = '#DCE3F0'
-          let stroke = '#8A90AC'
-          let textFill = '#2B2F45'
+          let fill = '#F7F5EF'
+          let stroke = '#75777C'
+          let textFill = '#2F3033'
 
           if (isEntry) {
-            fill = '#5B4BCF'
-            stroke = '#4A3CB8'
+            fill = '#6F5B7E'
+            stroke = '#5B4968'
             textFill = '#FFFFFF'
           } else if (isExit) {
             fill = '#1F8A64'
@@ -261,33 +261,33 @@ function ResultScreen({ state, saveStatus, onRetry, sessionId }) {
 
   return (
     <section className="np-card mt-8 p-6 text-center sm:p-8">
-      <p className="flex items-center justify-center gap-2 text-sm font-semibold text-[#5B4BCF]">
+      <p className="flex items-center justify-center gap-2 text-sm font-semibold text-[var(--tc-plum)]">
         <PixelSparkle className="h-5 w-5" /> {t('game.complete.pattern-recall')}
       </p>
-      <h1 className="mt-2 text-3xl font-semibold text-[#2B2F45]">{t('game.result.title')}</h1>
-      <p className="mt-3 text-base leading-7 text-[#565C7E]">
+      <h1 className="mt-2 text-3xl font-semibold text-[var(--tc-charcoal)]">{t('game.result.title')}</h1>
+      <p className="mt-3 text-base leading-7 text-[var(--tc-muted)]">
         {getKindMessage(state.accuracy, t)}
       </p>
 
       <div className="mt-6 grid grid-cols-2 gap-3">
-        <div className="rounded-xl border border-[#B9C3D8] bg-[#F4F7FD] p-4">
-          <p className="text-xs font-medium text-[#565C7E]">{t('common.accuracy')}</p>
-          <p className="mt-1 text-3xl font-semibold text-[#5B4BCF]">
+        <div className="rounded-xl border border-[var(--tc-border)] bg-[var(--tc-white)] p-4">
+          <p className="text-xs font-medium text-[var(--tc-muted)]">{t('common.accuracy')}</p>
+          <p className="mt-1 text-3xl font-semibold text-[var(--tc-plum)]">
             {Math.round(state.accuracy)}%
           </p>
         </div>
-        <div className="rounded-xl border border-[#B9C3D8] bg-[#F4F7FD] p-4">
-          <p className="text-xs font-medium text-[#565C7E]">{t('common.bestLevel')}</p>
-          <p className="mt-1 text-3xl font-semibold text-[#5B4BCF]">{state.bestLevel}</p>
+        <div className="rounded-xl border border-[var(--tc-border)] bg-[var(--tc-white)] p-4">
+          <p className="text-xs font-medium text-[var(--tc-muted)]">{t('common.bestLevel')}</p>
+          <p className="mt-1 text-3xl font-semibold text-[var(--tc-plum)]">{state.bestLevel}</p>
         </div>
       </div>
 
       <div className="mt-4 min-h-6" aria-live="polite">
         {saveStatus === 'saving' && (
-          <p className="text-sm text-[#565C7E]">{t('common.savingResult')}</p>
+          <p className="text-sm text-[var(--tc-muted)]">{t('common.savingResult')}</p>
         )}
         {saveStatus === 'saved' && (
-          <p className="text-sm text-[#5B4BCF]">{t('common.resultSaved')}</p>
+          <p className="text-sm text-[var(--tc-plum)]">{t('common.resultSaved')}</p>
         )}
         {saveStatus === 'error' && (
           <div className="space-y-2">
@@ -297,7 +297,7 @@ function ResultScreen({ state, saveStatus, onRetry, sessionId }) {
             <button
               type="button"
               onClick={onRetry}
-              className="rounded-lg border border-[#B9C3D8] bg-[#DCE3F0] px-4 py-2 text-sm font-medium text-[#2B2F45] transition hover:border-[#5B4BCF] hover:bg-[#F4F7FD]"
+              className="rounded-lg border border-[var(--tc-border)] bg-[var(--tc-cream)] px-4 py-2 text-sm font-medium text-[var(--tc-charcoal)] transition hover:border-[var(--tc-plum)] hover:bg-[var(--tc-lavender)]"
             >
               {t('common.tryAgain')}
             </button>
@@ -309,7 +309,7 @@ function ResultScreen({ state, saveStatus, onRetry, sessionId }) {
 
       <Link
         to="/home"
-        className="mt-6 block w-full rounded-xl bg-[#5B4BCF] px-4 py-4 text-center text-lg font-semibold text-white transition hover:bg-[#4A3CB8]"
+        className="mt-6 block w-full rounded-xl bg-[var(--tc-plum)] px-4 py-4 text-center text-lg font-semibold text-white transition hover:bg-[var(--tc-plum-deep)]"
       >
         {t('common.backToHome')}
       </Link>
@@ -412,7 +412,7 @@ function PatternRecall() {
   const showProgress = state.puzzle ? ((state.puzzle.showMs - showLeftMs) / state.puzzle.showMs) * 100 : 0
 
   return (
-    <main className="min-h-screen bg-[#DCE3F0] px-5 py-8 text-[#2B2F45] sm:py-12">
+    <main className="min-h-screen bg-[var(--tc-cream)] px-5 py-8 text-[var(--tc-charcoal)] sm:py-12">
       <div className="mx-auto w-full max-w-md lg:max-w-2xl">
         <AppHeader researchId="pattern-recall" onInfoOpenChange={setInfoOpen} />
 
@@ -448,14 +448,14 @@ function PatternRecall() {
           <section className="mt-8">
             <div className="flex items-end justify-between gap-4">
               <div>
-                <p className="px-font text-[10px] text-[#5B4BCF]">Mirror Path</p>
-                <h1 className="mt-1 text-2xl font-semibold text-[#2B2F45]">
+                <p className="px-font text-[10px] text-[var(--tc-plum)]">Mirror Path</p>
+                <h1 className="mt-1 text-2xl font-semibold text-[var(--tc-charcoal)]">
                   {t('common.roundOf', { current: state.round, total: TOTAL_ROUNDS })}
                 </h1>
               </div>
               <div className="np-inset px-3.5 py-2 text-right">
-                <p className="text-xs text-[#565C7E]">{t('common.level')}</p>
-                <p className="text-xl font-semibold text-[#5B4BCF]">{state.level}</p>
+                <p className="text-xs text-[var(--tc-muted)]">{t('common.level')}</p>
+                <p className="text-xl font-semibold text-[var(--tc-plum)]">{state.level}</p>
               </div>
             </div>
 
@@ -464,7 +464,7 @@ function PatternRecall() {
                 <span
                   key={index}
                   className={`h-1.5 flex-1 rounded-full ${
-                    index < state.round ? 'bg-[#5B4BCF]' : 'bg-[#C9D4E8]'
+                    index < state.round ? 'bg-[var(--tc-plum)]' : 'bg-[var(--tc-pale-sage)]'
                   }`}
                 />
               ))}
@@ -476,12 +476,12 @@ function PatternRecall() {
               className="mt-5 flex min-h-10 items-center justify-center text-center"
             >
               {state.phase === 'showing' && (
-                <p className="text-lg font-medium text-[#5B4BCF]">
+                <p className="text-lg font-medium text-[var(--tc-plum)]">
                   {t('pattern.watch', { seconds: showSecondsLeft })}
                 </p>
               )}
               {state.phase === 'input' && (
-                <p className="text-lg font-medium text-[#2B2F45]">
+                <p className="text-lg font-medium text-[var(--tc-charcoal)]">
                   {t('pattern.yourTurn', { entry: state.puzzle.entryId })}
                 </p>
               )}
@@ -498,7 +498,7 @@ function PatternRecall() {
             </div>
 
             {state.phase === 'showing' && (
-              <div className="mx-auto mt-2 h-2 max-w-[360px] overflow-hidden rounded-full bg-[#C9D4E8] sm:max-w-[400px]">
+              <div className="mx-auto mt-2 h-2 max-w-[360px] overflow-hidden rounded-full bg-[var(--tc-pale-sage)] sm:max-w-[400px]">
                 <div
                   className="h-full rounded-full bg-[#1F8A64] transition-all duration-100 ease-linear"
                   style={{ width: `${100 - showProgress}%` }}
@@ -515,7 +515,7 @@ function PatternRecall() {
               t={t}
             />
 
-            <p className="mt-4 text-center text-sm text-[#8A90AC]">
+            <p className="mt-4 text-center text-sm text-[var(--tc-faint)]">
               {state.phase === 'showing' && t('pattern.watchAll')}
               {state.phase === 'input' && t('pattern.tapCount')}
               {state.phase === 'feedback' && t('pattern.takeTime')}

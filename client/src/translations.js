@@ -43,10 +43,10 @@ export const en = {
   'common.couldNotSave': "We couldn't save your result.",
 
   // Front page, auth and header
-  'front.title': 'Find a little calm in your day.',
-  'front.subtitle': 'Take a pause, slow down, and make space for a quieter mind.',
-  'front.goHome': 'Go to home',
-  'front.getStarted': 'Get started',
+  'front.title': 'A calmer space for your mind',
+  'front.subtitle': 'Short daily games and gentle breathing to help you pause and reset.',
+  'front.goHome': "Start today's session",
+  'front.getStarted': "Start today's session",
   'front.logIn': 'Log in',
   'login.welcome': 'Welcome back',
   'login.subtitle': 'Log in to continue.',

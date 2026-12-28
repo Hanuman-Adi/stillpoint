@@ -1,12 +1,11 @@
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { api, saveToken } from '../api'
-import LanguageToggle from '../components/LanguageToggle'
-import Logo from '../components/Logo'
+import AppHeader from '../components/AppHeader'
 import { useLanguage } from '../LanguageContext'
 
 const inputClass =
-  'mt-1.5 w-full rounded-xl border border-[#B9C3D8] bg-[#DCE3F0] px-3.5 py-2.5 text-base text-[#2B2F45] placeholder-[#8A90AC] outline-none transition focus:border-[#5B4BCF] focus:ring-2 focus:ring-[#5B4BCF]/20'
+  'mt-1.5 min-h-[44px] w-full px-3.5 py-2.5 text-base outline-none focus:border-[#6F5B7E]'
 
 function Login() {
   const navigate = useNavigate()
@@ -35,25 +34,14 @@ function Login() {
   }
 
   return (
-    <main className="min-h-screen bg-[#DCE3F0] px-5 py-8 text-[#2B2F45]">
-      <header className="np-header -mx-5 mb-6 flex items-center justify-between gap-4 px-5 pb-3 pt-3">
-        <Link
-          to="/"
-          className="inline-flex items-center gap-2 text-base font-semibold text-[#2B2F45]"
-        >
-          <Logo className="h-8 w-8" />
-          <span>{t('app.name')}</span>
-        </Link>
-        <LanguageToggle />
-      </header>
+    <main className="min-h-screen px-5 pb-12 pt-4 text-[#2F3033] sm:px-8 sm:pt-6">
+      <div className="mx-auto w-full max-w-5xl">
+        <AppHeader />
 
-      <div className="mx-auto flex w-full max-w-sm min-h-[60vh] items-center">
-        <form
-          onSubmit={handleSubmit}
-          className="w-full rounded-2xl border border-[#B9C3D8] bg-[#DCE3F0] p-6 text-[#2B2F45] shadow-[-8px_-8px_16px_#F4F7FD,8px_8px_16px_#B9C3D8] sm:p-8"
-        >
-          <h1 className="text-2xl font-semibold text-[#2B2F45]">{t('login.welcome')}</h1>
-          <p className="mt-1 text-sm text-[#565C7E]">{t('login.subtitle')}</p>
+        <div className="mx-auto mt-8 flex min-h-[60vh] w-full max-w-[420px] items-center justify-center">
+          <form onSubmit={handleSubmit} className="np-card w-full p-6 sm:p-8">
+            <h1 className="text-2xl font-bold text-[#2F3033]">{t('login.welcome')}</h1>
+            <p className="mt-1 text-base text-[#2F3033]">{t('login.subtitle')}</p>
 
           {error && (
             <p
@@ -65,7 +53,7 @@ function Login() {
           )}
 
           <div className="mt-5 space-y-4">
-            <label className="block text-sm font-medium text-[#2B2F45]">
+            <label className="block text-sm font-medium text-[var(--tc-charcoal)]">
               {t('login.username')}
               <input
                 type="text"
@@ -81,7 +69,7 @@ function Login() {
               />
             </label>
 
-            <label className="block text-sm font-medium text-[#2B2F45]">
+            <label className="block text-sm font-medium text-[var(--tc-charcoal)]">
               {t('login.password')}
               <input
                 type="password"
@@ -98,21 +86,22 @@ function Login() {
           <button
             type="submit"
             disabled={loading}
-            className="mt-6 w-full rounded-xl bg-[#5B4BCF] px-4 py-3 font-semibold text-white transition hover:bg-[#4A3CB8] disabled:cursor-not-allowed disabled:opacity-60"
+            className="np-btn np-btn-primary mt-6 w-full px-4 py-3 text-base disabled:cursor-not-allowed disabled:opacity-60"
           >
             {loading ? t('login.submitting') : t('login.submit')}
           </button>
 
-          <p className="mt-5 text-center text-sm text-[#565C7E]">
+          <p className="mt-5 text-center text-sm text-[var(--tc-muted)]">
             {t('login.newHere')}{' '}
             <Link
               to="/register"
-              className="font-medium text-[#5B4BCF] transition hover:text-[#4A3CB8]"
+              className="font-medium text-[var(--tc-plum)] transition hover:text-[#5B4968]"
             >
               {t('login.createAccount')}
             </Link>
           </p>
-        </form>
+          </form>
+        </div>
       </div>
     </main>
   )

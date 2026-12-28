@@ -1,80 +1,33 @@
-// Small, faint SVG area accents: one colour + one pattern per area.
-// Decorative only — always aria-hidden and never placed behind text.
+import { useLocation } from 'react-router-dom'
+
+// Minimal, visibly moving background scenery in the cream/plum/sage palette.
+// Kept strictly at outer edges, never behind text, hidden during games.
 
 export const AREA_COLORS = {
-  focus: '#2F6FED',
-  patience: '#D9574A',
-  memory: '#1F8A64',
-  breathing: '#13868A',
-  points: '#F2A922',
+  focus: '#5E725F',
+  patience: '#6F5B7E',
+  memory: '#5E725F',
+  breathing: '#5E725F',
+  points: '#6F5B7E',
 }
 
-/* One tiny original pattern per area, tucked into a card corner. */
 function CornerShape({ variant, color }) {
   if (variant === 'focus') {
     return (
-      <>
-        <circle cx="60" cy="4" r="14" fill="none" stroke={color} strokeWidth="3" />
-        <circle cx="60" cy="4" r="24" fill="none" stroke={color} strokeWidth="3" opacity="0.6" />
-        <circle cx="60" cy="4" r="34" fill="none" stroke={color} strokeWidth="3" opacity="0.3" />
-      </>
+      <g fill="none" stroke={color} strokeWidth="2.4">
+        <circle cx="44" cy="20" r="10" />
+        <circle cx="44" cy="20" r="18" />
+      </g>
     )
   }
   if (variant === 'patience') {
     return (
-      <g fill="none" stroke={color} strokeWidth="3" strokeLinecap="round">
-        <path d="M34 10 q8 -7 16 0 t16 0 t16 0" />
-        <path d="M30 22 q8 -7 16 0 t16 0 t16 0" opacity="0.6" />
-        <path d="M26 34 q8 -7 16 0 t16 0 t16 0" opacity="0.3" />
+      <g fill="none" stroke={color} strokeWidth="2.4" strokeLinecap="round">
+        <path d="M24 18 q8 -6 16 0 t16 0" />
       </g>
     )
   }
-  if (variant === 'memory') {
-    return (
-      <>
-        {/* two tiny diyas */}
-        <g>
-          <path d="M40 22 q6 8 14 8 q8 0 14 -8 q-14 6 -28 0 Z" fill={color} opacity="0.55" />
-          <rect x="52" y="12" width="4" height="9" rx="2" fill={color} />
-        </g>
-        <g opacity="0.35">
-          <path d="M8 34 q5 7 12 7 q7 0 12 -7 q-12 5 -24 0 Z" fill={color} />
-          <rect x="18" y="26" width="3" height="7" rx="1.5" fill={color} />
-        </g>
-        {/* dots */}
-        <circle cx="24" cy="10" r="2.5" fill={color} />
-        <circle cx="10" cy="16" r="2" fill={color} opacity="0.6" />
-        <circle cx="58" cy="44" r="2" fill={color} opacity="0.5" />
-      </>
-    )
-  }
-  if (variant === 'breathing') {
-    return (
-      <g fill={color}>
-        {[0, 45, 90, 135, 180].map((angle, index) => (
-          <ellipse
-            key={angle}
-            cx="60"
-            cy="18"
-            rx="7"
-            ry="15"
-            opacity={0.22 + (index % 2) * 0.12}
-            transform={`rotate(${angle} 60 18)`}
-          />
-        ))}
-        <circle cx="60" cy="18" r="4" opacity="0.45" />
-      </g>
-    )
-  }
-  return (
-    // points: sparks
-    <g fill={color}>
-      <path d="M46 8 l3 6 l6 3 l-6 3 l-3 6 l-3 -6 l-6 -3 l6 -3 Z" opacity="0.6" />
-      <path d="M24 26 l2.5 5 l5 2.5 l-5 2.5 l-2.5 5 l-2.5 -5 l-5 -2.5 l5 -2.5 Z" opacity="0.4" />
-      <circle cx="14" cy="10" r="2.5" opacity="0.5" />
-      <circle cx="40" cy="40" r="2" opacity="0.35" />
-    </g>
-  )
+  return <circle cx="46" cy="18" r="7" fill="#F2D8C9" />
 }
 
 export function CornerAccent({ variant, className = '' }) {
@@ -82,55 +35,86 @@ export function CornerAccent({ variant, className = '' }) {
     <svg
       viewBox="0 0 64 64"
       aria-hidden="true"
-      className={`pointer-events-none absolute right-2 top-2 h-14 w-14 select-none opacity-25 ${className}`}
+      className={`pointer-events-none absolute right-2 top-2 h-11 w-11 select-none ${className}`}
     >
-      <CornerShape variant={variant} color={AREA_COLORS[variant] || AREA_COLORS.focus} />
+      <CornerShape variant={variant} color="#E6EEE7" />
     </svg>
   )
 }
 
-/* A thin coloured band across the very top of a card. */
 export function AreaBand({ variant, className = '' }) {
   return (
     <span
       aria-hidden="true"
-      className={`pointer-events-none absolute inset-x-6 top-0 h-1 rounded-b-full ${className}`}
-      style={{ backgroundColor: AREA_COLORS[variant] || AREA_COLORS.focus, opacity: 0.7 }}
+      className={`pointer-events-none absolute inset-x-4 top-0 h-1 rounded-b-full ${className}`}
+      style={{ backgroundColor: AREA_COLORS[variant] || '#6F5B7E' }}
     />
   )
 }
 
-/* Very faint drifting shapes in the page background. Rendered only on
-   calm pages — never during a game. Transform/opacity only. */
-const FLOATERS = [
-  { variant: 'focus', left: '4%', top: '14%', size: 120, duration: '19s', delay: '0s' },
-  { variant: 'patience', left: '82%', top: '8%', size: 140, duration: '23s', delay: '2s' },
-  { variant: 'memory', left: '10%', top: '72%', size: 110, duration: '21s', delay: '5s' },
-  { variant: 'breathing', left: '88%', top: '62%', size: 130, duration: '25s', delay: '1s' },
-  { variant: 'points', left: '48%', top: '86%', size: 90, duration: '17s', delay: '7s' },
-]
-
+/* Live moving background: drifting clouds, 3 falling leaves, 4 fireflies,
+   one swaying diya, slow ripples, and ONE soft low sage hill along the bottom. */
 export function FloatingShapes() {
+  const { pathname } = useLocation()
+  if (pathname.startsWith('/games/')) return null
+
   return (
-    <div aria-hidden="true" className="pointer-events-none fixed inset-0 overflow-hidden">
-      {FLOATERS.map((shape, index) => (
-        <svg
-          key={index}
-          viewBox="0 0 64 64"
-          className="np-float absolute select-none"
-          style={{
-            left: shape.left,
-            top: shape.top,
-            width: shape.size,
-            height: shape.size,
-            animationDuration: shape.duration,
-            animationDelay: shape.delay,
-            opacity: 0.09,
-          }}
-        >
-          <CornerShape variant={shape.variant} color={AREA_COLORS[shape.variant]} />
-        </svg>
-      ))}
+    <div aria-hidden="true" className="pointer-events-none fixed inset-0 z-0 overflow-hidden bg-[#F7F5EF]">
+      {/* Drifting clouds near upper edges */}
+      <svg viewBox="0 0 120 44" className="tc-cloud-1 absolute left-[2%] top-[16%] h-10 w-28 sm:h-12 sm:w-32">
+        <rect x="10" y="18" width="96" height="20" rx="10" fill="#EEE8F2" />
+        <circle cx="42" cy="18" r="14" fill="#EEE8F2" />
+        <circle cx="68" cy="14" r="16" fill="#EEE8F2" />
+      </svg>
+      <svg viewBox="0 0 120 44" className="tc-cloud-2 absolute right-[4%] top-[24%] hidden h-10 w-28 sm:block">
+        <rect x="12" y="18" width="92" height="20" rx="10" fill="#E6EEE7" />
+        <circle cx="46" cy="18" r="13" fill="#E6EEE7" />
+        <circle cx="72" cy="16" r="14" fill="#E6EEE7" />
+      </svg>
+
+      {/* Three visibly falling leaves at the outer edges */}
+      <svg viewBox="0 0 24 24" className="tc-leaf-1 absolute left-[4%] top-[10%] h-5 w-5 opacity-0">
+        <path d="M12 2 C18 7, 19 15, 12 22 C5 15, 6 7, 12 2 Z" fill="#5E725F" />
+      </svg>
+      <svg viewBox="0 0 24 24" className="tc-leaf-2 absolute right-[6%] top-[12%] h-5 w-5 opacity-0">
+        <path d="M12 2 C18 7, 19 15, 12 22 C5 15, 6 7, 12 2 Z" fill="#F2D8C9" />
+      </svg>
+      <svg viewBox="0 0 24 24" className="tc-leaf-3 absolute left-[11%] top-[6%] hidden h-4 w-4 opacity-0 md:block">
+        <path d="M12 2 C18 7, 19 15, 12 22 C5 15, 6 7, 12 2 Z" fill="#6F5B7E" />
+      </svg>
+
+      {/* Four glowing fireflies moving smoothly near the edges */}
+      <span className="tc-firefly-1 absolute bottom-[18%] left-[7%] h-3 w-3 rounded-full bg-[#F2D8C9] shadow-[0_0_8px_#F2D8C9]" />
+      <span className="tc-firefly-2 absolute bottom-[26%] right-[8%] h-3 w-3 rounded-full bg-[#F2D8C9] shadow-[0_0_8px_#F2D8C9]" />
+      <span className="tc-firefly-2 absolute bottom-[34%] left-[12%] hidden h-2.5 w-2.5 rounded-full bg-[#6F5B7E] md:block" />
+      <span className="tc-firefly-1 absolute bottom-[16%] right-[14%] hidden h-2.5 w-2.5 rounded-full bg-[#5E725F] md:block" />
+
+      {/* ONE soft, low sage hill along the very bottom edge (never overlaps content) */}
+      <svg
+        viewBox="0 0 1440 72"
+        preserveAspectRatio="none"
+        className="absolute bottom-0 left-0 h-14 w-full sm:h-16"
+      >
+        <path
+          d="M0 36 Q360 4 720 34 T1440 28 L1440 72 L0 72 Z"
+          fill="#E6EEE7"
+        />
+
+        {/* Slow water ripples near lower right */}
+        <g transform="translate(1220 46)">
+          <ellipse className="tc-ripple" cx="0" cy="0" rx="44" ry="8" fill="none" stroke="#5E725F" strokeWidth="1.6" />
+          <ellipse className="tc-ripple" cx="0" cy="0" rx="22" ry="4" fill="none" stroke="#6F5B7E" strokeWidth="1.4" />
+        </g>
+
+        {/* One gentle swaying diya on the lower left edge */}
+        <g transform="translate(96 42)">
+          <g className="tc-diya-sway">
+            <path d="M-20 0 Q0 18 20 0 Z" fill="#6F5B7E" />
+            <ellipse cx="0" cy="0" rx="20" ry="4" fill="#EEE8F2" />
+            <path d="M0 -22 Q8 -9 0 -2 Q-8 -9 0 -22 Z" fill="#F2D8C9" />
+          </g>
+        </g>
+      </svg>
     </div>
   )
 }

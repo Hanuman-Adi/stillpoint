@@ -44,35 +44,35 @@ function ResultScreen({ state, saveStatus, onRetry, sessionId }) {
 
   return (
     <section className="np-card mt-8 p-6 text-center sm:p-8">
-      <p className="flex items-center justify-center gap-2 text-sm font-semibold text-[#5B4BCF]"><PixelSparkle className="h-5 w-5" /> {t('game.complete.calm-math')}</p>
-      <h1 className="mt-2 text-3xl font-semibold text-[#2B2F45]">{t('game.result.title')}</h1>
-      <p className="mt-3 text-base leading-7 text-[#565C7E]">{getKindMessage(state.accuracy, t)}</p>
+      <p className="flex items-center justify-center gap-2 text-sm font-semibold text-[var(--tc-plum)]"><PixelSparkle className="h-5 w-5" /> {t('game.complete.calm-math')}</p>
+      <h1 className="mt-2 text-3xl font-semibold text-[var(--tc-charcoal)]">{t('game.result.title')}</h1>
+      <p className="mt-3 text-base leading-7 text-[var(--tc-muted)]">{getKindMessage(state.accuracy, t)}</p>
 
       <div className="mt-6 grid grid-cols-2 gap-3">
-        <div className="rounded-xl border border-[#B9C3D8] bg-[#F4F7FD] p-4">
-          <p className="text-xs font-medium text-[#565C7E]">{t('common.accuracy')}</p>
-          <p className="mt-1 text-3xl font-semibold text-[#5B4BCF]">{state.accuracy}%</p>
+        <div className="rounded-xl border border-[var(--tc-border)] bg-[var(--tc-white)] p-4">
+          <p className="text-xs font-medium text-[var(--tc-muted)]">{t('common.accuracy')}</p>
+          <p className="mt-1 text-3xl font-semibold text-[var(--tc-plum)]">{state.accuracy}%</p>
         </div>
-        <div className="rounded-xl border border-[#B9C3D8] bg-[#F4F7FD] p-4">
-          <p className="text-xs font-medium text-[#565C7E]">{t('common.bestLevel')}</p>
-          <p className="mt-1 text-3xl font-semibold text-[#5B4BCF]">{state.bestLevel}</p>
+        <div className="rounded-xl border border-[var(--tc-border)] bg-[var(--tc-white)] p-4">
+          <p className="text-xs font-medium text-[var(--tc-muted)]">{t('common.bestLevel')}</p>
+          <p className="mt-1 text-3xl font-semibold text-[var(--tc-plum)]">{state.bestLevel}</p>
         </div>
-        <div className="rounded-xl border border-[#B9C3D8] bg-[#F4F7FD] p-4">
-          <p className="text-xs font-medium text-[#565C7E]">{t('common.time')}</p>
-          <p className="mt-1 text-3xl font-semibold text-[#5B4BCF]">{state.durationSec}s</p>
+        <div className="rounded-xl border border-[var(--tc-border)] bg-[var(--tc-white)] p-4">
+          <p className="text-xs font-medium text-[var(--tc-muted)]">{t('common.time')}</p>
+          <p className="mt-1 text-3xl font-semibold text-[var(--tc-plum)]">{state.durationSec}s</p>
         </div>
-        <div className="rounded-xl border border-[#B9C3D8] bg-[#F4F7FD] p-4">
-          <p className="text-xs font-medium text-[#565C7E]">{t('common.pauses')}</p>
-          <p className="mt-1 text-3xl font-semibold text-[#5B4BCF]">{state.pauses}</p>
+        <div className="rounded-xl border border-[var(--tc-border)] bg-[var(--tc-white)] p-4">
+          <p className="text-xs font-medium text-[var(--tc-muted)]">{t('common.pauses')}</p>
+          <p className="mt-1 text-3xl font-semibold text-[var(--tc-plum)]">{state.pauses}</p>
         </div>
       </div>
 
       <div className="mt-4 min-h-6" aria-live="polite">
         {saveStatus === 'saving' && (
-          <p className="text-sm text-[#565C7E]">{t('common.savingResult')}</p>
+          <p className="text-sm text-[var(--tc-muted)]">{t('common.savingResult')}</p>
         )}
         {saveStatus === 'saved' && (
-          <p className="text-sm text-[#5B4BCF]">{t('common.resultSaved')}</p>
+          <p className="text-sm text-[var(--tc-plum)]">{t('common.resultSaved')}</p>
         )}
         {saveStatus === 'error' && (
           <div className="space-y-2">
@@ -82,7 +82,7 @@ function ResultScreen({ state, saveStatus, onRetry, sessionId }) {
             <button
               type="button"
               onClick={onRetry}
-              className="rounded-lg border border-[#B9C3D8] bg-[#DCE3F0] px-4 py-2 text-sm font-medium text-[#2B2F45] transition hover:border-[#5B4BCF] hover:bg-[#F4F7FD]"
+              className="rounded-lg border border-[var(--tc-border)] bg-[var(--tc-cream)] px-4 py-2 text-sm font-medium text-[var(--tc-charcoal)] transition hover:border-[var(--tc-plum)] hover:bg-[var(--tc-lavender)]"
             >
               {t('common.tryAgain')}
             </button>
@@ -94,7 +94,7 @@ function ResultScreen({ state, saveStatus, onRetry, sessionId }) {
 
       <Link
         to="/home"
-        className="mt-6 block w-full rounded-xl bg-[#5B4BCF] px-4 py-4 text-center text-lg font-semibold text-white transition hover:bg-[#4A3CB8]"
+        className="mt-6 block w-full rounded-xl bg-[var(--tc-plum)] px-4 py-4 text-center text-lg font-semibold text-white transition hover:bg-[var(--tc-plum-deep)]"
       >
         {t('common.backToHome')}
       </Link>
@@ -164,7 +164,7 @@ function CalmMath() {
   const timerPercent = (state.timeLeft / QUESTION_SECONDS) * 100
 
   return (
-    <main className="min-h-screen bg-[#DCE3F0] px-5 py-8 text-[#2B2F45] sm:py-12">
+    <main className="min-h-screen bg-[var(--tc-cream)] px-5 py-8 text-[var(--tc-charcoal)] sm:py-12">
       <div className="mx-auto w-full max-w-md lg:max-w-2xl">
         <AppHeader researchId="calm-math" onInfoOpenChange={setInfoOpen} />
 
@@ -191,8 +191,8 @@ function CalmMath() {
           <section className="mt-8">
             <div className="flex items-end justify-between gap-4">
               <div>
-                <p className="px-font text-[10px] text-[#5B4BCF]">Calm Math Sprint</p>
-                <h1 className="mt-1 text-2xl font-semibold text-[#2B2F45]">
+                <p className="px-font text-[10px] text-[var(--tc-plum)]">Calm Math Sprint</p>
+                <h1 className="mt-1 text-2xl font-semibold text-[var(--tc-charcoal)]">
                   {t('common.questionOf', {
                     current: state.index + 1,
                     total: TOTAL_QUESTIONS,
@@ -200,20 +200,20 @@ function CalmMath() {
                 </h1>
               </div>
               <div className="np-inset px-3.5 py-2 text-right">
-                <p className="text-xs text-[#565C7E]">{t('common.level')}</p>
-                <p className="text-xl font-semibold text-[#5B4BCF]">{state.level}</p>
+                <p className="text-xs text-[var(--tc-muted)]">{t('common.level')}</p>
+                <p className="text-xl font-semibold text-[var(--tc-plum)]">{state.level}</p>
               </div>
             </div>
 
-            <div className="mt-4 h-2 overflow-hidden rounded-full bg-[#C9D4E8]">
+            <div className="mt-4 h-2 overflow-hidden rounded-full bg-[var(--tc-pale-sage)]">
               <div
                 className={`h-full rounded-full transition-all duration-1000 ${
-                  state.timeLeft <= 5 ? 'bg-[#FFB84D]' : 'bg-[#5B4BCF]'
+                  state.timeLeft <= 5 ? 'bg-[#FFB84D]' : 'bg-[var(--tc-plum)]'
                 }`}
                 style={{ width: `${timerPercent}%` }}
               />
             </div>
-            <p className="mt-1.5 text-right text-sm text-[#8A90AC]">
+            <p className="mt-1.5 text-right text-sm text-[var(--tc-faint)]">
               {t('calmMath.timeLeft', { seconds: state.timeLeft })}
             </p>
 
@@ -223,7 +223,7 @@ function CalmMath() {
               className="mt-4 flex min-h-8 items-center justify-center text-center"
             >
               {state.phase === 'feedback' && state.feedback === 'correct' && (
-                <p className="text-lg font-medium text-[#5B4BCF]">
+                <p className="text-lg font-medium text-[var(--tc-plum)]">
                   {t('game.feedback.correct')}
                 </p>
               )}
@@ -240,7 +240,7 @@ function CalmMath() {
             </div>
 
             <div className="np-card mt-4 p-8 text-center">
-              <p className="text-4xl font-semibold text-[#2B2F45] sm:text-5xl">
+              <p className="text-4xl font-semibold text-[var(--tc-charcoal)] sm:text-5xl">
                 {state.question.text}
               </p>
             </div>
@@ -250,14 +250,14 @@ function CalmMath() {
                 const answered = state.phase === 'feedback'
                 const base = 'rounded-xl border px-4 py-5 text-2xl font-semibold transition'
                 let look =
-                  'border-[#B9C3D8] bg-[#DCE3F0] text-[#2B2F45] hover:border-[#5B4BCF] hover:bg-[#F4F7FD] active:scale-95 cursor-pointer'
+                  'border-[var(--tc-border)] bg-[var(--tc-cream)] text-[var(--tc-charcoal)] hover:border-[var(--tc-plum)] hover:bg-[var(--tc-lavender)] active:scale-95 cursor-pointer'
 
                 if (answered && option === state.question.answer) {
-                  look = 'border-[#5B4BCF] bg-[#5B4BCF] text-white'
+                  look = 'border-[var(--tc-plum)] bg-[var(--tc-plum)] text-white'
                 } else if (answered && option === state.selected) {
                   look = 'border-[#E3B8B8] bg-[#F7DADA] text-[#5B1E1E]'
                 } else if (answered) {
-                  look = 'border-[#B9C3D8] bg-[#F4F7FD] text-[#8AA096]'
+                  look = 'border-[var(--tc-border)] bg-[var(--tc-white)] text-[#8AA096]'
                 }
 
                 return (
@@ -274,7 +274,7 @@ function CalmMath() {
               })}
             </div>
 
-            <p className="mt-5 text-center text-sm text-[#565C7E]">
+            <p className="mt-5 text-center text-sm text-[var(--tc-muted)]">
               {t('calmMath.instruction')}
             </p>
           </section>

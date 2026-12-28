@@ -3,41 +3,78 @@
 @layer base {
   :root {
     color-scheme: light;
-    /* Soft neumorphism palette */
-    --np-bg: #DCE3F0;
-    --np-highlight: #F4F7FD;
-    --np-shadow: #B9C3D8;
-    --np-text: #2B2F45;
-    --np-heading: #2B2F45;
-    --np-muted: #565C7E;
-    --np-faint: #8A90AC;
-    --np-accent: #5B4BCF;
-    --np-accent-deep: #4A3CB8;
-    --np-reward: #FFB84D;
+
+    /* Exact cream / plum / sage palette */
+    --tc-cream: #F7F5EF;
+    --tc-white: #FFFFFF;
+    --tc-plum: #6F5B7E;
+    --tc-plum-deep: #5D4B6A;
+    --tc-sage: #5E725F;
+    --tc-sage-deep: #4E604F;
+    --tc-pale-sage: #E6EEE7;
+    --tc-peach: #F2D8C9;
+    --tc-lavender: #EEE8F2;
+    --tc-charcoal: #2F3033;
+    --tc-border: #D9D4C8;
+    --tc-shadow: 0 4px 18px rgba(47, 48, 51, 0.08);
+
+    /* Aliases for shared page classes */
+    --tc-ink: var(--tc-charcoal);
+    --tc-muted: var(--tc-charcoal);
+    --tc-faint: var(--tc-charcoal);
+    --tc-sky: var(--tc-cream);
+    --tc-sky-warm: var(--tc-cream);
+    --tc-hill-light: var(--tc-pale-sage);
+    --tc-hill-deep: var(--tc-sage);
+    --tc-brown: var(--tc-border);
+    --tc-marigold: var(--tc-plum);
+    --tc-marigold-hover: var(--tc-plum-deep);
+    --tc-focus: var(--tc-sage);
+    --tc-focus-deep: var(--tc-sage-deep);
+
+    --np-bg: var(--tc-cream);
+    --np-highlight: var(--tc-white);
+    --np-shadow: var(--tc-border);
+    --np-text: var(--tc-charcoal);
+    --np-heading: var(--tc-charcoal);
+    --np-muted: var(--tc-charcoal);
+    --np-faint: var(--tc-charcoal);
+    --np-accent: var(--tc-plum);
+    --np-accent-deep: var(--tc-plum-deep);
+    --np-reward: var(--tc-peach);
+
     font-family: 'Mukta', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
   }
 
   html {
-    background-color: var(--np-bg);
-    scroll-padding-top: 84px;
-    /* Root scale: every rem-based size and spacing follows, so cards grow to fit. */
-    font-size: 17px;
-    /* Readability floor: the "small" text utilities match body size. */
-    --text-sm: 1rem;
-    --text-sm--line-height: 1.6rem;
+    background-color: var(--tc-cream);
+    scroll-padding-top: 88px;
+    overflow-x: clip;
+    font-size: 16.5px;
+    --text-sm: 0.96rem;
+    --text-sm--line-height: 1.55rem;
     --text-xs: 0.85rem;
-    --text-xs--line-height: 1.4rem;
+    --text-xs--line-height: 1.35rem;
   }
 
   body {
     margin: 0;
     min-height: 100vh;
-    background-color: var(--np-bg);
-    color: var(--np-text);
-    font-family: 'Mukta', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+    overflow-x: clip;
+    background-color: var(--tc-cream);
+    color: var(--tc-charcoal);
+    font-family: 'Mukta', ui-sans-serif, system-ui, sans-serif;
     font-size: 1rem;
     line-height: 1.6;
     -webkit-font-smoothing: antialiased;
+  }
+
+  main {
+    position: relative;
+    z-index: 1;
+    padding-bottom: 5rem;
+    background-color: transparent !important;
+    color: var(--tc-charcoal);
   }
 
   h1,
@@ -46,7 +83,10 @@
   h4,
   h5,
   h6 {
-    color: var(--np-heading);
+    font-family: 'Baloo 2', 'Mukta', ui-sans-serif, system-ui, sans-serif;
+    color: var(--tc-charcoal);
+    line-height: 1.3;
+    letter-spacing: 0;
   }
 
   button,
@@ -64,10 +104,10 @@
     cursor: default;
   }
 
-  /* Marathi: slightly larger, airier, always Mukta, no letter spacing or caps. */
+  /* Marathi: Baloo 2 headings & Mukta body */
   html[lang="mr"] {
-    font-size: 18px;
-    --text-sm--line-height: 1.75rem;
+    font-size: 17.5px;
+    --text-sm--line-height: 1.7rem;
   }
 
   html[lang="mr"] body {
@@ -77,12 +117,17 @@
     letter-spacing: 0;
   }
 
+  html[lang="mr"] h1,
+  html[lang="mr"] h2,
+  html[lang="mr"] h3 {
+    font-family: 'Baloo 2', 'Mukta', ui-sans-serif, sans-serif;
+  }
+
   html[lang="mr"] body * {
     text-transform: none !important;
     letter-spacing: 0 !important;
   }
 
-  /* Cards grow to fit their text at any language size. */
   .np-card,
   .np-inset {
     overflow: visible;
@@ -94,29 +139,27 @@
     min-width: 0;
   }
 
-  /* Inputs sit pressed into the surface; labels live next to them in the pages. */
   input,
   select,
   textarea {
-    border: 0;
-    border-radius: 14px;
-    background-color: var(--np-bg);
-    color: var(--np-text);
-    font-size: 17px;
-    box-shadow: inset 4px 4px 8px var(--np-shadow), inset -4px -4px 8px var(--np-highlight);
+    min-height: 44px;
+    border: 1px solid var(--tc-border);
+    border-radius: 12px;
+    background-color: var(--tc-white);
+    color: var(--tc-charcoal);
+    font-size: 16px;
+    box-shadow: none;
   }
 
   input::placeholder,
   textarea::placeholder {
-    color: var(--np-faint);
+    color: #5F6166;
   }
 
-  /* Keyboard focus gets the same soft purple glow as hover. */
   :focus-visible {
-    outline: 3px solid var(--np-accent);
+    outline: 3px solid var(--tc-plum);
     outline-offset: 2px;
     border-radius: 12px;
-    box-shadow: 0 0 0 5px rgba(91, 75, 207, 0.22), 0 0 18px rgba(91, 75, 207, 0.35);
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -132,97 +175,109 @@
 }
 
 @layer components {
-  /* Sticky page header: translucent surface with blur and a soft bottom
-     shadow, no hard border. Pages pad their own top spacing so nothing
-     ever sits underneath it. */
+  /* Floating translucent cream glass header with 12px top/side gap */
   .np-header {
     position: sticky;
-    top: 0;
+    top: 12px;
     z-index: 40;
-    background-color: rgba(220, 227, 240, 0.78);
+    margin-top: 12px;
+    margin-left: 12px;
+    margin-right: 12px;
+    border-radius: 16px;
+    background-color: rgba(247, 245, 239, 0.78);
     -webkit-backdrop-filter: blur(12px);
     backdrop-filter: blur(12px);
-    box-shadow: 0 10px 24px rgba(91, 75, 207, 0.12);
+    border: 1px solid rgba(111, 91, 126, 0.22);
+    box-shadow: 0 6px 22px rgba(47, 48, 51, 0.08);
+    color: var(--tc-charcoal);
   }
 
-  /* Raised card: light from the top-left, shadow to the bottom-right. */
+  /* Light glass card, sharp text */
   .np-card {
-    border-radius: 24px;
-    background-color: var(--np-bg);
-    box-shadow: -8px -8px 16px var(--np-highlight), 8px 8px 16px var(--np-shadow);
-    transition: transform 200ms ease, box-shadow 200ms ease;
+    border-radius: 16px;
+    background-color: rgba(255, 255, 255, 0.82);
+    -webkit-backdrop-filter: blur(8px);
+    backdrop-filter: blur(8px);
+    border: 1px solid rgba(217, 212, 200, 0.9);
+    box-shadow: var(--tc-shadow);
+    color: var(--tc-charcoal);
+    transition: transform 180ms ease;
   }
 
   .np-card:hover {
-    transform: translateY(-3px);
-    box-shadow: -8px -8px 16px var(--np-highlight), 8px 8px 16px var(--np-shadow),
-      0 14px 30px rgba(91, 75, 207, 0.28);
+    transform: translateY(-2px);
   }
 
-  /* Pressed-in surface for wells, steps and active states. */
   .np-inset {
     border-radius: 16px;
-    background-color: var(--np-bg);
-    box-shadow: inset 5px 5px 10px var(--np-shadow), inset -5px -5px 10px var(--np-highlight);
+    background-color: rgba(230, 238, 231, 0.85);
+    border: 1px solid rgba(217, 212, 200, 0.85);
+    box-shadow: none;
+    color: var(--tc-charcoal);
   }
 
-  /* Pill button; lifts on hover, sinks in while pressed. */
   .np-btn {
     display: inline-flex;
     align-items: center;
     justify-content: center;
     gap: 0.5rem;
-    border: 0;
+    min-height: 44px;
+    border: 1px solid var(--tc-border);
     border-radius: 999px;
-    background-color: var(--np-bg);
-    color: var(--np-text);
+    background-color: var(--tc-white);
+    color: var(--tc-charcoal);
+    font-family: 'Baloo 2', 'Mukta', ui-sans-serif, sans-serif;
+    font-size: 0.95rem;
     font-weight: 600;
-    box-shadow: -6px -6px 12px var(--np-highlight), 6px 6px 12px var(--np-shadow);
-    transition: box-shadow 150ms ease, color 150ms ease, background-color 150ms ease,
-      transform 150ms ease;
+    line-height: 1.2;
+    box-shadow: none;
+    transition: background-color 150ms ease, color 150ms ease, transform 150ms ease;
   }
 
   .np-btn:hover {
-    color: var(--np-heading);
-    transform: translateY(-2px);
-    box-shadow: -6px -6px 12px var(--np-highlight), 6px 6px 12px var(--np-shadow),
-      0 8px 18px rgba(91, 75, 207, 0.25);
+    background-color: var(--tc-lavender);
+    color: var(--tc-charcoal);
   }
 
   .np-btn:active {
-    transform: none;
-    box-shadow: inset 4px 4px 8px var(--np-shadow), inset -4px -4px 8px var(--np-highlight);
+    transform: translateY(1px);
   }
 
   .np-btn:disabled {
-    opacity: 0.55;
-    box-shadow: none;
+    opacity: 0.6;
+    transform: none;
   }
 
   .np-btn--on {
-    box-shadow: inset 4px 4px 8px var(--np-shadow), inset -4px -4px 8px var(--np-highlight);
-    color: var(--np-accent);
+    background-color: var(--tc-peach);
+    border-color: var(--tc-peach);
+    color: var(--tc-charcoal);
   }
 
   .np-btn-primary {
-    background-color: var(--np-accent);
+    background-color: var(--tc-plum);
+    border-color: var(--tc-plum);
     color: #FFFFFF;
-    box-shadow: -6px -6px 12px rgba(244, 247, 253, 0.7), 6px 6px 12px #b1a9e6;
   }
 
   .np-btn-primary:hover {
+    background-color: var(--tc-plum-deep);
+    border-color: var(--tc-plum-deep);
     color: #FFFFFF;
-    transform: translateY(-2px);
-    box-shadow: -6px -6px 12px rgba(244, 247, 253, 0.7), 6px 6px 12px #b1a9e6,
-      0 10px 22px rgba(91, 75, 207, 0.4);
   }
 
-  .np-btn-primary:active {
-    transform: none;
-    box-shadow: inset 4px 4px 8px #46389E, inset -4px -4px 8px #7E70DC;
+  .np-btn-secondary {
+    background-color: var(--tc-sage);
+    border-color: var(--tc-sage);
+    color: #FFFFFF;
   }
 
-  /* Small icons and badges only. */
+  .np-btn-secondary:hover {
+    background-color: var(--tc-sage-deep);
+    border-color: var(--tc-sage-deep);
+    color: #FFFFFF;
+  }
+
   .np-icon {
     display: inline-flex;
     align-items: center;
@@ -231,17 +286,17 @@
     height: 1.5rem;
     border-radius: 999px;
     flex: none;
-    font-size: 0.625rem;
+    font-size: 0.7rem;
   }
 
   .np-icon-blue {
-    background-color: #C8E0F4;
-    color: var(--np-heading);
+    background-color: var(--tc-pale-sage);
+    color: var(--tc-charcoal);
   }
 
   .np-icon-pink {
-    background-color: #F5E0E8;
-    color: var(--np-heading);
+    background-color: var(--tc-peach);
+    color: var(--tc-charcoal);
   }
 
   .np-badge {
@@ -249,100 +304,98 @@
     align-items: center;
     gap: 0.25rem;
     border-radius: 999px;
+    border: 1px solid var(--tc-border);
     padding: 0.25rem 0.75rem;
-    font-size: 0.75rem;
+    font-size: 0.8rem;
     font-weight: 600;
-    color: var(--np-heading);
+    background-color: var(--tc-peach);
+    color: var(--tc-charcoal);
   }
 
-  /* Progress bars and timers ease to their new width. */
-  .np-smooth-fill {
-    transition: width 250ms ease;
-  }
-
-  /* Pixel accents: Press Start 2P only for short English game titles. */
   .px-font {
-    font-family: 'Press Start 2P', 'Mukta', monospace;
+    font-family: 'Baloo 2', 'Mukta', ui-sans-serif, sans-serif;
     letter-spacing: 0;
-    line-height: 1.5;
+    font-weight: 700;
+    line-height: 1.3;
   }
 
-  /* Stepped pixel sparkle shown on wins; no blinking, no marquee. */
-  @keyframes np-sparkle-pop {
-    0% {
-      transform: scale(0.4) rotate(0deg);
-      opacity: 0;
-    }
-    35% {
-      transform: scale(1) rotate(0deg);
-      opacity: 1;
-    }
-    70% {
-      transform: scale(1) rotate(0deg);
-      opacity: 1;
-    }
-    100% {
-      transform: scale(0.75) rotate(0deg);
-      opacity: 0.35;
-    }
+  /* Visibly moving transform/opacity-only ambient animations */
+  @keyframes tc-cloud-drift {
+    0% { transform: translateX(-18px); }
+    50% { transform: translateX(46px); }
+    100% { transform: translateX(-18px); }
+  }
+  .tc-cloud-1 { animation: tc-cloud-drift 18s ease-in-out infinite; }
+  .tc-cloud-2 { animation: tc-cloud-drift 24s ease-in-out reverse infinite; }
+
+  @keyframes tc-leaf-drop {
+    0% { transform: translate3d(0, -18px, 0) rotate(-14deg); opacity: 0; }
+    15% { opacity: 0.85; }
+    80% { opacity: 0.75; }
+    100% { transform: translate3d(42px, 240px, 0) rotate(55deg); opacity: 0; }
+  }
+  .tc-leaf-1 { animation: tc-leaf-drop 13s ease-in-out infinite; }
+  .tc-leaf-2 { animation: tc-leaf-drop 17s ease-in-out 4s infinite; }
+  .tc-leaf-3 { animation: tc-leaf-drop 15s ease-in-out 8s infinite; }
+
+  @keyframes tc-firefly-move {
+    0%, 100% { transform: translate3d(0, 0, 0) scale(0.9); opacity: 0.5; }
+    50% { transform: translate3d(20px, -24px, 0) scale(1.25); opacity: 1; }
+  }
+  .tc-firefly-1 { animation: tc-firefly-move 6s ease-in-out infinite; }
+  .tc-firefly-2 { animation: tc-firefly-move 8s ease-in-out 1.8s infinite; }
+
+  @keyframes tc-diya-sway {
+    0%, 100% { transform: rotate(-5deg); }
+    50% { transform: rotate(5deg); }
+  }
+  .tc-diya-sway {
+    animation: tc-diya-sway 4.2s ease-in-out infinite;
+    transform-origin: center bottom;
+    transform-box: fill-box;
   }
 
-  .px-sparkle {
-    animation: np-sparkle-pop 1200ms steps(4, end) 3;
-    transform-origin: 50% 50%;
+  @keyframes tc-ripple-slow {
+    0% { transform: scale(0.72); opacity: 0.7; }
+    50% { transform: scale(1.18); opacity: 0.2; }
+    100% { transform: scale(0.72); opacity: 0.7; }
   }
-
-  /* Gentle ambient motion: transform/opacity only. */
-  @keyframes np-float {
-    0%,
-    100% {
-      transform: translateY(0);
-      opacity: 0.09;
-    }
-    50% {
-      transform: translateY(-16px);
-      opacity: 0.16;
-    }
-  }
-
-  .np-float {
-    animation: np-float 20s ease-in-out infinite;
+  .tc-ripple {
+    animation: tc-ripple-slow 6.5s ease-in-out infinite;
+    transform-origin: center;
+    transform-box: fill-box;
   }
 
   @keyframes np-sway {
-    0%,
-    100% {
-      transform: rotate(-2deg);
-    }
-    50% {
-      transform: rotate(2deg);
-    }
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-4px); }
   }
+  .np-sway { animation: np-sway 4.5s ease-in-out infinite; }
+  .np-bob { animation: np-sway 3.6s ease-in-out infinite; }
 
-  .np-sway {
-    animation: np-sway 4.5s ease-in-out infinite;
-    transform-origin: 50% 85%;
+  @keyframes np-sparkle-pop {
+    0% { transform: scale(0.5); opacity: 0; }
+    45% { transform: scale(1); opacity: 1; }
+    100% { transform: scale(0.85); opacity: 0.6; }
   }
-
-  @keyframes np-bob {
-    0%,
-    100% {
-      transform: translateY(0);
-    }
-    50% {
-      transform: translateY(-3px);
-    }
-  }
-
-  .np-bob {
-    animation: np-bob 3.2s ease-in-out infinite;
+  .px-sparkle {
+    animation: np-sparkle-pop 1200ms ease-in-out 2;
+    transform-origin: 50% 50%;
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .px-sparkle,
-    .np-float,
+    .tc-cloud-1,
+    .tc-cloud-2,
+    .tc-leaf-1,
+    .tc-leaf-2,
+    .tc-leaf-3,
+    .tc-firefly-1,
+    .tc-firefly-2,
+    .tc-diya-sway,
+    .tc-ripple,
     .np-sway,
     .np-bob,
+    .px-sparkle,
     .np-demo-tap,
     .np-demo-pop,
     .np-demo-seq-1,

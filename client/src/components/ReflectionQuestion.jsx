@@ -26,9 +26,9 @@ function ReflectionQuestion({ sessionId, onSaved }) {
   }
 
   return (
-    <div className="mt-4 rounded-xl border border-[#B9C3D8] bg-[#F4F7FD] p-4 text-left">
-      <p className="text-sm font-semibold text-[#2B2F45]">{t('reflection.question')}</p>
-      <p className="mt-0.5 text-xs text-[#565C7E]">{t('reflection.optional')}</p>
+    <div className="mt-4 rounded-xl border border-[var(--tc-border)] bg-[var(--tc-white)] p-4 text-left">
+      <p className="text-sm font-semibold text-[var(--tc-charcoal)]">{t('reflection.question')}</p>
+      <p className="mt-0.5 text-xs text-[var(--tc-muted)]">{t('reflection.optional')}</p>
 
       <div className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-3">
         {MOODS.map((option) => {
@@ -42,8 +42,8 @@ function ReflectionQuestion({ sessionId, onSaved }) {
               onClick={() => chooseMood(option)}
               className={
                 active
-                  ? 'rounded-xl border border-[#5B4BCF] bg-[#F4F7FD] px-3 py-2.5 text-sm font-semibold text-[#2B2F45]'
-                  : 'rounded-xl border border-[#B9C3D8] bg-[#DCE3F0] px-3 py-2.5 text-sm font-semibold text-[#2B2F45] transition hover:border-[#5B4BCF] hover:bg-[#F4F7FD] disabled:cursor-not-allowed disabled:opacity-50'
+                  ? 'rounded-xl border border-[var(--tc-plum)] bg-[var(--tc-white)] px-3 py-2.5 text-sm font-semibold text-[var(--tc-charcoal)]'
+                  : 'rounded-xl border border-[var(--tc-border)] bg-[var(--tc-cream)] px-3 py-2.5 text-sm font-semibold text-[var(--tc-charcoal)] transition hover:border-[var(--tc-plum)] hover:bg-[var(--tc-lavender)] disabled:cursor-not-allowed disabled:opacity-50'
               }
             >
               {t(`mood.${option}`)}
@@ -53,9 +53,9 @@ function ReflectionQuestion({ sessionId, onSaved }) {
       </div>
 
       <div className="mt-2 min-h-4 text-xs" aria-live="polite">
-        {!sessionId && <p className="text-[#8A90AC]">{t('reflection.unavailable')}</p>}
+        {!sessionId && <p className="text-[var(--tc-faint)]">{t('reflection.unavailable')}</p>}
         {sessionId && status === 'saved' && (
-          <p className="text-[#5B4BCF]">{t('reflection.saved')}</p>
+          <p className="text-[var(--tc-plum)]">{t('reflection.saved')}</p>
         )}
         {status === 'error' && <p className="text-[#8B2E2E]">{error}</p>}
       </div>

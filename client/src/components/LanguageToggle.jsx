@@ -3,15 +3,15 @@ import { useLanguage } from '../LanguageContext'
 function LanguageToggle() {
   const { lang, setLanguage, t } = useLanguage()
   const buttonBase =
-    'rounded-full px-2.5 py-1 text-sm font-semibold leading-none transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#5B4BCF]'
-  const active = 'bg-[#5B4BCF] text-white'
-  const idle = 'text-[#2B2F45] hover:bg-[#F4F7FD]'
+    'min-h-[36px] min-w-[34px] rounded-full px-2.5 py-1 text-sm font-semibold leading-none transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#6F5B7E]'
+  const active = 'bg-[#6F5B7E] text-white'
+  const idle = 'bg-white text-[#2F3033] hover:bg-[#EEE8F2]'
 
   return (
     <div
       role="group"
       aria-label={t('lang.label')}
-      className="inline-flex shrink-0 items-center gap-0.5 rounded-full border border-[#B9C3D8] bg-[#DCE3F0] p-1 shadow-sm"
+      className="inline-flex shrink-0 items-center gap-0.5 rounded-full border border-[#D9D4C8] bg-[#FFFFFF] p-1"
     >
       <button
         type="button"
@@ -22,7 +22,7 @@ function LanguageToggle() {
       >
         म
       </button>
-      <span aria-hidden="true" className="px-0.5 text-xs font-medium text-[#8A90AC]">
+      <span aria-hidden="true" className="px-0.5 text-xs font-semibold text-[#2F3033]">
         /
       </span>
       <button

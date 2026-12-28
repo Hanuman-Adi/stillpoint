@@ -49,7 +49,7 @@ function DemoFrame({ children }) {
 export function ColourFocusDemo() {
   return (
     <DemoFrame>
-      <text x="48" y="14" textAnchor="middle" fontFamily="Mukta, sans-serif" fontWeight="700" fontSize="13" fill="#565C7E">
+      <text x="48" y="14" textAnchor="middle" fontFamily="Mukta, sans-serif" fontWeight="700" fontSize="13" fill="#5A5C61">
         Tap the ink
       </text>
       <text x="48" y="32" textAnchor="middle" fontFamily="Mukta, sans-serif" fontWeight="800" fontSize="16" fill="#2563EB">
@@ -63,7 +63,7 @@ export function ColourFocusDemo() {
       ].map((tile) => (
         <rect key={tile.x} x={tile.x - 9} y="42" width="18" height="14" rx="5" fill={tile.fill} />
       ))}
-      <circle className="np-demo-tap" cx="6" cy="20" r="5" fill="#2B2F45" opacity="0.75" />
+      <circle className="np-demo-tap" cx="6" cy="20" r="5" fill="#2F3033" opacity="0.75" />
     </DemoFrame>
   )
 }
@@ -72,7 +72,7 @@ export function ColourFocusDemo() {
 export function CalmMathDemo() {
   return (
     <DemoFrame>
-      <text x="48" y="20" textAnchor="middle" fontFamily="Mukta, sans-serif" fontWeight="800" fontSize="18" fill="#2B2F45">
+      <text x="48" y="20" textAnchor="middle" fontFamily="Mukta, sans-serif" fontWeight="800" fontSize="18" fill="#2F3033">
         2 + 3 = ?
       </text>
       {[
@@ -82,8 +82,8 @@ export function CalmMathDemo() {
         { x: 80, label: '6' },
       ].map((option) => (
         <g key={option.x} className={option.label === '5' ? 'np-demo-pop' : ''}>
-          <rect x={option.x - 9} y="34" width="18" height="18" rx="9" fill="#F4F7FD" stroke="#B9C3D8" />
-          <text x={option.x} y="47" textAnchor="middle" fontFamily="Mukta, sans-serif" fontWeight="700" fontSize="11" fill="#2B2F45">
+          <rect x={option.x - 9} y="34" width="18" height="18" rx="9" fill="#FFFFFF" stroke="#E2DDD2" />
+          <text x={option.x} y="47" textAnchor="middle" fontFamily="Mukta, sans-serif" fontWeight="700" fontSize="11" fill="#2F3033">
             {option.label}
           </text>
         </g>
@@ -96,14 +96,14 @@ export function CalmMathDemo() {
 export function PatternRecallDemo() {
   return (
     <DemoFrame>
-      <rect x="26" y="8" width="44" height="44" rx="5" fill="#F4F7FD" stroke="#B9C3D8" strokeWidth="1.5" />
-      <line x1="26" y1="22.6" x2="70" y2="22.6" stroke="#DCE3F0" strokeWidth="1" />
-      <line x1="26" y1="37.3" x2="70" y2="37.3" stroke="#DCE3F0" strokeWidth="1" />
-      <line x1="40.6" y1="8" x2="40.6" y2="52" stroke="#DCE3F0" strokeWidth="1" />
-      <line x1="55.3" y1="8" x2="55.3" y2="52" stroke="#DCE3F0" strokeWidth="1" />
+      <rect x="26" y="8" width="44" height="44" rx="5" fill="#FFFFFF" stroke="#E2DDD2" strokeWidth="1.5" />
+      <line x1="26" y1="22.6" x2="70" y2="22.6" stroke="#F7F5EF" strokeWidth="1" />
+      <line x1="26" y1="37.3" x2="70" y2="37.3" stroke="#F7F5EF" strokeWidth="1" />
+      <line x1="40.6" y1="8" x2="40.6" y2="52" stroke="#F7F5EF" strokeWidth="1" />
+      <line x1="55.3" y1="8" x2="55.3" y2="52" stroke="#F7F5EF" strokeWidth="1" />
       <path d="M18 30 L48 30 L48 8" fill="none" stroke="#1F8A64" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" strokeDasharray="4 4" className="np-demo-pop" />
-      <line x1="43" y1="35" x2="53" y2="25" stroke="#2B2F45" strokeWidth="3" strokeLinecap="round" />
-      <circle cx="15" cy="30" r="4" fill="#5B4BCF" />
+      <line x1="43" y1="35" x2="53" y2="25" stroke="#2F3033" strokeWidth="3" strokeLinecap="round" />
+      <circle cx="15" cy="30" r="4" fill="#6F5B7E" />
       <circle cx="48" cy="5" r="4" fill="#1F8A64" className="np-demo-seq-2" />
     </DemoFrame>
   )
@@ -115,10 +115,10 @@ export function TowerStreamsDemo() {
     <DemoFrame>
       <path d="M12 34 L84 20" stroke="#2F6FED" strokeWidth="3" strokeDasharray="6 6" strokeLinecap="round" />
       <g>
-        <rect x="4" y="28" width="14" height="14" rx="4" fill="#5B4BCF" />
-        <rect x="78" y="14" width="14" height="14" rx="4" fill="#B9C3D8" stroke="#8A90AC" />
+        <rect x="4" y="28" width="14" height="14" rx="4" fill="#6F5B7E" />
+        <rect x="78" y="14" width="14" height="14" rx="4" fill="#E2DDD2" stroke="#75777C" />
       </g>
-      <circle className="np-demo-travel" cx="0" cy="0" r="4.5" fill="#5B4BCF" />
+      <circle className="np-demo-travel" cx="0" cy="0" r="4.5" fill="#6F5B7E" />
     </DemoFrame>
   )
 }

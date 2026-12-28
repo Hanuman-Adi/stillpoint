@@ -80,8 +80,8 @@ function InstructionBanner({ question }) {
     <div
       className={`tc-banner-pop flex w-full items-center justify-center gap-2 rounded-xl border-2 px-2 py-2 text-center text-[22px] font-extrabold leading-[1.15] sm:px-4 sm:py-3 sm:text-[28px] ${
         isInk
-          ? 'border-[#5B4BCF] bg-[#F4F7FD] text-[#2B2F45]'
-          : 'border-[#FFB84D] bg-[#F4F7FD] text-[#2B2F45]'
+          ? 'border-[var(--tc-plum)] bg-[var(--tc-white)] text-[var(--tc-charcoal)]'
+          : 'border-[#FFB84D] bg-[var(--tc-white)] text-[var(--tc-charcoal)]'
       }`}
     >
       {isInk ? (
@@ -136,35 +136,35 @@ function ResultScreen({ state, saveStatus, onRetry, sessionId }) {
 
   return (
     <section className="np-card mt-8 p-6 text-center sm:p-8">
-      <p className="flex items-center justify-center gap-2 text-sm font-semibold text-[#5B4BCF]"><PixelSparkle className="h-5 w-5" /> {t('game.complete.colour-focus')}</p>
-      <h1 className="mt-2 text-3xl font-semibold text-[#2B2F45]">{t('game.result.title')}</h1>
-      <p className="mt-3 text-base leading-7 text-[#565C7E]">{getKindMessage(state.accuracy, t)}</p>
+      <p className="flex items-center justify-center gap-2 text-sm font-semibold text-[var(--tc-plum)]"><PixelSparkle className="h-5 w-5" /> {t('game.complete.colour-focus')}</p>
+      <h1 className="mt-2 text-3xl font-semibold text-[var(--tc-charcoal)]">{t('game.result.title')}</h1>
+      <p className="mt-3 text-base leading-7 text-[var(--tc-muted)]">{getKindMessage(state.accuracy, t)}</p>
 
       <div className="mt-6 grid grid-cols-2 gap-3">
-        <div className="rounded-xl border border-[#B9C3D8] bg-[#F4F7FD] p-4">
-          <p className="text-xs font-medium text-[#565C7E]">{t('common.accuracy')}</p>
-          <p className="mt-1 text-3xl font-semibold text-[#5B4BCF]">{state.accuracy}%</p>
+        <div className="rounded-xl border border-[var(--tc-border)] bg-[var(--tc-white)] p-4">
+          <p className="text-xs font-medium text-[var(--tc-muted)]">{t('common.accuracy')}</p>
+          <p className="mt-1 text-3xl font-semibold text-[var(--tc-plum)]">{state.accuracy}%</p>
         </div>
-        <div className="rounded-xl border border-[#B9C3D8] bg-[#F4F7FD] p-4">
-          <p className="text-xs font-medium text-[#565C7E]">{t('common.bestLevel')}</p>
-          <p className="mt-1 text-3xl font-semibold text-[#5B4BCF]">{state.bestLevel}</p>
+        <div className="rounded-xl border border-[var(--tc-border)] bg-[var(--tc-white)] p-4">
+          <p className="text-xs font-medium text-[var(--tc-muted)]">{t('common.bestLevel')}</p>
+          <p className="mt-1 text-3xl font-semibold text-[var(--tc-plum)]">{state.bestLevel}</p>
         </div>
-        <div className="rounded-xl border border-[#B9C3D8] bg-[#F4F7FD] p-4">
-          <p className="text-xs font-medium text-[#565C7E]">{t('common.time')}</p>
-          <p className="mt-1 text-3xl font-semibold text-[#5B4BCF]">{state.durationSec}s</p>
+        <div className="rounded-xl border border-[var(--tc-border)] bg-[var(--tc-white)] p-4">
+          <p className="text-xs font-medium text-[var(--tc-muted)]">{t('common.time')}</p>
+          <p className="mt-1 text-3xl font-semibold text-[var(--tc-plum)]">{state.durationSec}s</p>
         </div>
-        <div className="rounded-xl border border-[#B9C3D8] bg-[#F4F7FD] p-4">
-          <p className="text-xs font-medium text-[#565C7E]">{t('common.pauses')}</p>
-          <p className="mt-1 text-3xl font-semibold text-[#5B4BCF]">{state.pauses}</p>
+        <div className="rounded-xl border border-[var(--tc-border)] bg-[var(--tc-white)] p-4">
+          <p className="text-xs font-medium text-[var(--tc-muted)]">{t('common.pauses')}</p>
+          <p className="mt-1 text-3xl font-semibold text-[var(--tc-plum)]">{state.pauses}</p>
         </div>
       </div>
 
       <div className="mt-4 min-h-6" aria-live="polite">
         {saveStatus === 'saving' && (
-          <p className="text-sm text-[#565C7E]">{t('common.savingResult')}</p>
+          <p className="text-sm text-[var(--tc-muted)]">{t('common.savingResult')}</p>
         )}
         {saveStatus === 'saved' && (
-          <p className="text-sm text-[#5B4BCF]">{t('common.resultSaved')}</p>
+          <p className="text-sm text-[var(--tc-plum)]">{t('common.resultSaved')}</p>
         )}
         {saveStatus === 'error' && (
           <div className="space-y-2">
@@ -174,7 +174,7 @@ function ResultScreen({ state, saveStatus, onRetry, sessionId }) {
             <button
               type="button"
               onClick={onRetry}
-              className="rounded-lg border border-[#B9C3D8] bg-[#DCE3F0] px-4 py-2 text-sm font-medium text-[#2B2F45] transition hover:border-[#5B4BCF] hover:bg-[#F4F7FD]"
+              className="rounded-lg border border-[var(--tc-border)] bg-[var(--tc-cream)] px-4 py-2 text-sm font-medium text-[var(--tc-charcoal)] transition hover:border-[var(--tc-plum)] hover:bg-[var(--tc-lavender)]"
             >
               {t('common.tryAgain')}
             </button>
@@ -186,7 +186,7 @@ function ResultScreen({ state, saveStatus, onRetry, sessionId }) {
 
       <Link
         to="/home"
-        className="mt-6 block w-full rounded-xl bg-[#5B4BCF] px-4 py-4 text-center text-lg font-semibold text-white transition hover:bg-[#4A3CB8]"
+        className="mt-6 block w-full rounded-xl bg-[var(--tc-plum)] px-4 py-4 text-center text-lg font-semibold text-white transition hover:bg-[var(--tc-plum-deep)]"
       >
         {t('common.backToHome')}
       </Link>
@@ -285,8 +285,8 @@ function ColourFocus() {
     <main
       className={
         isPlaying
-          ? 'flex h-[100dvh] flex-col overflow-hidden bg-[#DCE3F0] px-5 py-3 text-[#2B2F45] sm:py-6'
-          : 'min-h-screen bg-[#DCE3F0] px-5 py-8 text-[#2B2F45] sm:py-12'
+          ? 'flex h-[100dvh] flex-col overflow-hidden bg-[var(--tc-cream)] px-5 py-3 text-[var(--tc-charcoal)] sm:py-6'
+          : 'min-h-screen bg-[var(--tc-cream)] px-5 py-8 text-[var(--tc-charcoal)] sm:py-12'
       }
     >
       <div
@@ -322,8 +322,8 @@ function ColourFocus() {
             <style>{BANNER_CSS}</style>
             <div className="flex shrink-0 items-end justify-between gap-4">
               <div>
-                <p className="px-font text-[10px] text-[#5B4BCF]">Colour Focus</p>
-                <h1 className="mt-0.5 text-xl font-semibold text-[#2B2F45] sm:mt-1 sm:text-2xl">
+                <p className="px-font text-[10px] text-[var(--tc-plum)]">Colour Focus</p>
+                <h1 className="mt-0.5 text-xl font-semibold text-[var(--tc-charcoal)] sm:mt-1 sm:text-2xl">
                   {t('common.roundOf', {
                     current: state.index + 1,
                     total: TOTAL_ROUNDS,
@@ -331,20 +331,20 @@ function ColourFocus() {
                 </h1>
               </div>
               <div className="np-inset px-3 py-1.5 text-right sm:px-3.5 sm:py-2">
-                <p className="text-xs text-[#565C7E]">{t('common.level')}</p>
-                <p className="text-lg font-semibold text-[#5B4BCF] sm:text-xl">{state.level}</p>
+                <p className="text-xs text-[var(--tc-muted)]">{t('common.level')}</p>
+                <p className="text-lg font-semibold text-[var(--tc-plum)] sm:text-xl">{state.level}</p>
               </div>
             </div>
 
-            <div className="mt-3 h-2 shrink-0 overflow-hidden rounded-full bg-[#C9D4E8]">
+            <div className="mt-3 h-2 shrink-0 overflow-hidden rounded-full bg-[var(--tc-pale-sage)]">
               <div
                 className={`h-full rounded-full transition-all duration-1000 ${
-                  state.timeLeft <= 2 ? 'bg-[#FFB84D]' : 'bg-[#5B4BCF]'
+                  state.timeLeft <= 2 ? 'bg-[#FFB84D]' : 'bg-[var(--tc-plum)]'
                 }`}
                 style={{ width: `${timerPercent}%` }}
               />
             </div>
-            <p className="mt-1 shrink-0 text-right text-xs text-[#8A90AC] sm:text-sm">
+            <p className="mt-1 shrink-0 text-right text-xs text-[var(--tc-faint)] sm:text-sm">
               {t('colour.timeLeft', { seconds: state.timeLeft, level: levelSeconds })}
             </p>
 
@@ -354,7 +354,7 @@ function ColourFocus() {
               className="mt-1.5 flex h-7 shrink-0 items-center justify-center text-center"
             >
               {state.phase === 'feedback' && state.feedback === 'correct' && (
-                <p className="text-base font-medium text-[#5B4BCF] sm:text-lg">
+                <p className="text-base font-medium text-[var(--tc-plum)] sm:text-lg">
                   {t('game.feedback.correct')}
                 </p>
               )}
@@ -388,16 +388,16 @@ function ColourFocus() {
               {state.round.options.map((option) => {
                 const answered = state.phase === 'feedback'
                 const base =
-                  'flex min-h-16 items-center justify-center rounded-xl border-2 bg-[#DCE3F0] p-2 transition sm:min-h-20 sm:p-3'
+                  'flex min-h-16 items-center justify-center rounded-xl border-2 bg-[var(--tc-cream)] p-2 transition sm:min-h-20 sm:p-3'
                 let look =
-                  'cursor-pointer border-[#B9C3D8] hover:border-[#5B4BCF] hover:bg-[#F4F7FD] active:scale-95'
+                  'cursor-pointer border-[var(--tc-border)] hover:border-[var(--tc-plum)] hover:bg-[var(--tc-lavender)] active:scale-95'
 
                 if (answered && option === state.round.answer) {
-                  look = 'border-[#5B4BCF] bg-[#F4F7FD]'
+                  look = 'border-[var(--tc-plum)] bg-[var(--tc-white)]'
                 } else if (answered && option === state.round.selected) {
                   look = 'border-[#C66A6A] bg-[#FDF0F0]'
                 } else if (answered) {
-                  look = 'border-[#B9C3D8] opacity-40'
+                  look = 'border-[var(--tc-border)] opacity-40'
                 }
 
                 return (

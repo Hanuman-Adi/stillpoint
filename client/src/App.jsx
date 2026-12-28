@@ -1,5 +1,7 @@
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
 import { getToken } from './api'
+import { FloatingShapes } from './components/Accents'
+import CursorFirefly from './components/CursorFirefly'
 import ReminderWatcher from './components/ReminderWatcher'
 import AfterTest from './pages/AfterTest'
 import BeforeTest from './pages/BeforeTest'
@@ -27,7 +29,9 @@ function ProtectedRoute({ children }) {
 function App() {
   return (
     <BrowserRouter>
+      <FloatingShapes />
       <ReminderWatcher />
+      <CursorFirefly />
       <Routes>
         <Route path="/" element={<FrontPage />} />
         <Route path="/register" element={<Register />} />
