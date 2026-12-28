@@ -1,7 +1,9 @@
 import { Link } from 'react-router-dom'
 import { getToken } from '../api'
+import { FloatingShapes } from '../components/Accents'
 import LanguageToggle from '../components/LanguageToggle'
 import Logo from '../components/Logo'
+import StreakFlame from '../components/StreakFlame'
 import { useLanguage } from '../LanguageContext'
 
 const primaryButton =
@@ -15,6 +17,7 @@ function FrontPage() {
 
   return (
     <main className="min-h-screen bg-[#DCE3F0] px-6 py-8 text-[#2B2F45] sm:py-12">
+      <FloatingShapes />
       <div className="mx-auto flex min-h-[calc(100vh-4rem)] w-full max-w-md flex-col">
         <header className="np-header -mx-6 mb-4 flex items-center justify-between gap-4 px-6 pb-3 pt-3">
           <Link
@@ -28,7 +31,10 @@ function FrontPage() {
         </header>
 
         <section className="flex flex-1 flex-col items-center justify-center py-12 text-center">
-          <h1 className="text-4xl font-semibold leading-tight text-[#2B2F45] sm:text-5xl">
+          <div className="np-sway" aria-hidden="true">
+            <StreakFlame lit streak={3} />
+          </div>
+          <h1 className="mt-4 text-4xl font-semibold leading-tight text-[#2B2F45] sm:text-5xl">
             {t('front.title')}
           </h1>
           <p className="mx-auto mt-4 max-w-sm text-base leading-7 text-[#565C7E]">

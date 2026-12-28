@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { api, clearToken, getToken } from '../api'
+import { AreaBand, CornerAccent, FloatingShapes, AREA_COLORS } from '../components/Accents'
 import AppHeader from '../components/AppHeader'
 import BreathingPause from '../components/BreathingPause'
 import PixelSparkle from '../components/PixelSparkle'
@@ -31,6 +32,8 @@ import {
 
 const GAME_SKILLS = ['Focus', 'Patience', 'Memory']
 
+const SKILL_AREA = { Focus: 'focus', Patience: 'patience', Memory: 'memory' }
+
 const GAME_META = {
   'colour-focus': { name: 'Colour Focus', brief: 'game.brief.colour-focus' },
   'tower-streams': { name: 'Tower Streams', brief: 'game.brief.tower-streams' },
@@ -38,15 +41,16 @@ const GAME_META = {
   'pattern-recall': { name: 'Pattern Recall', brief: 'game.brief.pattern-recall' },
 }
 
-/* Small pixel icons for the three skill groups. */
+/* Small pixel icons for the three skill groups, in the area colour. */
 function GroupPixelIcon({ skill }) {
+  const color = AREA_COLORS[SKILL_AREA[skill]]
   if (skill === 'Focus') {
     return (
       <svg viewBox="0 0 12 12" className="h-6 w-6 shrink-0" aria-hidden="true" shapeRendering="crispEdges">
-        <rect x="0" y="0" width="12" height="12" fill="#C8E0F4" />
-        <rect x="2" y="2" width="8" height="8" fill="#5B4BCF" />
+        <rect x="0" y="0" width="12" height="12" fill="#F4F7FD" />
+        <rect x="2" y="2" width="8" height="8" fill={color} />
         <rect x="4" y="4" width="4" height="4" fill="#F4F7FD" />
-        <rect x="5" y="5" width="2" height="2" fill="#5B4BCF" />
+        <rect x="5" y="5" width="2" height="2" fill={color} />
       </svg>
     )
   }
@@ -55,13 +59,13 @@ function GroupPixelIcon({ skill }) {
       <svg viewBox="0 0 12 12" className="h-6 w-6 shrink-0" aria-hidden="true" shapeRendering="crispEdges">
         <rect x="1" y="0" width="10" height="1" fill="#565C7E" />
         <rect x="1" y="11" width="10" height="1" fill="#565C7E" />
-        <rect x="2" y="1" width="8" height="1" fill="#F5E0E8" />
-        <rect x="3" y="2" width="6" height="1" fill="#F5E0E8" />
-        <rect x="4" y="3" width="4" height="1" fill="#F5E0E8" />
-        <rect x="5" y="4" width="2" height="1" fill="#FFB84D" />
-        <rect x="5" y="5" width="2" height="3" fill="#FFB84D" />
-        <rect x="4" y="9" width="4" height="1" fill="#FFB84D" />
-        <rect x="3" y="10" width="6" height="1" fill="#FFB84D" />
+        <rect x="2" y="1" width="8" height="1" fill={color} opacity="0.5" />
+        <rect x="3" y="2" width="6" height="1" fill={color} opacity="0.7" />
+        <rect x="4" y="3" width="4" height="1" fill={color} />
+        <rect x="5" y="4" width="2" height="1" fill={color} />
+        <rect x="5" y="5" width="2" height="3" fill={color} />
+        <rect x="4" y="9" width="4" height="1" fill={color} />
+        <rect x="3" y="10" width="6" height="1" fill={color} opacity="0.7" />
       </svg>
     )
   }
@@ -70,10 +74,10 @@ function GroupPixelIcon({ skill }) {
       <rect x="5" y="0" width="2" height="1" fill="#FFB84D" />
       <rect x="4" y="1" width="4" height="1" fill="#FFB84D" />
       <rect x="5" y="2" width="2" height="1" fill="#FFE1A0" />
-      <rect x="2" y="4" width="8" height="1" fill="#C2410C" />
-      <rect x="3" y="5" width="6" height="2" fill="#9A3412" />
-      <rect x="2" y="7" width="8" height="1" fill="#6B210D" />
-      <rect x="3" y="8" width="6" height="1" fill="#4A160A" />
+      <rect x="2" y="4" width="8" height="1" fill={color} />
+      <rect x="3" y="5" width="6" height="2" fill={color} opacity="0.8" />
+      <rect x="2" y="7" width="8" height="1" fill={color} opacity="0.6" />
+      <rect x="3" y="8" width="6" height="1" fill={color} opacity="0.4" />
     </svg>
   )
 }
@@ -170,9 +174,11 @@ function StreakCard({ streak, week, playedToday }) {
 
   return (
     <section
-      className="np-card p-4"
+      className="np-card relative p-4"
       aria-label={t('streak.aria')}
     >
+      <AreaBand variant="points" />
+      <CornerAccent variant="points" />
       <div className="flex items-center gap-3">
         <StreakFlame lit={playedToday} streak={streak} />
         <div className="min-w-0 flex-1">
@@ -353,6 +359,7 @@ function Home() {
 
   return (
     <main className="min-h-screen bg-[#DCE3F0] px-5 py-8 text-[#2B2F45] sm:py-12">
+      <FloatingShapes />
       <div className="mx-auto w-full max-w-md lg:max-w-[1100px]">
         <AppHeader />
 
@@ -362,7 +369,9 @@ function Home() {
           </p>
         ) : user && assessment ? (
           <>
-            <section className="np-card mt-8 p-6 sm:p-8">
+            <section className="np-card relative mt-8 p-6 sm:p-8">
+              <AreaBand variant="breathing" />
+              <CornerAccent variant="breathing" />
               <p className="text-sm text-[#565C7E]">
                 {t('guide.signedIn', { username: user.username })}
               </p>
@@ -371,22 +380,18 @@ function Home() {
               </h1>
 
               {!playedToday && (
-                <section
-                  className="np-inset mt-5 flex items-center justify-between gap-3 p-4"
-                  aria-label={t('guide.today')}
-                >
-                  <p className="text-sm font-semibold text-[#2B2F45]">
-                    {t('guide.todayReminder')}
-                  </p>
-                  <button
-                    type="button"
-                    onClick={startGuidedSession}
-                    className="np-btn np-btn-primary shrink-0 px-4 py-2 text-sm"
-                  >
-                    {t('guide.start')}
-                  </button>
-                </section>
+                <p className="np-inset mt-5 p-4 text-sm font-semibold text-[#2B2F45]">
+                  {t('guide.todayReminder')}
+                </p>
               )}
+
+              <button
+                type="button"
+                onClick={startGuidedSession}
+                className="np-btn np-btn-primary mt-5 w-full px-4 py-4 text-lg"
+              >
+                {t('guide.startSession')}
+              </button>
             </section>
 
             {/* Desktop: session on the left; points, streak and reminders on the right. */}
@@ -395,8 +400,9 @@ function Home() {
                 <section
                   ref={guideRef}
                   tabIndex={-1}
-                  className="np-card scroll-mt-6 p-5 focus:outline-none sm:p-6"
+                  className="np-card relative scroll-mt-6 p-5 focus:outline-none sm:p-6"
                 >
+                  <CornerAccent variant="breathing" className="right-3 top-3" />
                   <ProgressSteps currentStep={currentStep} done={activeGuide.done} />
 
                   <div className="mt-5">
@@ -578,7 +584,9 @@ function Home() {
               </div>
 
               <div className="space-y-6">
-                <section className="np-card p-4 text-center sm:p-5">
+                <section className="np-card relative p-4 text-center sm:p-5">
+                  <AreaBand variant="points" />
+                  <CornerAccent variant="points" />
                   <p className="text-xs font-medium text-[#565C7E]">{t('guide.points')}</p>
                   <p className="mt-1 text-4xl font-semibold text-[#5B4BCF]">{points}</p>
                   <p className="mt-1 text-xs text-[#8A90AC]">
@@ -607,7 +615,12 @@ function Home() {
                     >
                       <div className="flex flex-wrap items-center gap-2">
                         <GroupPixelIcon skill={group.skill} />
-                        <h3 className="text-sm font-semibold">{t(`skill.${group.skill}`)}</h3>
+                        <h3
+                          className="text-sm font-semibold"
+                          style={{ color: AREA_COLORS[SKILL_AREA[group.skill]] }}
+                        >
+                          {t(`skill.${group.skill}`)}
+                        </h3>
                         {isGoal && (
                           <span className="np-badge bg-[#5B4BCF] text-white">
                             {t('guide.yourGoal')}
@@ -624,9 +637,10 @@ function Home() {
                               type="button"
                               onClick={() => navigate(game.to)}
                               aria-label={t('guide.playGame', { game: meta.name })}
-                              className="np-card flex w-full items-center gap-4 p-4 text-left"
+                              className="np-card relative flex w-full items-center gap-4 p-4 text-left"
                             >
-                              <span className="np-inset flex h-12 w-12 shrink-0 items-center justify-center">
+                              <CornerAccent variant={SKILL_AREA[group.skill]} />
+                              <span className="np-inset np-bob flex h-12 w-12 shrink-0 items-center justify-center">
                                 <GamePixelIcon gameId={game.id} />
                               </span>
                               <span className="min-w-0 flex-1">

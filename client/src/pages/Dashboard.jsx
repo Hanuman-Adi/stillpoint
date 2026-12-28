@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { api, clearToken, getToken } from '../api'
+import { AreaBand, CornerAccent, FloatingShapes } from '../components/Accents'
 import AppHeader from '../components/AppHeader'
 import PixelBadge from '../components/PixelBadge'
 import {
@@ -86,10 +87,13 @@ function Dashboard() {
 
   return (
     <main className="min-h-screen bg-[#DCE3F0] px-5 py-8 text-[#2B2F45] sm:py-12">
+      <FloatingShapes />
       <div className="mx-auto w-full max-w-md lg:max-w-[1100px]">
         <AppHeader />
 
-        <section className="np-card mt-8 p-6 sm:p-8">
+        <section className="np-card relative mt-8 p-6 sm:p-8">
+          <AreaBand variant="points" />
+          <CornerAccent variant="points" />
           <p className="text-sm font-semibold text-[#5B4BCF]">{t('dash.eyebrow')}</p>
           <h1 className="mt-2 text-3xl font-semibold sm:text-4xl">{t('dash.title')}</h1>
 
@@ -119,7 +123,8 @@ function Dashboard() {
             <div className="mt-6 grid items-start gap-6 lg:grid-cols-2">
               <div>
                 <div className="grid grid-cols-2 gap-3">
-                  <div className="np-inset p-4">
+                  <div className="np-inset relative p-4">
+                    <CornerAccent variant="points" className="!right-1 !top-1 h-10 w-10" />
                     <p className="text-xs font-medium text-[#5B4BCF]">{t('dash.streak')}</p>
                     <p className="mt-1 text-3xl font-semibold">
                       {streak} {streak === 1 ? t('common.day') : t('common.days')}
@@ -139,7 +144,8 @@ function Dashboard() {
                     <p className="text-xs font-medium text-[#565C7E]">{t('dash.bestLevel')}</p>
                     <p className="mt-1 text-3xl font-semibold">{stats.bestLevel}</p>
                   </div>
-                  <div className="np-inset col-span-2 p-4">
+                  <div className="np-inset relative col-span-2 p-4">
+                    <CornerAccent variant="points" />
                     <p className="text-xs font-medium text-[#565C7E]">{t('dash.points')}</p>
                     <p className="mt-1 text-3xl font-semibold text-[#5B4BCF]">
                       {totalPoints(activeSessions)}

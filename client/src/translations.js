@@ -246,6 +246,7 @@ export const en = {
   'guide.done': 'Done',
   'guide.doneCheck': 'Done ✓',
   'guide.playAny': 'Play any game',
+  'guide.startSession': "Start today's session",
   'guide.chosenSkill': 'Chosen skill: {skill}',
   'guide.moreGames': 'Want something else? These are always available.',
   'guide.yourGoal': 'Your goal',
@@ -357,6 +358,21 @@ export const en = {
   'games.tower-streams.label': 'Play Tower Streams (Focus)',
   'games.calm-math.label': 'Start Calm Math Sprint (Patience)',
   'games.pattern-recall.label': 'Play Pattern Recall (Memory)',
+
+  // How to play (each game opens with these 3 steps)
+  'how.title': 'How to play',
+  'colour.how.1': 'Read the banner above the word.',
+  'colour.how.2': 'Tap the colour the banner asks for.',
+  'colour.how.3': 'Go at your own pace — accuracy first.',
+  'calmMath.how.1': 'Read the sum at the top.',
+  'calmMath.how.2': 'Tap the right answer before the timer ends.',
+  'calmMath.how.3': 'Three correct in a row moves you up a level.',
+  'pattern.how.1': 'Watch the tiles flash in order.',
+  'pattern.how.2': 'Tap the tiles in the same order.',
+  'pattern.how.3': 'Each round adds one more tile.',
+  'tower.how.1': 'Drag from your teal tower to another tower to draw a path.',
+  'tower.how.2': 'Your troops flow along the paths on their own.',
+  'tower.how.3': 'Swipe across a path to cut it.',
 
   // Shared game copy
   'game.result.title': 'A wonderful session',
@@ -487,6 +503,7 @@ export const en = {
   'tower.iframeTitle': 'Tower Streams',
   'tower.back': 'Back',
   'tower.loading': 'Loading Tower Streams...',
+  'tower.intro': 'Capture every tower on the island.',
 
   // __APPEND_EN__
 }
@@ -668,6 +685,7 @@ export const mr = {
 
   // Play any game
   'guide.playAny': 'तुम्हाला आवडेल तो खेळ खेळा',
+  'guide.startSession': 'आजचं सेशन सुरू करा',
   'guide.chosenSkill': 'निवडलेलं कौशल्य: {skill}',
   'guide.moreGames': 'दुसरं काही हवंय? हे खेळ सगळ्या वेळी उपलब्ध आहेत.',
   'guide.yourGoal': 'तुमचं ध्येय',
@@ -679,6 +697,22 @@ export const mr = {
   'games.tower-streams.label': 'Tower Streams खेळा (Focus)',
   'games.calm-math.label': 'Calm Math Sprint सुरू करा (Patience)',
   'games.pattern-recall.label': 'Pattern Recall खेळा (Memory)',
+
+  // How to play
+  'how.title': 'कसं खेळायचं',
+  'colour.how.1': 'शब्दावरचा संदेश वाचा.',
+  'colour.how.2': 'संदेश जो रंग मागतो तो टॅप करा.',
+  'colour.how.3': 'आपल्या लयीत खेळा — आधी अचूकता.',
+  'calmMath.how.1': 'वरची बेरीज वाचा.',
+  'calmMath.how.2': 'वेळ संपण्याआधी बरोबर उत्तर टॅप करा.',
+  'calmMath.how.3': 'सलग तीन बरोबर उत्तरं तुम्हाला पुढच्या लेव्हलवर नेतात.',
+  'pattern.how.1': 'चौकोन क्रमाने चमकताना पहा.',
+  'pattern.how.2': 'त्याच क्रमाने चौकोन टॅप करा.',
+  'pattern.how.3': 'प्रत्येक फेरीत एक चौकोन वाढतो.',
+  'tower.how.1': 'आपल्या teal बुरुजापासून दुसऱ्या बुरुजाकडे ओढून रस्ता काढा.',
+  'tower.how.2': 'तुमचे सैनिक आपोआप रस्त्यांवरून जातात.',
+  'tower.how.3': 'रस्ता कापण्यासाठी त्यावरून स्वाइप करा.',
+  'tower.intro': 'बेटावरचे सर्व बुरुज काबीज करा.',
 
   // Shared game feedback
   'game.result.title': 'छान सेशन झालं',

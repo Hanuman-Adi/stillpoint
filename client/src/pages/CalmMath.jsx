@@ -3,6 +3,8 @@ import { Link, useNavigate } from 'react-router-dom'
 import { clearToken } from '../api'
 import AppHeader from '../components/AppHeader'
 import BreathingPause from '../components/BreathingPause'
+import { CalmMathDemo } from '../components/GameDemos'
+import HowToPlay from '../components/HowToPlay'
 import PixelSparkle from '../components/PixelSparkle'
 import ReflectionQuestion from '../components/ReflectionQuestion'
 import { saveGameResult } from '../gameSessions'
@@ -19,25 +21,15 @@ import { useLanguage } from '../LanguageContext'
 const FEEDBACK_MS = 900
 
 function Intro({ onStart }) {
-  const { t } = useLanguage()
-
   return (
-    <section className="np-card mt-8 p-6 sm:p-8">
-      <p className="px-font text-[10px] text-[#5B4BCF]">Calm Math Sprint</p>
-      <h1 className="mt-2 text-3xl font-semibold text-[#2B2F45]">{t('calmMath.intro.title')}</h1>
-      <ul className="mt-5 space-y-3 text-base leading-7 text-[#565C7E]">
-        <li>{t('calmMath.intro.1')}</li>
-        <li>{t('calmMath.intro.2')}</li>
-        <li>{t('game.rules.threeUp')}</li>
-      </ul>
-      <button
-        type="button"
-        onClick={onStart}
-        className="mt-6 w-full rounded-xl bg-[#5B4BCF] px-4 py-4 text-lg font-semibold text-white transition hover:bg-[#4A3CB8]"
-      >
-        {t('game.start')}
-      </button>
-    </section>
+    <HowToPlay
+      area="patience"
+      eyebrow="Calm Math Sprint"
+      titleKey="calmMath.intro.title"
+      stepKeys={['calmMath.how.1', 'calmMath.how.2', 'calmMath.how.3']}
+      demo={<CalmMathDemo />}
+      onStart={onStart}
+    />
   )
 }
 

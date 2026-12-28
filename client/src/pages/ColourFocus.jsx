@@ -3,6 +3,8 @@ import { Link, useNavigate } from 'react-router-dom'
 import { clearToken } from '../api'
 import AppHeader from '../components/AppHeader'
 import BreathingPause from '../components/BreathingPause'
+import { ColourFocusDemo } from '../components/GameDemos'
+import HowToPlay from '../components/HowToPlay'
 import PixelSparkle from '../components/PixelSparkle'
 import ReflectionQuestion from '../components/ReflectionQuestion'
 import { saveGameResult } from '../gameSessions'
@@ -111,25 +113,15 @@ function InstructionBanner({ question }) {
 }
 
 function Intro({ onStart }) {
-  const { t } = useLanguage()
-
   return (
-    <section className="np-card mt-8 p-6 sm:p-8">
-      <p className="px-font text-[10px] text-[#5B4BCF]">Colour Focus</p>
-      <h1 className="mt-2 text-3xl font-semibold text-[#2B2F45]">{t('colour.intro.title')}</h1>
-      <ul className="mt-5 space-y-3 text-base leading-7 text-[#565C7E]">
-        <li>{t('colour.intro.1')}</li>
-        <li>{t('colour.intro.2')}</li>
-        <li>{t('game.rules.threeUp')}</li>
-      </ul>
-      <button
-        type="button"
-        onClick={onStart}
-        className="mt-6 w-full rounded-xl bg-[#5B4BCF] px-4 py-4 text-lg font-semibold text-white transition hover:bg-[#4A3CB8]"
-      >
-        {t('game.start')}
-      </button>
-    </section>
+    <HowToPlay
+      area="focus"
+      eyebrow="Colour Focus"
+      titleKey="colour.intro.title"
+      stepKeys={['colour.how.1', 'colour.how.2', 'colour.how.3']}
+      demo={<ColourFocusDemo />}
+      onStart={onStart}
+    />
   )
 }
 

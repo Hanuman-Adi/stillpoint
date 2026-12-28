@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
+import { AreaBand, CornerAccent, FloatingShapes } from '../components/Accents'
 import AppHeader from '../components/AppHeader'
 import BreathingPause from '../components/BreathingPause'
 import { nextGameAfterBreathing } from '../dailyChallenge'
@@ -16,6 +17,7 @@ function Breathing() {
 
   return (
     <main className="min-h-screen bg-[#DCE3F0] px-5 py-8 text-[#2B2F45] sm:py-12">
+      <FloatingShapes />
       <div className="mx-auto w-full max-w-md lg:max-w-2xl">
         <AppHeader researchId="breathing" onInfoOpenChange={setInfoOpen} />
 
@@ -28,8 +30,10 @@ function Breathing() {
             onDone={(didComplete) => setCompleted(didComplete)}
           />
         ) : (
-          <section className="mt-8 rounded-2xl border border-[#B9C3D8] bg-[#DCE3F0] p-6 text-center text-[#2B2F45] shadow-[-8px_-8px_16px_#F4F7FD,8px_8px_16px_#B9C3D8] sm:p-8">
-            <p className="text-sm font-semibold text-[#5B4BCF]">{t('breathing.page.eyebrow')}</p>
+          <section className="np-card relative mt-8 p-6 text-center sm:p-8">
+            <AreaBand variant="breathing" />
+            <CornerAccent variant="breathing" />
+            <p className="text-sm font-semibold text-[#13868A]">{t('breathing.page.eyebrow')}</p>
             <h1 className="mt-3 text-3xl font-semibold text-[#2B2F45]">
               {completed ? t('breathing.page.doneTitle') : t('breathing.page.pausedTitle')}
             </h1>

@@ -1,8 +1,10 @@
 import { useEffect, useReducer, useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { clearToken } from '../api'
+import { AreaBand, CornerAccent } from '../components/Accents'
 import AppHeader from '../components/AppHeader'
 import BreathingPause from '../components/BreathingPause'
+import { PatternRecallDemo } from '../components/GameDemos'
 import PixelSparkle from '../components/PixelSparkle'
 import ReflectionQuestion from '../components/ReflectionQuestion'
 import { saveGameResult } from '../gameSessions'
@@ -36,42 +38,36 @@ function HowToPlay({ onStart, paused }) {
   const progress = ((INTRO_SECONDS - secondsLeft) / INTRO_SECONDS) * 100
 
   return (
-    <section className="np-card mt-8 p-6 sm:p-8">
+    <section className="np-card relative mt-8 p-6 text-left sm:p-8">
+      <AreaBand variant="memory" />
+      <CornerAccent variant="memory" />
+
       <div className="flex items-center justify-between gap-3">
-        <p className="px-font text-[10px] text-[#5B4BCF]">Pattern Recall</p>
+        <p className="px-font text-[10px] text-[#1F8A64]">Pattern Recall</p>
         <span className="rounded-full border border-[#B9C3D8] bg-[#F4F7FD] px-3 py-1 text-sm text-[#565C7E]">
           {ready ? t('pattern.ready') : `${secondsLeft}s`}
         </span>
       </div>
 
-      <h1 className="mt-2 text-3xl font-semibold text-[#2B2F45]">{t('pattern.howToTitle')}</h1>
+      <h1 className="mt-2 text-3xl font-semibold text-[#2B2F45]">{t('how.title')}</h1>
+      <p className="mt-1 text-base leading-7 text-[#565C7E]">{t('pattern.howToTitle')}</p>
 
-      <ul className="mt-5 space-y-4 text-base leading-7 text-[#565C7E]">
-        <li className="flex gap-3">
-          <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#F4F7FD] text-sm font-semibold text-[#5B4BCF]">
-            1
-          </span>
-          <span>{t('pattern.howTo.1')}</span>
-        </li>
-        <li className="flex gap-3">
-          <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#F4F7FD] text-sm font-semibold text-[#5B4BCF]">
-            2
-          </span>
-          <span>{t('pattern.howTo.2')}</span>
-        </li>
-        <li className="flex gap-3">
-          <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#F4F7FD] text-sm font-semibold text-[#5B4BCF]">
-            3
-          </span>
-          <span>{t('pattern.howTo.3')}</span>
-        </li>
-        <li className="flex gap-3">
-          <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#F4F7FD] text-sm font-semibold text-[#5B4BCF]">
-            4
-          </span>
-          <span>{t('pattern.howTo.4')}</span>
-        </li>
-      </ul>
+      <ol className="mt-5 space-y-4">
+        {['pattern.how.1', 'pattern.how.2', 'pattern.how.3'].map((key, index) => (
+          <li key={key} className="flex items-start gap-3">
+            <span
+              className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-base font-bold text-white"
+              style={{ backgroundColor: '#1F8A64' }}
+              aria-hidden="true"
+            >
+              {index + 1}
+            </span>
+            <span className="pt-0.5 text-base leading-7 text-[#565C7E]">{t(key)}</span>
+          </li>
+        ))}
+      </ol>
+
+      <PatternRecallDemo />
 
       <div className="mt-6 h-2 overflow-hidden rounded-full bg-[#C9D4E8]">
         <div
@@ -84,7 +80,7 @@ function HowToPlay({ onStart, paused }) {
         type="button"
         disabled={!ready}
         onClick={onStart}
-        className="mt-6 w-full rounded-xl bg-[#5B4BCF] px-4 py-4 text-lg font-semibold text-white transition hover:bg-[#4A3CB8] disabled:cursor-not-allowed disabled:opacity-40"
+        className="np-btn np-btn-primary mt-6 w-full px-4 py-4 text-lg disabled:cursor-not-allowed disabled:opacity-40"
       >
         {ready ? t('game.start') : t('pattern.startCountdown', { seconds: secondsLeft })}
       </button>
