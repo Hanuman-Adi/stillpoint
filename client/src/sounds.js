@@ -82,10 +82,13 @@ export function playSound(kind) {
   if (kind === 'tap') {
     tone(ctx, 520, 0, 0.045, 'triangle', 0.06, 360)
   } else if (kind === 'correct') {
-    tone(ctx, 523.25, 0, 0.14, 'sine', 0.1)
-    tone(ctx, 659.25, 0.06, 0.18, 'sine', 0.11)
+    tone(ctx, 660, 0, 0.07, 'sine', 0.065)
+    tone(ctx, 880, 0.07, 0.07, 'triangle', 0.055)
+    tone(ctx, 1320, 0.14, 0.07, 'sine', 0.045)
+    tone(ctx, 1760, 0.21, 0.055, 'sine', 0.022)
   } else if (kind === 'wrong') {
-    tone(ctx, 175, 0, 0.18, 'sawtooth', 0.08, 115)
+    tone(ctx, 180, 0, 0.14, 'triangle', 0.055)
+    tone(ctx, 130, 0.2, 0.14, 'triangle', 0.05)
   } else if (kind === 'win') {
     tone(ctx, 523.25, 0, 0.16, 'sine', 0.1)
     tone(ctx, 659.25, 0.08, 0.18, 'sine', 0.1)

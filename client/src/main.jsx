@@ -18,6 +18,7 @@ import { playSound } from './sounds.js'
 document.addEventListener('click', (event) => {
   const btn = event.target?.closest?.('button')
   if (!btn || btn.disabled || btn.dataset.muteToggle === 'true') return
+  if (btn.closest('.tc-game-screen')) return
   playSound('tap')
 })
 

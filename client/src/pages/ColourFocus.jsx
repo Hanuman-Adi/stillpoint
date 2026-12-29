@@ -8,6 +8,7 @@ import PixelSparkle from '../components/PixelSparkle'
 import ReflectionQuestion from '../components/ReflectionQuestion'
 import TimerRunner from '../components/TimerRunner'
 import { saveGameResult } from '../gameSessions'
+import { playSound } from '../sounds'
 import {
   BREATH_SECONDS,
   COLOUR_HEX,
@@ -207,6 +208,12 @@ function ColourFocus() {
   const savedRef = useRef(false)
   const lastQuestionRef = useRef(null)
   const roundQuestion = state.round?.question ?? null
+
+  useEffect(() => {
+    if (state.phase !== 'feedback') return
+    if (state.feedback === 'correct') playSound('correct')
+    else if (state.feedback === 'wrong' || state.feedback === 'timeout') playSound('wrong')
+  }, [state.phase, state.index, state.feedback])
 
   // When the question type changes, pause the countdown for 0.7s so the
   // updated banner can be read. The banner itself remounts with a brief

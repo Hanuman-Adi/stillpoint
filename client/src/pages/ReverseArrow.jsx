@@ -251,6 +251,7 @@ function ReverseArrow() {
       const nextStreak = wrongStreak + 1
       setWrongStreak(nextStreak)
       setCombo(0)
+      playSound('wrong')
       setFeedback('timeout')
       setCorrectDirection(expectedDirection)
       advance(correct, nextStreak, pauses, TIMEOUT_FEEDBACK_MS)

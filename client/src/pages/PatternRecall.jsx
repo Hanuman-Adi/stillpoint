@@ -8,6 +8,7 @@ import PixelSparkle from '../components/PixelSparkle'
 import ReflectionQuestion from '../components/ReflectionQuestion'
 import TimerRunner from '../components/TimerRunner'
 import { saveGameResult } from '../gameSessions'
+import { playSound } from '../sounds'
 import {
   BREATH_SECONDS,
   createPuzzle,
@@ -393,6 +394,12 @@ function PatternRecall() {
   const [infoOpen, setInfoOpen] = useState(false)
   const [showLeftMs, setShowLeftMs] = useState(null)
   const savedRef = useRef(false)
+
+  useEffect(() => {
+    if (state.phase !== 'feedback') return
+    if (state.feedback === 'correct') playSound('correct')
+    else if (state.feedback === 'wrong') playSound('wrong')
+  }, [state.phase, state.round, state.feedback])
 
   useEffect(() => {
     if (state.phase === 'showing' && state.puzzle) {

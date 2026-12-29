@@ -340,15 +340,19 @@ function tone(f, d, type, v, slide, delay) {
   g.gain.setValueAtTime(v || 0.1, t); g.gain.exponentialRampToValueAtTime(0.0001, t + d);
   o.connect(g); g.connect(AC.destination); o.start(t); o.stop(t + d + 0.03);
 }
+function resultSound(kind) {
+  if (!muted && window.parent !== window) {
+    window.parent.postMessage({ type: 'stillpoint:tower-result-sound', sound: kind }, window.location.origin);
+  }
+}
 const SFX = {
   swipe() { tone(380, .13, 'triangle', .1, 420); },
   cut() { tone(1000, .16, 'sawtooth', .06, -700); },
   up() { tone(520, .1, 'square', .05); tone(780, .16, 'square', .05, 0, .09); },
-  cap() { tone(330, .12, 'triangle', .12); tone(500, .2, 'triangle', .12, 0, .1); },
-  lost() { tone(300, .2, 'sawtooth', .07, -150); },
-  pop() { tone(200 + Math.random() * 60, .05, 'sine', .03, -60); },
+  cap() { resultSound('correct'); },
+  lost() { resultSound('wrong'); },
   win() { [523, 659, 784, 1046].forEach((f, i) => tone(f, .25, 'triangle', .13, 0, i * .12)); },
-  lose() { [400, 330, 260, 190].forEach((f, i) => tone(f, .3, 'sawtooth', .08, -30, i * .15)); }
+  lose() { resultSound('wrong'); }
 };
 
 /* ===================== 4. GAME STATE + SIMULATION ===================== */
@@ -615,7 +619,7 @@ function capture(t, o) {
 function hit(t, o) {
   t.level--; t.bump = 1; t.flash = 0.15; t.worry = 1.4;
   if (t.owner >= 2 && Math.random() < 0.3) { const b = G.bots.find(b => b.id === t.owner); if (b) b.grudge = o; }
-  if (t.level <= 0) capture(t, o); else if (Math.random() < 0.3) SFX.pop();
+  if (t.level <= 0) capture(t, o);
 }
 function arrive(tr) {
   const t = G.towers[tr.b];

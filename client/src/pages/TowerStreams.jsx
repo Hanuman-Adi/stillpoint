@@ -4,6 +4,7 @@ import BreathingPause from '../components/BreathingPause'
 import ReflectionQuestion from '../components/ReflectionQuestion'
 import { TowerStreamsDemo } from '../components/GameDemos'
 import HowToPlay from '../components/HowToPlay'
+import { playSound } from '../sounds'
 import { useLanguage } from '../LanguageContext'
 
 function TowerStreams() {
@@ -17,6 +18,9 @@ function TowerStreams() {
   useEffect(() => {
     function handleMessage(event) {
       if (event.origin !== window.location.origin || event.source !== frameRef.current?.contentWindow) return
+      if (event.data?.type === 'stillpoint:tower-result-sound' && ['correct', 'wrong'].includes(event.data.sound)) {
+        playSound(event.data.sound)
+      }
       if (event.data?.type === 'stillpoint:tower-pause') setPauseOpen(true)
       if (event.data?.type === 'stillpoint:tower-reflection' && typeof event.data.sessionId === 'string') {
         setReflectionSessionId(event.data.sessionId)

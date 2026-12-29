@@ -8,6 +8,7 @@ import PixelSparkle from '../components/PixelSparkle'
 import ReflectionQuestion from '../components/ReflectionQuestion'
 import TimerRunner from '../components/TimerRunner'
 import { saveGameResult } from '../gameSessions'
+import { playSound } from '../sounds'
 import {
   BREATH_SECONDS,
   calmMathReducer,
@@ -112,6 +113,12 @@ function CalmMath() {
   const [sessionId, setSessionId] = useState(null)
   const [infoOpen, setInfoOpen] = useState(false)
   const savedRef = useRef(false)
+
+  useEffect(() => {
+    if (state.phase !== 'feedback') return
+    if (state.feedback === 'correct') playSound('correct')
+    else if (state.feedback === 'wrong' || state.feedback === 'timeout') playSound('wrong')
+  }, [state.phase, state.index, state.feedback])
 
   useEffect(() => {
     if (infoOpen || state.phase !== 'question') return

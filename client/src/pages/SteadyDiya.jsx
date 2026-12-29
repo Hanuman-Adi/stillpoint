@@ -148,6 +148,7 @@ function SteadyDiya() {
     if (dist(pt, current.goal) <= 26) {
       setSpeedRatio(0)
       lastMoveRef.current = null
+      playSound('correct')
       if (levelIdx + 1 >= LEVELS.length) {
         finishGame()
       } else {

@@ -222,7 +222,6 @@ function RedDisk() {
   const reactedRef = useRef(false)
   const outcomesRef = useRef([])
   const savedRef = useRef(false)
-  const audioCtxRef = useRef(null)
 
   const [phase, setPhase] = useState('intro') // intro | countdown | show | gap | breathing | finish
   const [countdown, setCountdown] = useState(3)
@@ -243,61 +242,6 @@ function RedDisk() {
   const [finalStats, setFinalStats] = useState(null)
 
   const current = trials[index]
-
-  const getAudioCtx = useCallback(() => {
-    if (typeof window === 'undefined') return null
-    const Ctx = window.AudioContext || window.webkitAudioContext
-    if (!Ctx) return null
-    if (!audioCtxRef.current) audioCtxRef.current = new Ctx()
-    if (audioCtxRef.current.state === 'suspended') {
-      audioCtxRef.current.resume().catch(() => {})
-    }
-    return audioCtxRef.current
-  }, [])
-
-  const playNotes = useCallback((notes) => {
-    if (muted) return
-    const ctx = getAudioCtx()
-    if (!ctx) return
-    const now = ctx.currentTime
-    notes.forEach(({ start, end, offset = 0, duration, volume, type = 'sine' }) => {
-      const at = now + offset
-      const oscillator = ctx.createOscillator()
-      const gain = ctx.createGain()
-      oscillator.type = type
-      oscillator.frequency.setValueAtTime(start, at)
-      if (end) oscillator.frequency.exponentialRampToValueAtTime(end, at + duration)
-      gain.gain.setValueAtTime(volume, at)
-      gain.gain.exponentialRampToValueAtTime(0.001, at + duration)
-      oscillator.connect(gain).connect(ctx.destination)
-      oscillator.start(at)
-      oscillator.stop(at + duration + 0.01)
-    })
-  }, [muted, getAudioCtx])
-
-  const playShotSound = useCallback(() => {
-    playNotes([{ start: 340, end: 105, duration: 0.11, volume: 0.065, type: 'triangle' }])
-  }, [playNotes])
-
-  const playBubblePop = useCallback(() => {
-    playNotes([
-      { start: 760, end: 340, duration: 0.12, volume: 0.075 },
-      { start: 1040, end: 580, offset: 0.035, duration: 0.1, volume: 0.045 },
-    ])
-  }, [playNotes])
-
-  const playSoftThud = useCallback(() => {
-    playNotes([{ start: 155, end: 82, duration: 0.14, volume: 0.045 }])
-  }, [playNotes])
-
-  const playComboSound = useCallback(() => {
-    playNotes([523.25, 659.25, 783.99, 987.77].map((start, index) => ({
-      start,
-      offset: index * 0.065,
-      duration: 0.2,
-      volume: 0.06,
-    })))
-  }, [playNotes])
 
   const toggleMute = useCallback(() => {
     setMuted((prev) => {
@@ -410,8 +354,8 @@ function RedDisk() {
       reactedRef.current = true
       const kind = classifyTrial(current.isGo, false)
       outcomesRef.current.push({ isGo: current.isGo, tapped: false, rtMs: null })
+      playSound(kind === 'miss' ? 'wrong' : 'correct')
       if (kind === 'miss') {
-        playSoftThud()
         triggerDiskEffect(
           { kind: 'miss', xPct: current.xPct, yPct: current.yPct, colour: current.colour, key: index },
           320,
@@ -423,7 +367,7 @@ function RedDisk() {
       advanceAfterOutcome(kind, nextStreak, pauses)
     }, current.showMs)
     return () => clearTimeout(timerRef.current)
-  }, [phase, current, index, infoOpen, wrongStreak, pauses, advanceAfterOutcome, triggerDiskEffect, playSoftThud])
+  }, [phase, current, index, infoOpen, wrongStreak, pauses, advanceAfterOutcome])
 
   // Random gap timer 600–1100ms (pauses if overlay open)
   useEffect(() => {
@@ -446,8 +390,6 @@ function RedDisk() {
     const kind = classifyTrial(current.isGo, true)
     outcomesRef.current.push({ isGo: current.isGo, tapped: true, rtMs })
 
-    playShotSound()
-
     setAimAngle(aimAngleFor(current.xPct, current.yPct))
     setRecoil(true)
     setMuzzleFlash(true)
@@ -460,22 +402,24 @@ function RedDisk() {
     if (kind === 'hit') {
       const nextCombo = combo + 1
       setCombo(nextCombo)
-      playBubblePop()
-      if (nextCombo >= 5) playComboSound()
+      playSound('correct')
       triggerDiskEffect(
         { kind: 'hit', xPct: current.xPct, yPct: current.yPct, colour: current.colour, key: index },
         420,
       )
     } else if (kind === 'falseTap') {
       setCombo(0)
-      playSoftThud()
+      playSound('wrong')
       triggerDiskEffect(
         { kind: 'falseTap', xPct: current.xPct, yPct: current.yPct, colour: current.colour, key: index },
         340,
       )
     }
 
-    if (kind !== 'hit' && kind !== 'falseTap') setCombo(0)
+    if (kind !== 'hit' && kind !== 'falseTap') {
+      setCombo(0)
+      playSound('wrong')
+    }
     const nextStreak = kind === 'falseTap' ? wrongStreak + 1 : 0
     setWrongStreak(nextStreak)
     advanceAfterOutcome(kind, nextStreak, pauses)
@@ -487,10 +431,6 @@ function RedDisk() {
     wrongStreak,
     pauses,
     combo,
-    playShotSound,
-    playBubblePop,
-    playSoftThud,
-    playComboSound,
     triggerDiskEffect,
     advanceAfterOutcome,
   ])
