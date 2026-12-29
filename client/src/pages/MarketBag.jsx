@@ -6,9 +6,13 @@ import HowToPlay from '../components/HowToPlay'
 import ReflectionQuestion from '../components/ReflectionQuestion'
 import ProgressGraph from '../components/ProgressGraph'
 import ResultCard from '../components/ResultCard'
+import { roundAccuracy } from '../gameAccuracy'
 import { saveGameResult } from '../gameSessions'
 import { playSound } from '../sounds'
 import { useLanguage } from '../LanguageContext'
+import { resetBreathingBreak } from '../gameBreathingBreaks'
+
+const GAME_ID = 'market-bag'
 
 const ITEMS = [
   { id: 'mango', icon: '🥭', en: 'Mango', mr: 'आंबा' },
@@ -92,7 +96,8 @@ function MarketBag() {
 
   function checkAnswer() {
     const correct = picked.filter((id) => targetIds.has(id)).length
-    const roundAcc = Math.round((correct / round.targets.length) * 100)
+    const roundAcc =
+      correct === round.targets.length && picked.length === round.targets.length ? 100 : 0
     const itemResults = [
       ...round.targets.map((item) => ({ item, correct: picked.includes(item.id) })),
       ...round.shelf
@@ -119,7 +124,14 @@ function MarketBag() {
       playSound('win')
       setPhase('finish')
       setSaveState('saving')
-      const avg = Math.round(scores.reduce((a, b) => a + b, 0) / Math.max(1, scores.length))
+      const completedScores = Array.from(
+        { length: TOTAL_ROUNDS },
+        (_, index) => scores[index] ?? 0,
+      )
+      const avg = roundAccuracy(
+        completedScores.reduce((sum, value) => sum + value, 0),
+        TOTAL_ROUNDS * 100,
+      )
       const durationSec = Math.max(1, Math.round((Date.now() - startTimeRef.current) / 1000))
       setResultDuration(durationSec)
       try {
@@ -165,7 +177,7 @@ function MarketBag() {
 
           {phase === 'pause' && (
             <div className="mt-3">
-              <BreathingPause seconds={20} recovery onDone={nextRound} />
+              <BreathingPause seconds={20} recovery gameId={GAME_ID} onDone={nextRound} />
             </div>
           )}
 
@@ -180,7 +192,10 @@ function MarketBag() {
                 'market.readyNow',
                 'market.check',
               ]}
-              onStart={() => setPhase('show')}
+              onStart={() => {
+                resetBreathingBreak(GAME_ID)
+                setPhase('show')
+              }}
               onClose={() => navigate('/home')}
             />
           )}
@@ -293,6 +308,7 @@ function MarketBag() {
               sessionId={sessionId}
               saveStatus={saveState}
               onPlayAgain={() => {
+                resetBreathingBreak(GAME_ID)
                 setRoundNum(1)
                 setRound(buildRound(1))
                 setPicked([])

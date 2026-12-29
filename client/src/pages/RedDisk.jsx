@@ -8,6 +8,7 @@ import ProgressGraph from '../components/ProgressGraph'
 import ResultCard from '../components/ResultCard'
 import { saveGameResult } from '../gameSessions'
 import { isSoundMuted, onSoundMuteChange, playSound } from '../sounds'
+import { resetBreathingBreak } from '../gameBreathingBreaks'
 import {
   buildTrials,
   classifyTrial,
@@ -452,6 +453,7 @@ function RedDisk() {
   }, [handleTap])
 
   function startGame() {
+    resetBreathingBreak(GAME_ID)
     clearTimers()
     outcomesRef.current = []
     savedRef.current = false
@@ -515,6 +517,7 @@ function RedDisk() {
               seconds={20}
               paused={infoOpen}
               recovery
+              gameId={GAME_ID}
               onDone={() => {
                 setFeedback(null)
                 reactedRef.current = false

@@ -1043,6 +1043,21 @@
     transform: scale(0.98);
   }
 
+  .game-recovery-dont-show {
+    display: inline-flex;
+    min-height: 38px;
+    width: 100%;
+    align-items: center;
+    justify-content: center;
+    margin-top: 6px;
+    border: 1px solid var(--tc-border);
+    border-radius: 12px;
+    background: var(--tc-card);
+    color: var(--tc-text);
+    font-size: 0.82rem;
+    font-weight: 700;
+  }
+
   .game-breathing-card {
     width: min(100%, 460px);
     max-height: 90vh;

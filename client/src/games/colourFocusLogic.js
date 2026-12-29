@@ -1,3 +1,5 @@
+import { roundAccuracy } from '../gameAccuracy'
+
 export const GAME_ID = 'colour-focus'
 export const TOTAL_ROUNDS = 20
 export const BREATH_SECONDS = 20
@@ -192,7 +194,7 @@ function finishSession(state, now) {
     round: null,
     selected: null,
     feedback: null,
-    accuracy: Math.round((state.correct / TOTAL_ROUNDS) * 100),
+    accuracy: roundAccuracy(state.correct, TOTAL_ROUNDS),
     durationSec: Math.max(1, Math.round((now - state.startedAt) / 1000)),
   }
 }

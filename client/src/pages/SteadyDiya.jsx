@@ -8,7 +8,11 @@ import ProgressGraph from '../components/ProgressGraph'
 import ResultCard from '../components/ResultCard'
 import { saveGameResult } from '../gameSessions'
 import { isSoundMuted, onSoundMuteChange, playSound } from '../sounds'
+import { steadyDiyaAccuracy } from '../gameAccuracy'
 import { useLanguage } from '../LanguageContext'
+import { resetBreathingBreak } from '../gameBreathingBreaks'
+
+const GAME_ID = 'steady-diya'
 
 const VIEW_WIDTH = 360
 const VIEW_HEIGHT = 220
@@ -108,6 +112,7 @@ function SteadyDiya() {
   const failureStartedRef = useRef(false)
   const savedAttemptRef = useRef(false)
   const completedLevelRef = useRef(null)
+  const furthestProgressRef = useRef(0)
   const pointerModeRef = useRef(false)
   const pointerMovedRef = useRef(false)
   const pointerOriginRef = useRef(null)
@@ -127,6 +132,7 @@ function SteadyDiya() {
   const [pauses, setPauses] = useState(0)
   const [saveState, setSaveState] = useState('idle')
   const [sessionId, setSessionId] = useState(null)
+  const [resultAccuracy, setResultAccuracy] = useState(0)
   const [resultDuration, setResultDuration] = useState(1)
   const [muted, setMuted] = useState(() => isSoundMuted())
   const [smokeKey, setSmokeKey] = useState(0)
@@ -412,6 +418,27 @@ function SteadyDiya() {
     }
   }
 
+  function pointProgressOnPath(point) {
+    const path = pathRef.current
+    if (!path || typeof path.getTotalLength !== 'function') return 0
+    const totalLength = path.getTotalLength()
+    if (!totalLength) return 0
+
+    let nearestLength = 0
+    let nearestDistance = Infinity
+    const sampleCount = 100
+    for (let index = 0; index <= sampleCount; index += 1) {
+      const lengthAtPoint = (index / sampleCount) * totalLength
+      const sample = path.getPointAtLength(lengthAtPoint)
+      const distance = dist(point, sample)
+      if (distance < nearestDistance) {
+        nearestDistance = distance
+        nearestLength = lengthAtPoint
+      }
+    }
+    return Math.max(0, Math.min(1, nearestLength / totalLength))
+  }
+
   function finishFailure(reason) {
     setOutReason(reason)
     setSpeedRatio(0)
@@ -425,8 +452,13 @@ function SteadyDiya() {
     setOutCount(failures)
     setPauses(nextPauses)
     setPhase(openBreathingPause ? 'pause' : 'failed')
+    const failedAccuracy = steadyDiyaAccuracy({
+      finished: false,
+      progress: furthestProgressRef.current,
+    })
+    setResultAccuracy(failedAccuracy)
     void saveAttempt(
-      Math.max(30, Math.round(100 - failures * 12)),
+      failedAccuracy,
       levelIdx + 1,
       nextPauses,
     )
@@ -462,6 +494,8 @@ function SteadyDiya() {
     stopWind()
     playDiyaEffect('success')
     playSound('correct')
+    const nextProgress = ((levelIdx + 1) / levels.length) * 100
+    furthestProgressRef.current = Math.max(furthestProgressRef.current, nextProgress)
     if (levelIdx + 1 >= levels.length) {
       finishGame()
     } else {
@@ -492,6 +526,12 @@ function SteadyDiya() {
       startFailure('off')
       return
     }
+
+    const levelProgress = pointProgressOnPath(point) * 100
+    const overallProgress =
+      ((levelIdx / levels.length) * 100) +
+      (levelProgress / levels.length)
+    furthestProgressRef.current = Math.max(furthestProgressRef.current, overallProgress)
 
     targetPosRef.current = point
     lastMoveRef.current = { ...point, t: performance.now() }
@@ -578,11 +618,13 @@ function SteadyDiya() {
   }
 
   function restartAttempt(newPath) {
+    resetBreathingBreak(GAME_ID)
     stopWind()
     window.clearTimeout(warningTimerRef.current)
     failureStartedRef.current = false
     savedAttemptRef.current = false
     completedLevelRef.current = null
+    furthestProgressRef.current = 0
     pointerModeRef.current = false
     pointerMovedRef.current = false
     pointerOriginRef.current = null
@@ -601,6 +643,7 @@ function SteadyDiya() {
     setPauses(0)
     setSaveState('idle')
     setSessionId(null)
+    setResultAccuracy(0)
     setPhase('ready')
   }
 
@@ -610,14 +653,23 @@ function SteadyDiya() {
     stopWind()
     setPhase('finish')
     playSound('win')
+    furthestProgressRef.current = 100
+    const finishedAccuracy = steadyDiyaAccuracy({
+      finished: true,
+      progress: 100,
+      failures: outCount,
+    })
+    setResultAccuracy(finishedAccuracy)
     await saveAttempt(
-      Math.max(30, Math.round(100 - outCount * 12)),
+      finishedAccuracy,
       levels.length,
       pauses,
     )
   }
-
-  const finalAccuracy = Math.max(30, Math.round(100 - outCount * 12))
+  const finalAccuracy = phase === 'finish' ? resultAccuracy : steadyDiyaAccuracy({
+    finished: false,
+    progress: furthestProgressRef.current,
+  })
   const flameTilt = Math.min(20, speedRatio * 18) * windDirectionRef.current
   const flameDuration = `${Math.max(130, 520 - speedRatio * 260)}ms`
 
@@ -643,7 +695,10 @@ function SteadyDiya() {
               'diya.slowDown',
               'diya.offPath',
             ]}
-            onStart={() => setPhase('ready')}
+            onStart={() => {
+              resetBreathingBreak(GAME_ID)
+              setPhase('ready')
+            }}
             onClose={() => navigate('/home')}
           />
         )}
@@ -658,6 +713,7 @@ function SteadyDiya() {
               <BreathingPause
                 seconds={20}
                 recovery
+                gameId={GAME_ID}
                 onDone={() => setPhase('failed')}
               />
             </div>
@@ -849,7 +905,16 @@ function SteadyDiya() {
                   <button
                     type="button"
                     onClick={() => {
-                      setLevelIdx((index) => index + 1)
+                      const nextIndex = levelIdx + 1
+                      const nextStart = levels[nextIndex].start
+                      setLevelIdx(nextIndex)
+                      targetPosRef.current = nextStart
+                      lampPosRef.current = nextStart
+                      setDiyaPos(nextStart)
+                      setSpeedRatio(0)
+                      pointerMovedRef.current = false
+                      tapArmedRef.current = false
+                      completedLevelRef.current = null
                       setPhase('ready')
                     }}
                     className="np-btn np-btn-primary px-6 py-2.5"

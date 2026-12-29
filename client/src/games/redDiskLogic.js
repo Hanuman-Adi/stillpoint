@@ -1,5 +1,4 @@
 // Pure game logic & scoring for Red Disk (Go/No-Go Attention Test).
-
 export const GAME_ID = 'red-disk'
 export const TOTAL_TRIALS = 25
 export const FAST_AFTER_TRIAL = 15
@@ -75,7 +74,14 @@ export function scoreRedDisk(outcomes = []) {
   }
 
   const total = outcomes.length
-  const accuracy = total > 0 ? Math.round(((hits + correctHolds) / total) * 100) : 0
+  const redTrials = outcomes.reduce(
+    (count, entry) => count + (Boolean(entry.isGo) ? 1 : 0),
+    0,
+  )
+  const accuracy =
+    redTrials > 0
+      ? Math.max(0, Math.min(100, Math.round(((hits - falseTaps) / redTrials) * 100)))
+      : 0
   const avgReactionMs = hitTimes.length
     ? Math.round(hitTimes.reduce((sum, rt) => sum + rt, 0) / hitTimes.length)
     : 0

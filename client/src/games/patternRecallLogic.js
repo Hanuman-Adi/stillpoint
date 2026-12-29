@@ -1,3 +1,5 @@
+import { roundAccuracy } from '../gameAccuracy'
+
 export const GAME_ID = 'pattern-recall'
 export const TOTAL_ROUNDS = 8
 export const MIN_LEVEL = 3
@@ -33,7 +35,7 @@ function finishSession(state, now, wins) {
     ...state,
     phase: 'result',
     wins,
-    accuracy: Math.round((wins / TOTAL_ROUNDS) * 100),
+    accuracy: roundAccuracy(wins, TOTAL_ROUNDS),
     durationSec: Math.max(1, Math.round((now - state.startedAt) / 1000)),
     sequence: [],
     flashIndex: -1,

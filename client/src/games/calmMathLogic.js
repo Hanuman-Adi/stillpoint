@@ -1,3 +1,5 @@
+import { roundAccuracy } from '../gameAccuracy'
+
 export const GAME_ID = 'calm-math'
 export const TOTAL_QUESTIONS = 10
 export const QUESTION_SECONDS = 15
@@ -116,7 +118,7 @@ function finishSession(state, now) {
     question: null,
     selected: null,
     feedback: null,
-    accuracy: Math.round((state.correct / TOTAL_QUESTIONS) * 100),
+    accuracy: roundAccuracy(state.correct, TOTAL_QUESTIONS),
     durationSec: Math.max(1, Math.round((now - state.startedAt) / 1000)),
   }
 }

@@ -10,6 +10,9 @@ import HowToPlay from '../components/HowToPlay'
 import { fetchGameSessions } from '../gameSessions'
 import { isSoundMuted, onSoundMuteChange, playSound } from '../sounds'
 import { useLanguage } from '../LanguageContext'
+import { resetBreathingBreak } from '../gameBreathingBreaks'
+
+const GAME_ID = 'tower-streams'
 
 const TOWER_DIFFICULTIES = ['easy', 'medium', 'hard']
 
@@ -59,6 +62,7 @@ function TowerStreams() {
   const startRequestPendingRef = useRef(false)
 
   async function sendNextMatch() {
+    resetBreathingBreak(GAME_ID)
     const frame = frameRef.current?.contentWindow
     if (!frame || startRequestPendingRef.current) return
 
@@ -181,11 +185,14 @@ function TowerStreams() {
             titleKey="tower.intro"
             stepKeys={['tower.how.1', 'tower.how.2', 'tower.how.3']}
             demo={<TowerStreamsDemo />}
-            onStart={() => setStarted(true)}
+            onStart={() => {
+              resetBreathingBreak(GAME_ID)
+              setStarted(true)
+            }}
             onClose={() => navigate('/home')}
           />
         )}
-      {pauseOpen && <BreathingPause seconds={20} recovery onDone={resumeTower} />}
+      {pauseOpen && <BreathingPause seconds={20} recovery gameId={GAME_ID} onDone={resumeTower} />}
     </GameShell>
   )
 }

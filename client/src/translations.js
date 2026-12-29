@@ -332,6 +332,7 @@ export const en = {
   'breathing.breathOf': 'Breath {current} of {total}',
   'breathing.secondsLeft': '{seconds}s left',
   'breathing.skip': 'Skip pause',
+  'breathing.dontShowAgain': "Don't show again this game",
   'breathing.sessionLength': 'Session length',
   'breathing.progress': 'Breathing pause progress',
 
@@ -918,6 +919,8 @@ export const mr = {
   'breathing.breaths.6': '6 श्वास',
   'breathing.breathOf': 'श्वास {current} / {total}',
   'breathing.secondsLeft': '{seconds} सेकंद शिल्लक',
+  'breathing.skip': 'विश्रांती वगळा',
+  'breathing.dontShowAgain': 'या खेळात पुन्हा दाखवू नका',
 
   // Home and guided session
   'guide.todayReminder': 'आजचं सेशन अजून पूर्ण झालं नाही.',

@@ -12,6 +12,7 @@ import ResultCard from '../components/ResultCard'
 import TimerCrystal from '../components/TimerCrystal'
 import { saveGameResult } from '../gameSessions'
 import { playSound } from '../sounds'
+import { resetBreathingBreak } from '../gameBreathingBreaks'
 import {
   BREATH_SECONDS,
   calmMathReducer,
@@ -122,6 +123,7 @@ function CalmMath() {
   }, [state.phase])
 
   function startGame() {
+    resetBreathingBreak(GAME_ID)
     dispatch({ type: 'START_GAME', now: Date.now() })
   }
 
@@ -146,6 +148,7 @@ function CalmMath() {
             seconds={BREATH_SECONDS}
             paused={infoOpen}
             recovery
+            gameId={GAME_ID}
             onDone={(completed) => dispatch({ type: 'END_BREATHING', completed })}
           />
         )}

@@ -2,6 +2,10 @@ import { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { useLanguage } from '../LanguageContext'
 import useBodyScrollLock from './useBodyScrollLock'
+import {
+  isBreathingBreakSuppressed,
+  suppressBreathingBreak,
+} from '../gameBreathingBreaks'
 
 const PHASE_MS = 5000 // 5s in + 5s out = one 10s breath (6 breaths per minute)
 const CYCLE_MS = PHASE_MS * 2
@@ -187,6 +191,7 @@ function BreathingPause({
   requireStart = false,
   recovery = false,
   inline = false,
+  gameId = null,
 }) {
   const { t } = useLanguage()
   useBodyScrollLock(!inline)
@@ -205,6 +210,13 @@ function BreathingPause({
   useEffect(() => {
     onDoneRef.current = onDone
   }, [onDone])
+
+  useEffect(() => {
+    if (!recovery || !gameId || !isBreathingBreakSuppressed(gameId)) return
+    if (finishedRef.current) return
+    finishedRef.current = true
+    onDoneRef.current(false)
+  }, [recovery, gameId])
 
   useEffect(() => {
     if (recovery) continueButtonRef.current?.focus()
@@ -257,6 +269,13 @@ function BreathingPause({
 
   function handleSkip() {
     if (finishedRef.current) return
+    finishedRef.current = true
+    onDoneRef.current(false)
+  }
+
+  function handleDontShowAgain() {
+    if (finishedRef.current) return
+    if (gameId) suppressBreathingBreak(gameId)
     finishedRef.current = true
     onDoneRef.current(false)
   }
@@ -322,6 +341,15 @@ function BreathingPause({
           >
             {t('breathing.skip')}
           </button>
+          {gameId && (
+            <button
+              type="button"
+              onClick={handleDontShowAgain}
+              className="game-recovery-dont-show"
+            >
+              {t('breathing.dontShowAgain')}
+            </button>
+          )}
         </section>
         <style>{FLOWER_CSS}</style>
       </div>

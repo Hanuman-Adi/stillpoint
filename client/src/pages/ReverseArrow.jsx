@@ -8,6 +8,8 @@ import ProgressGraph from '../components/ProgressGraph'
 import ResultCard from '../components/ResultCard'
 import { saveGameResult } from '../gameSessions'
 import { playSound } from '../sounds'
+import { roundAccuracy } from '../gameAccuracy'
+import { resetBreathingBreak } from '../gameBreathingBreaks'
 import { useLanguage } from '../LanguageContext'
 
 const GAME_ID = 'reverse-arrow'
@@ -203,7 +205,7 @@ function ReverseArrow() {
     if (savedRef.current) return
     savedRef.current = true
     playSound('win')
-    const accuracy = Math.round((finalCorrect / TOTAL_TRIALS) * 100)
+    const accuracy = roundAccuracy(finalCorrect, TOTAL_TRIALS)
     const reactionTimes = reactionTimesRef.current
     const avgReactionMs = reactionTimes.length
       ? Math.round(reactionTimes.reduce((sum, time) => sum + time, 0) / reactionTimes.length)
@@ -341,6 +343,7 @@ function ReverseArrow() {
   }
 
   function start() {
+    resetBreathingBreak(GAME_ID)
     clearTimeout(timerRef.current)
     clearTimeout(feedbackTimerRef.current)
     startTimeRef.current = Date.now()
@@ -396,6 +399,7 @@ function ReverseArrow() {
               <BreathingPause
                 seconds={20}
                 recovery
+                gameId={GAME_ID}
                 onDone={() => {
                   setFeedback(null)
                   setCorrectDirection(null)
