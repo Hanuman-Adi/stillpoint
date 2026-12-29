@@ -53,6 +53,7 @@ function MarketBag() {
   const [timeLeft, setTimeLeft] = useState(round.showSeconds)
   const [picked, setPicked] = useState([])
   const [scores, setScores] = useState([])
+  const [roundResults, setRoundResults] = useState([])
   const [wrongStreak, setWrongStreak] = useState(0)
   const [pauses, setPauses] = useState(0)
   const [saveState, setSaveState] = useState('idle')
@@ -88,6 +89,13 @@ function MarketBag() {
   function checkAnswer() {
     const correct = picked.filter((id) => targetIds.has(id)).length
     const roundAcc = Math.round((correct / round.targets.length) * 100)
+    const itemResults = [
+      ...round.targets.map((item) => ({ item, correct: picked.includes(item.id) })),
+      ...round.shelf
+        .filter((item) => picked.includes(item.id) && !targetIds.has(item.id))
+        .map((item) => ({ item, correct: false })),
+    ]
+    setRoundResults((previous) => [...previous, { round: roundNum, items: itemResults }])
     playSound(roundAcc === 100 ? 'correct' : 'wrong')
     const nextScores = [...scores, roundAcc]
     setScores(nextScores)
@@ -271,18 +279,49 @@ function MarketBag() {
           )}
 
           {phase === 'finish' && (
-            <div className="mt-6 text-center">
+            <div className="mt-5 rounded-3xl border border-[#D8C8E2] bg-white p-4 text-center shadow-sm sm:p-6">
               <p className="text-4xl" aria-hidden="true">🛍️</p>
-              <h2 className="mt-2 text-2xl font-bold">{t('market.finishTitle')}</h2>
-              <div className="mt-5 grid grid-cols-2 gap-3">
-                <div className="np-inset p-3">
-                  <p className="text-xs text-[#56585D]">{t('common.accuracy')}</p>
-                  <p className="text-xl font-bold text-[#6F5B7E]">{avgScore}%</p>
-                </div>
-                <div className="np-inset p-3">
+              <h2 className="mt-1 text-3xl font-bold text-[#493B54]">{t('market.resultTitle')}</h2>
+              <div className="mt-3 rounded-2xl bg-[#F1EAF5] px-4 py-3">
+                <p className="text-xs font-semibold uppercase tracking-wide text-[#6F5B7E]">
+                  {t('common.accuracy')}
+                </p>
+                <p className="mt-1 text-6xl font-extrabold leading-none text-[#6F5B7E] sm:text-7xl">
+                  {avgScore}<span className="text-3xl">%</span>
+                </p>
+              </div>
+              <div className="mt-3 grid gap-2">
+                <div className="np-inset p-2.5">
                   <p className="text-xs text-[#56585D]">{t('common.pauses')}</p>
-                  <p className="text-xl font-bold text-[#2F3033]">{pauses}</p>
+                  <p className="text-lg font-bold text-[#2F3033]">{pauses}</p>
                 </div>
+              </div>
+              <div className="mt-4 space-y-3 text-left">
+                {roundResults.map((result) => (
+                  <div key={result.round} className="rounded-2xl border border-[#E5DCEB] bg-[#FCFAFD] p-3">
+                    <p className="mb-2 text-xs font-bold uppercase tracking-wide text-[#6F5B7E]">
+                      {t('common.roundOf', { current: result.round, total: TOTAL_ROUNDS })}
+                    </p>
+                    <div className="flex flex-wrap gap-2">
+                      {result.items.map(({ item, correct }) => (
+                        <span
+                          key={item.id}
+                          className={`inline-flex min-h-11 items-center gap-2 rounded-xl border px-3 py-2 text-sm font-semibold sm:text-base ${
+                            correct
+                              ? 'border-[#B8D8C2] bg-[#E6F4EA] text-[#1E5631]'
+                              : 'border-[#F2C1B8] bg-[#FCEAE6] text-[#8A3122]'
+                          }`}
+                        >
+                          <span className="text-xl" aria-hidden="true">{item.icon}</span>
+                          <span>{labelOf(item)}</span>
+                          <span className={`text-lg font-black ${correct ? 'text-[#2E7D4F]' : 'text-[#C64738]'}`}>
+                            {correct ? '✓' : '×'}
+                          </span>
+                        </span>
+                      ))}
+                    </div>
+                  </div>
+                ))}
               </div>
               <p className="mt-3 text-xs text-[#56585D]">
                 {saveState === 'saving'
@@ -294,14 +333,16 @@ function MarketBag() {
                       : ''}
               </p>
               <ReflectionQuestion sessionId={sessionId} />
-              <div className="mt-5 flex flex-wrap justify-center gap-3">
+              <div className="mt-4 grid gap-2 sm:grid-cols-2">
                 <button
                   type="button"
+                  disabled={saveState === 'saving'}
                   onClick={() => {
                     setRoundNum(1)
                     setRound(buildRound(1))
                     setPicked([])
                     setScores([])
+                    setRoundResults([])
                     setWrongStreak(0)
                     setPauses(0)
                     setSaveState('idle')
@@ -309,16 +350,16 @@ function MarketBag() {
                     startTimeRef.current = Date.now()
                     setPhase('show')
                   }}
-                  className="np-btn np-btn-primary px-5 py-2.5"
+                  className="np-btn px-5 py-3"
                 >
                   {t('common.tryAgain')}
                 </button>
                 <button
                   type="button"
                   onClick={() => navigate('/home')}
-                  className="np-btn px-5 py-2.5"
+                  className="np-btn np-btn-primary min-h-14 px-5 py-3 text-lg"
                 >
-                  {t('common.backToHome')}
+                  {t('common.finish')}
                 </button>
               </div>
             </div>

@@ -6,7 +6,7 @@ import { PatternRecallDemo } from '../components/GameDemos'
 import HowToPlay from '../components/HowToPlay'
 import PixelSparkle from '../components/PixelSparkle'
 import ReflectionQuestion from '../components/ReflectionQuestion'
-import TimerRunner from '../components/TimerRunner'
+import TimerCrystal from '../components/TimerCrystal'
 import { saveGameResult } from '../gameSessions'
 import { playSound } from '../sounds'
 import {
@@ -582,13 +582,9 @@ function PatternRecall() {
 
             {isPlaying && (
               <div className="mx-auto mt-2 w-full max-w-[360px] sm:max-w-[400px]">
-                <TimerRunner
-                  progress={showProgress}
-                  accent="#007F77"
-                  prize="gem"
+                <TimerCrystal
                   feedback={state.phase === 'feedback' ? state.feedback : null}
                   resetKey={state.round}
-                  transitionMs={100}
                 />
                 <div
                   className={`mt-0 h-2 overflow-hidden rounded-full bg-[var(--tc-pale-sage)] ${

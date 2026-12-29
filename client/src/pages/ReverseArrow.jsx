@@ -140,15 +140,26 @@ const REVERSE_ARROW_CSS = `
 }
 `
 
+function shuffle(items) {
+  const shuffled = [...items]
+  for (let index = shuffled.length - 1; index > 0; index -= 1) {
+    const swapIndex = Math.floor(Math.random() * (index + 1))
+    ;[shuffled[index], shuffled[swapIndex]] = [shuffled[swapIndex], shuffled[index]]
+  }
+  return shuffled
+}
+
 function buildTrials() {
-  const mixedRules = Array.from({ length: TOTAL_TRIALS - 8 }, () => (
-    Math.random() < 0.5 ? 'same' : 'opposite'
-  ))
-  if (mixedRules.every((rule) => rule === 'same')) mixedRules[0] = 'opposite'
-  if (mixedRules.every((rule) => rule === 'opposite')) mixedRules[0] = 'same'
+  const mixedRules = shuffle([
+    ...Array.from({ length: (TOTAL_TRIALS - 8) / 2 }, () => 'same'),
+    ...Array.from({ length: (TOTAL_TRIALS - 8) / 2 }, () => 'opposite'),
+  ])
+  const directions = shuffle(
+    Array.from({ length: TOTAL_TRIALS }, (_, index) => DIRECTIONS[index % DIRECTIONS.length]),
+  )
 
   return Array.from({ length: TOTAL_TRIALS }, (_, index) => ({
-    direction: DIRECTIONS[Math.floor(Math.random() * DIRECTIONS.length)],
+    direction: directions[index],
     mode: index < 8 ? 'same' : mixedRules[index - 8],
   }))
 }

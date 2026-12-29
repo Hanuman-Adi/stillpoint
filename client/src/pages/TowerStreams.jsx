@@ -4,8 +4,44 @@ import BreathingPause from '../components/BreathingPause'
 import ReflectionQuestion from '../components/ReflectionQuestion'
 import { TowerStreamsDemo } from '../components/GameDemos'
 import HowToPlay from '../components/HowToPlay'
-import { playSound } from '../sounds'
+import { fetchGameSessions } from '../gameSessions'
+import { isSoundMuted, onSoundMuteChange, playSound } from '../sounds'
 import { useLanguage } from '../LanguageContext'
+
+const TOWER_DIFFICULTIES = ['easy', 'medium', 'hard']
+
+function difficultyFromHistory(sessions) {
+  let level = 0
+  let streak = ''
+  let streakCount = 0
+
+  for (const session of [...sessions].reverse()) {
+    const outcome = session.accuracy === 100
+      ? 'win'
+      : session.accuracy === 0
+        ? 'loss'
+        : 'draw'
+
+    if (outcome === 'draw') {
+      streak = ''
+      streakCount = 0
+      continue
+    }
+
+    if (outcome !== streak) {
+      streak = outcome
+      streakCount = 0
+    }
+    streakCount += 1
+
+    if (streakCount === 2) {
+      level = Math.max(0, Math.min(TOWER_DIFFICULTIES.length - 1, level + (outcome === 'win' ? 1 : -1)))
+      streakCount = 0
+    }
+  }
+
+  return TOWER_DIFFICULTIES[level]
+}
 
 function TowerStreams() {
   const { t } = useLanguage()
@@ -13,11 +49,41 @@ function TowerStreams() {
   const [started, setStarted] = useState(false)
   const [pauseOpen, setPauseOpen] = useState(false)
   const [reflectionSessionId, setReflectionSessionId] = useState(null)
+  const [startError, setStartError] = useState('')
   const frameRef = useRef(null)
+  const initialStartRequestedRef = useRef(false)
+  const startRequestPendingRef = useRef(false)
+
+  async function sendNextMatch() {
+    const frame = frameRef.current?.contentWindow
+    if (!frame || startRequestPendingRef.current) return
+
+    startRequestPendingRef.current = true
+    setStartError('')
+    try {
+      const { sessions } = await fetchGameSessions('tower-streams')
+      if (!Array.isArray(sessions)) throw new Error('Tower Streams history is unavailable.')
+      if (frameRef.current?.contentWindow !== frame) return
+      frame.postMessage({
+        type: 'stillpoint:tower-start',
+        level: difficultyFromHistory(sessions),
+        muted: isSoundMuted(),
+      }, window.location.origin)
+    } catch (error) {
+      setStartError(error.message || 'Could not load Tower Streams history. Please retry.')
+    } finally {
+      startRequestPendingRef.current = false
+    }
+  }
 
   useEffect(() => {
     function handleMessage(event) {
       if (event.origin !== window.location.origin || event.source !== frameRef.current?.contentWindow) return
+      if (event.data?.type === 'stillpoint:tower-ready' && !initialStartRequestedRef.current) {
+        initialStartRequestedRef.current = true
+        void sendNextMatch()
+      }
+      if (event.data?.type === 'stillpoint:tower-play-again') void sendNextMatch()
       if (event.data?.type === 'stillpoint:tower-result-sound' && ['correct', 'wrong'].includes(event.data.sound)) {
         playSound(event.data.sound)
       }
@@ -31,6 +97,13 @@ function TowerStreams() {
     window.addEventListener('message', handleMessage)
     return () => window.removeEventListener('message', handleMessage)
   }, [])
+
+  useEffect(() => onSoundMuteChange(() => {
+    frameRef.current?.contentWindow?.postMessage(
+      { type: 'stillpoint:tower-sound', muted: isSoundMuted() },
+      window.location.origin,
+    )
+  }), [])
 
   function resumeTower() {
     if (!frameRef.current?.contentWindow) return
@@ -47,14 +120,22 @@ function TowerStreams() {
 
         {started ? (
           <div className="flex flex-1 flex-col">
-            <div className="np-card mt-3 h-[min(72dvh,760px)] min-h-[360px] flex-1 overflow-hidden">
+            <div className="np-card mt-3 min-h-[500px] flex-none">
               <iframe
                 ref={frameRef}
                 src="/tower/index.html?embed=1"
                 title={t('tower.iframeTitle')}
-                className="block h-full w-full border-0"
+                className="tower-streams-frame"
               />
             </div>
+            {startError && (
+              <div role="alert" className="np-card mt-3 p-4 text-center text-sm text-[#8B2E2E]">
+                <p>{startError}</p>
+                <button type="button" onClick={() => void sendNextMatch()} className="np-btn mt-3 px-4 py-2">
+                  Retry
+                </button>
+              </div>
+            )}
             {reflectionSessionId && (
               <ReflectionQuestion
                 key={reflectionSessionId}

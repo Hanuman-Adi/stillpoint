@@ -6,7 +6,7 @@ import { CalmMathDemo } from '../components/GameDemos'
 import HowToPlay from '../components/HowToPlay'
 import PixelSparkle from '../components/PixelSparkle'
 import ReflectionQuestion from '../components/ReflectionQuestion'
-import TimerRunner from '../components/TimerRunner'
+import TimerCrystal from '../components/TimerCrystal'
 import { saveGameResult } from '../gameSessions'
 import { playSound } from '../sounds'
 import {
@@ -215,10 +215,7 @@ function CalmMath() {
             </div>
 
             <div className="mt-4">
-              <TimerRunner
-                progress={100 - timerPercent}
-                accent="#E26A00"
-                prize="star"
+              <TimerCrystal
                 feedback={state.phase === 'feedback' ? state.feedback : null}
                 resetKey={state.index}
               />

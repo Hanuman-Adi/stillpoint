@@ -137,7 +137,7 @@ function shuffle(items, rng) {
   return list
 }
 
-function buildFallbackPuzzle(level, cfg) {
+function buildFallbackPuzzle(level, cfg, rng) {
   const { size, mirrors: mirrorCount, showMs, minHits } = cfg
   const preset = [
     { row: 1, col: 0, type: '/' },
@@ -148,35 +148,36 @@ function buildFallbackPuzzle(level, cfg) {
     { row: 2, col: 3, type: '/' },
     { row: 4, col: 4, type: '/' },
   ]
-  const mirrors = []
-  const used = new Set()
-  for (const item of preset) {
-    if (mirrors.length >= mirrorCount) break
-    if (item.row < size && item.col < size) {
-      mirrors.push(item)
-      used.add(`${item.row},${item.col}`)
-    }
-  }
-  for (let r = 0; r < size && mirrors.length < mirrorCount; r += 1) {
-    for (let c = 0; c < size && mirrors.length < mirrorCount; c += 1) {
-      const key = `${r},${c}`
-      if (!used.has(key)) {
-        mirrors.push({ row: r, col: c, type: (r + c) % 2 === 0 ? '/' : '\\' })
-        used.add(key)
+  const transforms = shuffle([
+    { swap: false, map: (row, col) => [row, col] },
+    { swap: true, map: (row, col) => [col, size - 1 - row] },
+    { swap: false, map: (row, col) => [size - 1 - row, size - 1 - col] },
+    { swap: true, map: (row, col) => [size - 1 - col, row] },
+    { swap: true, map: (row, col) => [row, size - 1 - col] },
+    { swap: true, map: (row, col) => [size - 1 - row, col] },
+    { swap: false, map: (row, col) => [col, row] },
+    { swap: false, map: (row, col) => [size - 1 - col, size - 1 - row] },
+  ], rng)
+  let best = null
+
+  for (const transform of transforms) {
+    const mirrors = preset.slice(0, mirrorCount).map((item) => {
+      const [row, col] = transform.map(item.row, item.col)
+      return { row, col, type: transform.swap ? (item.type === '/' ? '\\' : '/') : item.type }
+    })
+    const dots = shuffle(getSideDots(size), rng)
+    for (const dot of dots) {
+      const trace = traceRay(size, mirrors, dot.id)
+      if (trace.hits >= minHits && trace.exitId > 0) {
+        return { level, size, showMs, minHits, mirrors, ...trace }
+      }
+      if (!best || trace.hits > best.trace.hits) {
+        best = { mirrors, trace }
       }
     }
   }
 
-  const dots = getSideDots(size)
-  let best = traceRay(size, mirrors, dots[0].id)
-  for (const dot of dots) {
-    const trace = traceRay(size, mirrors, dot.id)
-    if (trace.hits >= minHits) {
-      return { level, size, showMs, minHits, mirrors, ...trace }
-    }
-    if (trace.hits > best.hits) best = trace
-  }
-  return { level, size, showMs, minHits, mirrors, ...best }
+  return { level, size, showMs, minHits, mirrors: best.mirrors, ...best.trace }
 }
 
 export function createPuzzle(level, rng = Math.random) {
@@ -208,7 +209,7 @@ export function createPuzzle(level, rng = Math.random) {
     }
   }
 
-  return buildFallbackPuzzle(level, cfg)
+  return buildFallbackPuzzle(level, cfg, rng)
 }
 
 export const initialMirrorPathState = {

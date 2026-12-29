@@ -306,36 +306,6 @@
   pointer-events: none;
 }
 
-.cursor-leaf-follower {
-  position: fixed;
-  top: 0;
-  left: 0;
-  width: 18px;
-  height: 18px;
-  pointer-events: none;
-  opacity: 0;
-  transform-origin: 9px 9px;
-  will-change: transform, opacity;
-}
-
-.cursor-leaf-follower svg {
-  display: block;
-  transform-origin: center;
-}
-
-.cursor-leaf-follower--still svg {
-  animation: cursor-leaf-sway 1.8s ease-in-out infinite;
-}
-
-@keyframes cursor-leaf-sway {
-  0%, 100% {
-    transform: rotate(-3deg);
-  }
-  50% {
-    transform: rotate(3deg);
-  }
-}
-
 .cursor-confetti {
   position: fixed;
   width: var(--particle-size);
@@ -849,149 +819,80 @@
     margin-inline: auto;
   }
 
-  .timer-runner {
+  .timer-crystal {
+    display: flex;
     height: 34px;
-    color: var(--runner-accent);
+    align-items: center;
+    justify-content: flex-end;
+    padding-right: 2px;
   }
 
-  .timer-runner-track {
-    position: relative;
-    height: 100%;
-  }
-
-  .timer-runner-lane {
-    position: absolute;
-    inset: 0 10px 0 18px;
-  }
-
-  .timer-runner-character {
-    position: absolute;
-    bottom: 0;
-    left: var(--runner-progress);
-    width: 36px;
-    height: 32px;
-    overflow: visible;
-    transform: translateX(-50%);
-    transform-origin: center bottom;
-    transition: left var(--runner-transition) linear;
-    filter: drop-shadow(0 0 5px var(--runner-glow));
-  }
-
-  .timer-runner-prize {
-    position: absolute;
-    top: 50%;
-    right: 0;
-    display: block;
+  .timer-crystal svg {
     width: 22px;
-    height: 22px;
-    transform: translateY(-50%);
-  }
-
-  .timer-runner-prize svg {
-    display: block;
-    width: 100%;
-    height: 100%;
+    height: 26px;
     overflow: visible;
+    filter: drop-shadow(0 0 2px rgba(212, 171, 75, .35));
   }
 
-  .timer-runner-wing {
-    transform-box: fill-box;
-    transform-origin: center;
-    animation: timer-firefly-wingbeat 280ms ease-in-out infinite alternate;
+  .timer-crystal-shard {
+    fill: #D8E9E0;
+    stroke: #5E725F;
+    stroke-width: 1.4;
+    stroke-linejoin: round;
   }
 
-  .timer-runner-firefly-glow {
-    transform-box: fill-box;
-    transform-origin: center;
-    animation: timer-firefly-pulse 900ms ease-in-out infinite alternate;
+  .timer-crystal-facet {
+    fill: none;
+    stroke: rgba(255, 255, 255, .9);
+    stroke-width: 1;
+    stroke-linecap: round;
+    stroke-linejoin: round;
   }
 
-  .timer-runner-flower-petals,
-  .timer-runner-flower-center {
-    transform-box: fill-box;
-    transform-origin: center;
-    transition: transform 260ms cubic-bezier(.2,.8,.2,1);
+  .timer-crystal-crack {
+    fill: none;
+    stroke: #665126;
+    stroke-width: 1.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    opacity: 0;
   }
 
-  .timer-runner-flower-petals {
-    transform: scale(.78);
+  .timer-crystal[data-feedback="correct"] svg {
+    animation: timer-crystal-glow 600ms ease-out both;
   }
 
-  .timer-runner-flower-center {
-    transform: scale(.8);
+  .timer-crystal[data-feedback="wrong"] .timer-crystal-shard,
+  .timer-crystal[data-feedback="timeout"] .timer-crystal-shard {
+    animation: timer-crystal-crack-left 360ms ease-out both;
   }
 
-  .timer-runner[data-feedback="correct"] .timer-runner-character {
-    left: 100%;
-    animation: timer-runner-catch 420ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
-    transition-duration: 320ms;
+  .timer-crystal[data-feedback="wrong"] .timer-crystal-shard-right,
+  .timer-crystal[data-feedback="timeout"] .timer-crystal-shard-right {
+    animation-name: timer-crystal-crack-right;
   }
 
-  .timer-runner[data-feedback="correct"] .timer-runner-prize {
-    animation: timer-prize-caught 380ms ease-out both;
-  }
-  .timer-runner[data-feedback="correct"] .timer-runner-flower-petals {
-    transform: scale(1.12);
-  }
-  .timer-runner[data-feedback="correct"] .timer-runner-flower-center {
-    transform: scale(1.08);
+  .timer-crystal[data-feedback="wrong"] .timer-crystal-crack,
+  .timer-crystal[data-feedback="timeout"] .timer-crystal-crack {
+    opacity: 1;
   }
 
-  .timer-runner[data-feedback="wrong"] .timer-runner-character {
-    animation: timer-runner-stumble 340ms ease-out both;
+  .timer-crystal[data-feedback="wrong"] svg,
+  .timer-crystal[data-feedback="timeout"] svg {
+    filter: grayscale(.85) brightness(.68);
   }
 
-  .timer-runner[data-feedback="wrong"] .timer-runner-flower-petals {
-    transform: scale(.48);
-  }
-  .timer-runner[data-feedback="wrong"] .timer-runner-flower-center {
-    transform: scale(.72);
+  @keyframes timer-crystal-glow {
+    0%, 100% { filter: drop-shadow(0 0 2px rgba(212, 171, 75, .35)); }
+    45% { filter: drop-shadow(0 0 8px rgba(242, 176, 30, .95)); }
   }
 
-  .timer-runner[data-feedback="timeout"] .timer-runner-character {
-    animation: timer-runner-miss 420ms ease-out both;
+  @keyframes timer-crystal-crack-left {
+    to { transform: translate(-2px, 2px) rotate(-7deg); }
   }
 
-  .timer-runner[data-feedback="timeout"] .timer-runner-prize {
-    animation: timer-prize-drift 520ms ease-out both;
-  }
-  .timer-runner[data-feedback="timeout"] .timer-runner-flower-petals {
-    transform: scale(.48);
-  }
-
-  @keyframes timer-runner-catch {
-    0% { transform: translateX(-50%) translateY(0) scale(1); }
-    42% { transform: translateX(-50%) translateY(-8px) rotate(-8deg) scale(1.05); }
-    74% { transform: translateX(-50%) translateY(-1px) rotate(4deg) scale(1.02); }
-    100% { transform: translateX(-50%) translateY(0) rotate(0) scale(1); }
-  }
-
-  @keyframes timer-runner-stumble {
-    0%, 100% { transform: translateX(-50%) rotate(0); }
-    35% { transform: translateX(-50%) translateY(3px) rotate(-12deg); }
-    68% { transform: translateX(-50%) translateY(-2px) rotate(8deg); }
-  }
-
-  @keyframes timer-runner-miss {
-    0%, 100% { transform: translateX(-50%) rotate(0); }
-    45% { transform: translateX(-50%) translateY(2px) rotate(-8deg); }
-  }
-
-  @keyframes timer-prize-caught {
-    0%, 100% { transform: translateY(-50%) scale(1); }
-    48% { transform: translateY(-60%) scale(1.3); }
-  }
-
-  @keyframes timer-prize-drift {
-    to { transform: translate(7px, -8px) rotate(12deg); }
-  }
-  @keyframes timer-firefly-wingbeat {
-    from { transform: scaleY(.55) rotate(-8deg); }
-    to { transform: scaleY(1.08) rotate(8deg); }
-  }
-  @keyframes timer-firefly-pulse {
-    from { opacity: .18; transform: scale(.82); }
-    to { opacity: .42; transform: scale(1.12); }
+  @keyframes timer-crystal-crack-right {
+    to { transform: translate(2px, 2px) rotate(7deg); }
   }
 
   .tc-game-screen .np-badge {
@@ -1013,6 +914,14 @@
   .tc-game-screen .np-btn-primary:hover {
     background: var(--tc-screen-deep);
     border-color: var(--tc-screen-deep);
+  }
+
+  .tower-streams-frame {
+    display: block;
+    width: 100%;
+    height: calc(100dvh - 130px);
+    min-height: 500px;
+    border: 0;
   }
 
   .tc-game-screen .np-btn,
@@ -1419,12 +1328,8 @@
       transition: none;
     }
 
-    .timer-runner-character,
-    .timer-runner-prize,
-    .timer-runner-wing,
-    .timer-runner-firefly-glow,
-    .timer-runner-flower-petals,
-    .timer-runner-flower-center {
+    .timer-crystal svg,
+    .timer-crystal-shard {
       animation: none !important;
       transition: none !important;
     }
@@ -1600,5 +1505,67 @@ main.tc-home-background .tc-page-enter > section:last-child > details {
 @media (prefers-reduced-motion: reduce) {
   .app-route-content {
     animation: none;
+  }
+}
+
+.diya-warning-shake {
+  animation: diya-warning-shake 300ms ease-in-out both;
+}
+
+.diya-flame {
+  transform-box: fill-box;
+  transform-origin: center bottom;
+  animation: diya-flame-flicker 520ms ease-in-out infinite alternate;
+}
+
+.diya-gust {
+  animation: diya-gust-pass 280ms ease-out both;
+}
+
+.diya-smoke-puff {
+  animation: diya-smoke-puff 650ms ease-out both;
+}
+
+.diya-oil-spill {
+  animation: diya-oil-spill 420ms ease-out both;
+}
+
+@keyframes diya-warning-shake {
+  0%, 100% { transform: translateX(0); }
+  20% { transform: translateX(-3px); }
+  45% { transform: translateX(3px); }
+  70% { transform: translateX(-2px); }
+}
+
+@keyframes diya-flame-flicker {
+  from { transform: scale(.88, .92); }
+  to { transform: scale(1.08, 1.14); }
+}
+
+@keyframes diya-gust-pass {
+  from { opacity: 0; }
+  35% { opacity: .8; }
+  to { opacity: 0; }
+}
+
+@keyframes diya-smoke-puff {
+  from { opacity: 0; scale: .45; translate: 0 4px; }
+  30% { opacity: .72; }
+  to { opacity: 0; scale: 1.25; translate: 0 -12px; }
+}
+
+@keyframes diya-oil-spill {
+  from { opacity: .4; scale: .72; }
+  to { opacity: 1; scale: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .diya-warning-shake,
+  .diya-flame,
+  .diya-gust,
+  .diya-smoke-puff,
+  .diya-oil-spill {
+    animation: none !important;
+    transition: none !important;
   }
 }

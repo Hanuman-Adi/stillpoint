@@ -2,7 +2,7 @@ import { BrowserRouter, Navigate, Outlet, Route, Routes, useLocation } from 'rea
 import { getToken } from './api'
 import { FloatingShapes } from './components/Accents'
 import AppHeader from './components/AppHeader'
-import CursorFirefly from './components/CursorFirefly'
+import ClickConfetti from './components/ClickConfetti'
 import ReminderWatcher from './components/ReminderWatcher'
 import AfterTest from './pages/AfterTest'
 import BeforeTest from './pages/BeforeTest'
@@ -58,7 +58,7 @@ function App() {
     <BrowserRouter>
       <FloatingShapes />
       <ReminderWatcher />
-      <CursorFirefly />
+      <ClickConfetti />
       <Routes>
         <Route element={<AppLayout />}>
           <Route path="/" element={<FrontPage />} />

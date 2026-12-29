@@ -4,36 +4,89 @@ import BreathingPause from '../components/BreathingPause'
 import HowToPlay from '../components/HowToPlay'
 import ReflectionQuestion from '../components/ReflectionQuestion'
 import { saveGameResult } from '../gameSessions'
-import { playSound } from '../sounds'
+import { isSoundMuted, onSoundMuteChange, playSound } from '../sounds'
 import { useLanguage } from '../LanguageContext'
 
-// Three winding SVG paths (viewBox 0 0 360 220)
-const LEVELS = [
-  {
-    level: 1,
-    path: 'M 40 110 C 120 40, 240 180, 320 110',
-    maxSpeed: 0.24, // px per ms
-    pathWidth: 42,
-    start: { x: 40, y: 110 },
-    goal: { x: 320, y: 110 },
-  },
-  {
-    level: 2,
-    path: 'M 40 170 C 90 40, 170 40, 180 110 C 190 180, 270 180, 320 55',
-    maxSpeed: 0.2,
-    pathWidth: 38,
-    start: { x: 40, y: 170 },
-    goal: { x: 320, y: 55 },
-  },
-  {
-    level: 3,
-    path: 'M 36 110 C 80 30, 130 190, 180 110 C 230 30, 280 190, 324 110',
-    maxSpeed: 0.17,
-    pathWidth: 34,
-    start: { x: 36, y: 110 },
-    goal: { x: 324, y: 110 },
-  },
-]
+const VIEW_WIDTH = 360
+const VIEW_HEIGHT = 220
+const LEVEL_COUNT = 3
+
+function randomBetween(min, max) {
+  return min + Math.random() * (max - min)
+}
+
+function buildLevels() {
+  const difficulty = [28, 44, 58]
+  const pathWidths = [64, 58, 52]
+  const maxSpeeds = [0.58, 0.5, 0.42]
+  const anchorCounts = [5, 6, 7]
+
+  return Array.from({ length: LEVEL_COUNT }, (_, index) => {
+    const spread = difficulty[index]
+    const anchors = Array.from({ length: anchorCounts[index] }, (_, anchorIndex) => {
+      const progress = anchorIndex / (anchorCounts[index] - 1)
+      const endpoint = anchorIndex === 0 || anchorIndex === anchorCounts[index] - 1
+      return {
+        x: 28 + progress * 304,
+        y: endpoint
+          ? randomBetween(102, 118)
+          : randomBetween(110 - spread, 110 + spread),
+      }
+    })
+
+    const path = anchors.slice(0, -1).reduce((segments, start, segmentIndex) => {
+      const end = anchors[segmentIndex + 1]
+      const dx = end.x - start.x
+      const dy = end.y - start.y
+      const bend = randomBetween(-12, 12)
+      return `${segments} C ${start.x + dx / 3} ${start.y + dy / 3 + bend}, ${end.x - dx / 3} ${end.y - dy / 3 + bend}, ${end.x} ${end.y}`
+    }, `M ${anchors[0].x} ${anchors[0].y}`)
+
+    const stones = Array.from({ length: 12 }, () => ({
+      x: randomBetween(12, 348),
+      y: Math.random() < 0.5 ? randomBetween(12, 38) : randomBetween(182, 208),
+      rx: randomBetween(3, 7),
+      ry: randomBetween(2, 4),
+      rotate: randomBetween(-25, 25),
+    }))
+    const grass = Array.from({ length: 20 }, () => ({
+      x: randomBetween(8, 352),
+      y: Math.random() < 0.5 ? randomBetween(20, 46) : randomBetween(174, 200),
+      rotate: randomBetween(-35, 35),
+    }))
+    const stars = Array.from({ length: 24 }, () => ({
+      x: randomBetween(8, 352),
+      y: randomBetween(8, 72),
+      radius: randomBetween(0.7, 1.8),
+      opacity: randomBetween(0.35, 0.9),
+    }))
+    const diyas = anchors.slice(1, -1).filter((_, diyaIndex) => diyaIndex % 2 === 0).map((anchor, diyaIndex) => {
+      const previous = anchors[anchors.indexOf(anchor) - 1]
+      const next = anchors[anchors.indexOf(anchor) + 1]
+      const dx = next.x - previous.x
+      const dy = next.y - previous.y
+      const length = Math.hypot(dx, dy) || 1
+      const side = diyaIndex % 2 === 0 ? 1 : -1
+      return {
+        x: Math.max(15, Math.min(345, anchor.x - (dy / length) * 48 * side)),
+        y: Math.max(18, Math.min(202, anchor.y + (dx / length) * 48 * side)),
+      }
+    })
+
+    return {
+      level: index + 1,
+      path,
+      pathWidth: pathWidths[index],
+      maxSpeed: maxSpeeds[index],
+      start: anchors[0],
+      goal: anchors[anchors.length - 1],
+      stones,
+      grass,
+      stars,
+      diyas,
+    }
+  })
+}
 
 function dist(a, b) {
   return Math.hypot(a.x - b.x, a.y - b.y)
@@ -45,143 +98,296 @@ function SteadyDiya() {
   const svgRef = useRef(null)
   const pathRef = useRef(null)
   const lastMoveRef = useRef(null)
+  const targetPosRef = useRef({ x: 36, y: 110 })
+  const lampPosRef = useRef({ x: 36, y: 110 })
   const startTimeRef = useRef(null)
+  const warningTimerRef = useRef(null)
+  const failureStartedRef = useRef(false)
+  const savedAttemptRef = useRef(false)
+  const completedLevelRef = useRef(null)
+  const pointerModeRef = useRef(false)
+  const windDirectionRef = useRef(1)
+  const heldArrowKeysRef = useRef(new Set())
+  const audioBusRef = useRef(null)
+  const windRef = useRef(null)
 
+  const [levels, setLevels] = useState(buildLevels)
   const [levelIdx, setLevelIdx] = useState(0)
-  const [phase, setPhase] = useState('intro') // intro | ready | carrying | out | roundDone | pause | finish
-  const [diyaPos, setDiyaPos] = useState(LEVELS[0].start)
+  const [phase, setPhase] = useState('intro')
+  const [diyaPos, setDiyaPos] = useState(() => levels[0].start)
   const [speedRatio, setSpeedRatio] = useState(0)
   const [outReason, setOutReason] = useState('')
   const [outCount, setOutCount] = useState(0)
   const [pauses, setPauses] = useState(0)
   const [saveState, setSaveState] = useState('idle')
   const [sessionId, setSessionId] = useState(null)
+  const [muted, setMuted] = useState(() => isSoundMuted())
+  const [smokeKey, setSmokeKey] = useState(0)
 
-  const current = LEVELS[levelIdx]
+  const current = levels[levelIdx]
+  const hasFailed = phase === 'failed' || phase === 'pause'
+
+  function getAudioBus() {
+    const AudioContextClass = window.AudioContext || window.webkitAudioContext
+    if (!AudioContextClass) return null
+
+    const context = audioBusRef.current?.context || new AudioContextClass()
+    if (context.state === 'suspended') context.resume().catch(() => {})
+    if (!audioBusRef.current) {
+      const limiter = context.createDynamicsCompressor()
+      const masterGain = context.createGain()
+      limiter.threshold.value = -9
+      limiter.knee.value = 0
+      limiter.ratio.value = 20
+      limiter.attack.value = 0.004
+      limiter.release.value = 0.12
+      masterGain.gain.value = muted || isSoundMuted() ? 0 : 0.72
+      limiter.connect(masterGain).connect(context.destination)
+      audioBusRef.current = { context, limiter, masterGain }
+    }
+    return audioBusRef.current
+  }
+
+  function stopWind() {
+    const wind = windRef.current
+    if (!wind) return
+    windRef.current = null
+    const now = wind.context.currentTime
+    wind.gain.gain.cancelScheduledValues(now)
+    wind.gain.gain.setTargetAtTime(0, now, 0.015)
+    wind.source.onended = () => {
+      wind.source.disconnect()
+      wind.source.disconnect()
+      wind.filter.disconnect()
+      wind.gain.disconnect()
+    }
+    wind.source.stop(now + 0.08)
+  }
+
+  function startWind() {
+    if (muted || isSoundMuted() || windRef.current) return
+    const bus = getAudioBus()
+    if (!bus) return
+    const { context } = bus
+
+    const buffer = context.createBuffer(1, context.sampleRate, context.sampleRate)
+    const channel = buffer.getChannelData(0)
+    for (let index = 0; index < channel.length; index += 1) {
+      channel[index] = Math.random() * 2 - 1
+    }
+
+    const source = context.createBufferSource()
+    const filter = context.createBiquadFilter()
+    const gain = context.createGain()
+    source.buffer = buffer
+    source.loop = true
+    filter.type = 'lowpass'
+    filter.frequency.value = 420
+    filter.Q.value = 0.6
+    gain.gain.value = 0
+    source.connect(filter).connect(gain).connect(bus.limiter)
+    source.start()
+    windRef.current = { context, source, filter, gain }
+  }
+
+  function updateWind(ratio) {
+    startWind()
+    const wind = windRef.current
+    if (!wind) return
+    const now = wind.context.currentTime
+    wind.filter.frequency.setTargetAtTime(420 + ratio * 1250, now, 0.07)
+    wind.gain.gain.setTargetAtTime(0.035 + ratio * 0.12, now, 0.07)
+  }
+
+  function playDiyaEffect(kind) {
+    if (muted || isSoundMuted()) return
+    const bus = getAudioBus()
+    if (!bus) return
+    const { context, limiter } = bus
+    const now = context.currentTime
+
+    function tone(frequency, endFrequency, offset, duration, peak, type = 'sine') {
+      const oscillator = context.createOscillator()
+      const gain = context.createGain()
+      const start = now + offset
+      oscillator.type = type
+      oscillator.frequency.setValueAtTime(frequency, start)
+      oscillator.frequency.exponentialRampToValueAtTime(endFrequency, start + duration)
+      gain.gain.setValueAtTime(0.0001, start)
+      gain.gain.linearRampToValueAtTime(peak, start + 0.015)
+      gain.gain.exponentialRampToValueAtTime(0.0001, start + duration)
+      oscillator.connect(gain).connect(limiter)
+      oscillator.onended = () => {
+        oscillator.disconnect()
+        gain.disconnect()
+      }
+      oscillator.start(start)
+      oscillator.stop(start + duration + 0.02)
+    }
+
+    function filteredNoise(offset, duration, cutoff, peak) {
+      const start = now + offset
+      const buffer = context.createBuffer(1, Math.ceil(context.sampleRate * duration), context.sampleRate)
+      const samples = buffer.getChannelData(0)
+      for (let index = 0; index < samples.length; index += 1) {
+        samples[index] = Math.random() * 2 - 1
+      }
+      const source = context.createBufferSource()
+      const filter = context.createBiquadFilter()
+      const gain = context.createGain()
+      source.buffer = buffer
+      filter.type = 'lowpass'
+      filter.frequency.value = cutoff
+      gain.gain.setValueAtTime(0.0001, start)
+      gain.gain.linearRampToValueAtTime(peak, start + 0.012)
+      gain.gain.exponentialRampToValueAtTime(0.0001, start + duration)
+      source.connect(filter).connect(gain).connect(limiter)
+      source.onended = () => {
+        source.disconnect()
+        filter.disconnect()
+        gain.disconnect()
+      }
+      source.start(start)
+      source.stop(start + duration + 0.02)
+    }
+
+    if (kind === 'spill') {
+      filteredNoise(0, 0.3, 680, 0.13)
+      tone(310, 105, 0, 0.42, 0.13, 'triangle')
+    } else if (kind === 'puff') {
+      filteredNoise(0, 0.22, 1050, 0.15)
+      tone(230, 115, 0, 0.25, 0.12, 'triangle')
+    } else if (kind === 'success') {
+      tone(660, 660, 0, 0.13, 0.1)
+      tone(880, 880, 0.1, 0.15, 0.095)
+      tone(1175, 1175, 0.21, 0.2, 0.09)
+    }
+  }
+
+  useEffect(() => onSoundMuteChange(() => {
+    const nextMuted = isSoundMuted()
+    setMuted(nextMuted)
+    if (audioBusRef.current) {
+      const { context, masterGain } = audioBusRef.current
+      masterGain.gain.setTargetAtTime(nextMuted ? 0 : 0.72, context.currentTime, 0.015)
+    }
+    if (nextMuted) stopWind()
+  }), [])
 
   useEffect(() => {
-    setDiyaPos(LEVELS[levelIdx].start)
+    const start = levels[levelIdx]?.start
+    if (!start) return
+    targetPosRef.current = start
+    lampPosRef.current = start
+    setDiyaPos(start)
     setSpeedRatio(0)
     lastMoveRef.current = null
-  }, [levelIdx])
+  }, [levels, levelIdx])
+
+  useEffect(() => {
+    if (phase !== 'carrying') {
+      stopWind()
+      return undefined
+    }
+
+    let frameId
+    function animateLamp() {
+      const currentPos = lampPosRef.current
+      const target = targetPosRef.current
+      const next = {
+        x: currentPos.x + (target.x - currentPos.x) * 0.24,
+        y: currentPos.y + (target.y - currentPos.y) * 0.24,
+      }
+      if (dist(currentPos, target) > 0.12) {
+        lampPosRef.current = next
+        setDiyaPos(next)
+      }
+      frameId = window.requestAnimationFrame(animateLamp)
+    }
+
+    frameId = window.requestAnimationFrame(animateLamp)
+    return () => window.cancelAnimationFrame(frameId)
+  }, [phase])
+
+  useEffect(() => {
+    if (phase !== 'failed' || saveState === 'saving') return undefined
+
+    function handleRestartKey(event) {
+      if (event.key !== 'Enter' || event.target.closest?.('button, input, textarea')) return
+      event.preventDefault()
+      restartAttempt(false)
+    }
+
+    window.addEventListener('keydown', handleRestartKey)
+    return () => window.removeEventListener('keydown', handleRestartKey)
+  }, [phase, saveState])
+
+  useEffect(() => {
+    function handleWindowBlur() {
+      stopWind()
+    }
+    window.addEventListener('blur', handleWindowBlur)
+    return () => window.removeEventListener('blur', handleWindowBlur)
+  }, [])
+
+  useEffect(() => () => {
+    stopWind()
+    window.clearTimeout(warningTimerRef.current)
+    const bus = audioBusRef.current
+    audioBusRef.current = null
+    if (bus && bus.context.state !== 'closed') bus.context.close().catch(() => {})
+  }, [])
 
   function toSvgPoint(event) {
     const svg = svgRef.current
     if (!svg) return null
     const rect = svg.getBoundingClientRect()
     return {
-      x: ((event.clientX - rect.left) / rect.width) * 360,
-      y: ((event.clientY - rect.top) / rect.height) * 220,
+      x: ((event.clientX - rect.left) / rect.width) * VIEW_WIDTH,
+      y: ((event.clientY - rect.top) / rect.height) * VIEW_HEIGHT,
     }
   }
 
-  function isOnPath(pt) {
-    const pathEl = pathRef.current
-    if (!pathEl) return true
-    const total = pathEl.getTotalLength()
-    const samples = 48
-    const half = current.pathWidth / 2 + 12
-    for (let i = 0; i <= samples; i += 1) {
-      const p = pathEl.getPointAtLength((i / samples) * total)
-      if (dist(pt, p) <= half) return true
+  function isOnPath(point) {
+    const pathElement = pathRef.current
+    if (!pathElement) return true
+    const total = pathElement.getTotalLength()
+    const samples = 120
+    const radius = current.pathWidth / 2 + 8
+    for (let index = 0; index <= samples; index += 1) {
+      const pathPoint = pathElement.getPointAtLength((index / samples) * total)
+      if (dist(point, pathPoint) <= radius) return true
     }
     return false
   }
 
-  function handlePointerDown(event) {
-    if (phase !== 'ready' && phase !== 'out') return
-    const pt = toSvgPoint(event)
-    if (!pt) return
-    if (dist(pt, current.start) <= 36) {
-      event.currentTarget.setPointerCapture?.(event.pointerId)
-      if (!startTimeRef.current) startTimeRef.current = Date.now()
-      lastMoveRef.current = { x: pt.x, y: pt.y, t: performance.now() }
-      setDiyaPos(pt)
-      setOutReason('')
-      setPhase('carrying')
-    }
+  function beginCarry(fromPointer = false) {
+    if (!startTimeRef.current) startTimeRef.current = Date.now()
+    const start = current.start
+    pointerModeRef.current = fromPointer
+    targetPosRef.current = start
+    lampPosRef.current = start
+    setDiyaPos(start)
+    setOutReason('')
+    setPhase('carrying')
+    lastMoveRef.current = { ...start, t: performance.now(), firstMove: true }
+    updateWind(0.05)
   }
 
-  function extinguish(reason) {
-    playSound('wrong')
-    setOutReason(reason)
-    setOutCount((c) => {
-      const next = c + 1
-      if (next % 2 === 0) {
-        setPauses((p) => p + 1)
-        setPhase('pause')
-      } else {
-        setPhase('out')
-      }
-      return next
-    })
-    setSpeedRatio(0)
-    lastMoveRef.current = null
-  }
-
-  function handlePointerMove(event) {
-    if (phase !== 'carrying') return
-    const pt = toSvgPoint(event)
-    if (!pt) return
-
-    const now = performance.now()
-    const prev = lastMoveRef.current
-    if (prev) {
-      const dt = Math.max(now - prev.t, 1)
-      const speed = dist(pt, prev) / dt
-      const ratio = Math.min(speed / current.maxSpeed, 1.4)
-      setSpeedRatio(ratio)
-      if (speed > current.maxSpeed) {
-        extinguish('fast')
-        return
-      }
-    }
-
-    if (!isOnPath(pt)) {
-      extinguish('off')
-      return
-    }
-
-    lastMoveRef.current = { x: pt.x, y: pt.y, t: now }
-    setDiyaPos(pt)
-
-    if (dist(pt, current.goal) <= 26) {
-      setSpeedRatio(0)
-      lastMoveRef.current = null
-      playSound('correct')
-      if (levelIdx + 1 >= LEVELS.length) {
-        finishGame()
-      } else {
-        setPhase('roundDone')
-      }
-    }
-  }
-
-  function handlePointerUp() {
-    if (phase === 'carrying') {
-      setDiyaPos(current.start)
-      setSpeedRatio(0)
-      lastMoveRef.current = null
-      setPhase('ready')
-    }
-  }
-
-  async function finishGame() {
-    playSound('win')
-    setPhase('finish')
+  async function saveAttempt(accuracy, bestLevel, attemptPauses) {
+    if (savedAttemptRef.current) return
+    savedAttemptRef.current = true
     setSaveState('saving')
-    const durationSec = Math.max(
-      1,
-      Math.round((Date.now() - (startTimeRef.current || Date.now())) / 1000),
-    )
-    const accuracy = Math.max(30, Math.round(100 - outCount * 12))
     try {
       const saved = await saveGameResult({
         game: 'steady-diya',
         accuracy,
-        bestLevel: LEVELS.length,
-        durationSec,
-        pauses,
+        bestLevel,
+        durationSec: Math.max(
+          1,
+          Math.round((Date.now() - (startTimeRef.current || Date.now())) / 1000),
+        ),
+        pauses: attemptPauses,
       })
       setSessionId(saved?.session?.id ?? null)
       setSaveState('saved')
@@ -190,12 +396,193 @@ function SteadyDiya() {
     }
   }
 
+  function finishFailure(reason) {
+    setOutReason(reason)
+    setSpeedRatio(0)
+    setSmokeKey((key) => key + 1)
+    playDiyaEffect(reason === 'fast' ? 'puff' : 'spill')
+    playSound('wrong')
+
+    const failures = outCount + 1
+    const openBreathingPause = failures % 2 === 0
+    const nextPauses = pauses + (openBreathingPause ? 1 : 0)
+    setOutCount(failures)
+    setPauses(nextPauses)
+    setPhase(openBreathingPause ? 'pause' : 'failed')
+    void saveAttempt(
+      Math.max(30, Math.round(100 - failures * 12)),
+      levelIdx + 1,
+      nextPauses,
+    )
+  }
+
+  function startFailure(reason) {
+    if (failureStartedRef.current) return
+    failureStartedRef.current = true
+    pointerModeRef.current = false
+    lastMoveRef.current = null
+    stopWind()
+    setOutReason(reason)
+
+    if (reason === 'fast') {
+      setPhase('warning')
+      warningTimerRef.current = window.setTimeout(() => finishFailure('fast'), 300)
+      return
+    }
+
+    finishFailure('off')
+  }
+
+  function completeLevel() {
+    if (completedLevelRef.current === levelIdx) return
+    completedLevelRef.current = levelIdx
+    pointerModeRef.current = false
+    lastMoveRef.current = null
+    setSpeedRatio(0)
+    stopWind()
+    playDiyaEffect('success')
+    playSound('correct')
+    if (levelIdx + 1 >= levels.length) {
+      finishGame()
+    } else {
+      setPhase('roundDone')
+    }
+  }
+
+  function moveLamp(point, speed) {
+    const previousPoint = targetPosRef.current
+    if (point.x !== previousPoint.x) {
+      windDirectionRef.current = point.x > previousPoint.x ? 1 : -1
+    }
+    const ratio = Math.min(speed / current.maxSpeed, 1.4)
+    setSpeedRatio(ratio)
+    updateWind(Math.min(ratio, 1))
+
+    if (speed > current.maxSpeed) {
+      targetPosRef.current = point
+      lampPosRef.current = point
+      setDiyaPos(point)
+      startFailure('fast')
+      return
+    }
+    if (!isOnPath(point)) {
+      targetPosRef.current = point
+      lampPosRef.current = point
+      setDiyaPos(point)
+      startFailure('off')
+      return
+    }
+
+    targetPosRef.current = point
+    lastMoveRef.current = { ...point, t: performance.now() }
+    if (dist(point, current.goal) <= 24) completeLevel()
+  }
+
+  function handlePointerDown(event) {
+    if (phase !== 'ready') return
+    const point = toSvgPoint(event)
+    if (!point || dist(point, current.start) > 44) return
+    event.currentTarget.focus()
+    event.currentTarget.setPointerCapture?.(event.pointerId)
+    beginCarry(true)
+  }
+
+  function handlePointerMove(event) {
+    if (phase !== 'carrying' || !pointerModeRef.current) return
+    const point = toSvgPoint(event)
+    if (!point) return
+
+    const now = performance.now()
+    const previous = lastMoveRef.current
+    if (!previous) return
+    const elapsed = Math.max(now - previous.t, 1)
+    moveLamp(point, previous.firstMove ? 0 : dist(point, previous) / elapsed)
+  }
+
+  function handlePointerUp() {
+    if (!pointerModeRef.current) return
+    pointerModeRef.current = false
+    stopWind()
+    if (phase === 'carrying') {
+      targetPosRef.current = current.start
+      lampPosRef.current = current.start
+      setDiyaPos(current.start)
+      setSpeedRatio(0)
+      lastMoveRef.current = null
+      setPhase('ready')
+    }
+  }
+
+  function handleKeyDown(event) {
+    const directions = {
+      ArrowUp: { x: 0, y: -7 },
+      ArrowDown: { x: 0, y: 7 },
+      ArrowLeft: { x: -7, y: 0 },
+      ArrowRight: { x: 7, y: 0 },
+    }
+    const delta = directions[event.key]
+    if (!delta || (phase !== 'ready' && phase !== 'carrying')) return
+    event.preventDefault()
+    heldArrowKeysRef.current.add(event.key)
+    if (phase === 'ready') beginCarry(false)
+
+    const previous = targetPosRef.current
+    const point = {
+      x: Math.max(8, Math.min(VIEW_WIDTH - 8, previous.x + delta.x)),
+      y: Math.max(8, Math.min(VIEW_HEIGHT - 8, previous.y + delta.y)),
+    }
+    moveLamp(point, 0.12)
+  }
+
+  function handleKeyUp(event) {
+    heldArrowKeysRef.current.delete(event.key)
+    if (heldArrowKeysRef.current.size === 0) stopWind()
+  }
+
+  function restartAttempt(newPath) {
+    stopWind()
+    window.clearTimeout(warningTimerRef.current)
+    failureStartedRef.current = false
+    savedAttemptRef.current = false
+    completedLevelRef.current = null
+    pointerModeRef.current = false
+    heldArrowKeysRef.current.clear()
+    startTimeRef.current = null
+    const nextLevels = newPath ? buildLevels() : levels
+    if (newPath) setLevels(nextLevels)
+    setLevelIdx(0)
+    targetPosRef.current = nextLevels[0].start
+    lampPosRef.current = nextLevels[0].start
+    setDiyaPos(nextLevels[0].start)
+    setSpeedRatio(0)
+    setOutReason('')
+    setOutCount(0)
+    setPauses(0)
+    setSaveState('idle')
+    setSessionId(null)
+    setPhase('ready')
+  }
+
+  async function finishGame() {
+    if (savedAttemptRef.current) return
+    pointerModeRef.current = false
+    stopWind()
+    setPhase('finish')
+    playSound('win')
+    await saveAttempt(
+      Math.max(30, Math.round(100 - outCount * 12)),
+      levels.length,
+      pauses,
+    )
+  }
+
   const finalAccuracy = Math.max(30, Math.round(100 - outCount * 12))
+  const flameTilt = Math.min(20, speedRatio * 18) * windDirectionRef.current
+  const flameDuration = `${Math.max(130, 520 - speedRatio * 260)}ms`
 
   return (
     <main className="tc-game-screen tc-bg-steady-diya min-h-dvh px-4 pb-4 pt-1 text-[#2F3033] sm:px-6 sm:pt-2">
       <div className="mx-auto w-full max-w-2xl">
-
         {phase === 'intro' && (
           <HowToPlay
             area="patience"
@@ -212,14 +599,14 @@ function SteadyDiya() {
           />
         )}
 
-        <section className="np-card tc-page-enter mt-4 p-5 sm:p-6">
+        <section className="np-card tc-page-enter mt-2 p-3 sm:p-4">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div>
-              <h1 className="text-2xl font-bold">{t('diya.title')}</h1>
-              <p className="mt-1 text-sm text-[#56585D]">{t('diya.subtitle')}</p>
+              <h1 className="text-xl font-bold sm:text-2xl">{t('diya.title')}</h1>
+              <p className="mt-0.5 text-xs text-[#56585D] sm:text-sm">{t('diya.subtitle')}</p>
             </div>
             <span className="np-badge">
-              {t('common.level')} {current.level}/{LEVELS.length}
+              {t('common.level')} {current.level}/{levels.length}
             </span>
           </div>
 
@@ -228,84 +615,25 @@ function SteadyDiya() {
               <BreathingPause
                 seconds={20}
                 recovery
-                onDone={() => {
-                  setDiyaPos(current.start)
-                  setPhase('ready')
-                }}
+                onDone={() => setPhase('failed')}
               />
             </div>
           )}
 
-          {phase === 'finish' && (
-            <div className="mt-6 text-center">
-              <p className="text-4xl" aria-hidden="true">🪔</p>
-              <h2 className="mt-2 text-2xl font-bold">{t('diya.finishTitle')}</h2>
-              <p className="mt-1 text-sm text-[#56585D]">{t('diya.finishHint')}</p>
-              <div className="mt-5 grid grid-cols-3 gap-3">
-                <div className="np-inset p-3">
-                  <p className="text-xs text-[#56585D]">{t('common.accuracy')}</p>
-                  <p className="text-xl font-bold text-[#6F5B7E]">{finalAccuracy}%</p>
-                </div>
-                <div className="np-inset p-3">
-                  <p className="text-xs text-[#56585D]">{t('common.bestLevel')}</p>
-                  <p className="text-xl font-bold text-[#5E725F]">{LEVELS.length}</p>
-                </div>
-                <div className="np-inset p-3">
-                  <p className="text-xs text-[#56585D]">{t('common.pauses')}</p>
-                  <p className="text-xl font-bold text-[#2F3033]">{pauses}</p>
-                </div>
-              </div>
-              <p className="mt-3 text-xs text-[#56585D]">
-                {saveState === 'saving'
-                  ? t('common.savingResult')
-                  : saveState === 'saved'
-                    ? t('common.resultSaved')
-                    : saveState === 'error'
-                      ? t('common.couldNotSave')
-                      : ''}
-              </p>
-              <ReflectionQuestion sessionId={sessionId} />
-              <div className="mt-5 flex flex-wrap justify-center gap-3">
-                <button
-                  type="button"
-                  onClick={() => {
-                    setLevelIdx(0)
-                    setOutCount(0)
-                    setPauses(0)
-                    setSaveState('idle')
-                    setSessionId(null)
-                    startTimeRef.current = null
-                    setPhase('ready')
-                  }}
-                  className="np-btn np-btn-primary px-5 py-2.5"
-                >
-                  {t('common.tryAgain')}
-                </button>
-                <button
-                  type="button"
-                  onClick={() => navigate('/home')}
-                  className="np-btn px-5 py-2.5"
-                >
-                  {t('common.backToHome')}
-                </button>
-              </div>
-            </div>
-          )}
-
-          {phase !== 'pause' && phase !== 'finish' && (
+          {phase !== 'pause' && phase !== 'intro' && (
             <>
-              <div className="mt-4">
+              <div className="mt-2">
                 <div className="mb-1 flex items-center justify-between text-xs font-medium text-[#56585D]">
                   <span>{t('diya.pace')}</span>
                   <span>
-                    {phase === 'carrying'
+                    {phase === 'carrying' || phase === 'warning'
                       ? speedRatio > 0.72
                         ? t('diya.slowDown')
                         : t('diya.steady')
                       : t('diya.holdStart')}
                   </span>
                 </div>
-                <div className="h-2.5 w-full overflow-hidden rounded-full bg-[#E6EEE7]">
+                <div className="h-2 w-full overflow-hidden rounded-full bg-[#E6EEE7]">
                   <div
                     className="h-full rounded-full transition-all duration-75"
                     style={{
@@ -317,86 +645,259 @@ function SteadyDiya() {
                 </div>
               </div>
 
-              <div className="mt-4 overflow-hidden rounded-xl border border-[#E0DBD0] bg-[#FAF6EE] touch-none select-none">
+              <div className="mt-2 overflow-hidden rounded-2xl border border-[#35475A] bg-[#101A2D] touch-none select-none">
                 <svg
                   ref={svgRef}
-                  viewBox="0 0 360 220"
-                  className="block w-full cursor-pointer"
+                  viewBox={`0 0 ${VIEW_WIDTH} ${VIEW_HEIGHT}`}
+                  className={`block w-full cursor-pointer ${phase === 'failed' || phase === 'finish' ? 'cursor-default' : ''}`}
+                  style={{ maxHeight: 'min(36dvh, 360px)' }}
+                  tabIndex={0}
+                  role="application"
+                  aria-label={t('diya.subtitle')}
                   onPointerDown={handlePointerDown}
                   onPointerMove={handlePointerMove}
                   onPointerUp={handlePointerUp}
                   onPointerCancel={handlePointerUp}
+                  onKeyDown={handleKeyDown}
+                  onKeyUp={handleKeyUp}
                 >
+                  <defs>
+                    <linearGradient id="diya-night-sky" x1="0" x2="0" y1="0" y2="1">
+                      <stop offset="0%" stopColor="#111B31" />
+                      <stop offset="100%" stopColor="#314456" />
+                    </linearGradient>
+                  </defs>
+                  <rect width={VIEW_WIDTH} height={VIEW_HEIGHT} fill="url(#diya-night-sky)" />
+                  {current.stars.map((star, index) => (
+                    <circle
+                      key={`star-${index}`}
+                      cx={star.x}
+                      cy={star.y}
+                      r={star.radius}
+                      fill="#FFF2C9"
+                      opacity={star.opacity}
+                    />
+                  ))}
                   <path
                     ref={pathRef}
                     d={current.path}
                     fill="none"
-                    stroke="#E0DBD0"
+                    stroke="#5B4D3D"
+                    strokeWidth={current.pathWidth + 8}
+                    strokeLinecap="round"
+                  />
+                  <path
+                    d={current.path}
+                    fill="none"
+                    stroke="#A78554"
                     strokeWidth={current.pathWidth}
                     strokeLinecap="round"
                   />
                   <path
                     d={current.path}
                     fill="none"
-                    stroke="#FFFFFF"
+                    stroke="#E2C58F"
                     strokeWidth={current.pathWidth - 8}
                     strokeLinecap="round"
                   />
                   <path
                     d={current.path}
                     fill="none"
-                    stroke="#C7C1B5"
+                    stroke="#7D694D"
                     strokeWidth="2"
-                    strokeDasharray="6 8"
+                    strokeDasharray="3 9"
                     strokeLinecap="round"
                   />
 
-                  {/* Goal shrine */}
+                  {current.grass.map((blade, index) => (
+                    <path
+                      key={`grass-${index}`}
+                      d={`M ${blade.x} ${blade.y} q -4 -7 -2 -12 M ${blade.x} ${blade.y} q 3 -8 7 -10`}
+                      fill="none"
+                      stroke="#9CC58E"
+                      strokeWidth="1.7"
+                      strokeLinecap="round"
+                      transform={`rotate(${blade.rotate} ${blade.x} ${blade.y})`}
+                    />
+                  ))}
+                  {current.stones.map((stone, index) => (
+                    <ellipse
+                      key={`stone-${index}`}
+                      cx={stone.x}
+                      cy={stone.y}
+                      rx={stone.rx}
+                      ry={stone.ry}
+                      fill={index % 2 ? '#87929D' : '#B0B9BE'}
+                      stroke="#596875"
+                      strokeWidth=".7"
+                      transform={`rotate(${stone.rotate} ${stone.x} ${stone.y})`}
+                    />
+                  ))}
+
+                  {current.diyas.map((lamp, index) => (
+                    <g key={`decorative-diya-${index}`} transform={`translate(${lamp.x}, ${lamp.y})`}>
+                      <circle r="13" fill="#F7C96A" opacity=".12" />
+                      <path d="M -7 2 Q 0 9 7 2 L 5 -1 H -5 Z" fill="#9A5F3C" stroke="#E6B779" strokeWidth="1" />
+                      <path d="M 0 -10 C 4 -5 3 -2 0 -2 C -3 -2 -4 -5 0 -10Z" fill="#FFD47C" />
+                    </g>
+                  ))}
+
                   <circle cx={current.goal.x} cy={current.goal.y} r="18" fill="#E6EEE7" stroke="#5E725F" strokeWidth="2.5" />
-                  <text x={current.goal.x} y={current.goal.y + 5} textAnchor="middle" fontSize="14">
-                    ✨
-                  </text>
+                  <text x={current.goal.x} y={current.goal.y + 5} textAnchor="middle" fontSize="14">✿</text>
+                  <circle cx={current.start.x} cy={current.start.y} r="17" fill="#F5E0BA" stroke="#9A7145" strokeWidth="2" />
+                  <circle cx={current.start.x} cy={current.start.y} r="7" fill="#FFF2CF" stroke="#C49347" strokeWidth="1.5" />
 
-                  {/* Start marker */}
-                  <circle cx={current.start.x} cy={current.start.y} r="16" fill="#EEE8F2" stroke="#6F5B7E" strokeWidth="2" strokeDasharray="4 3" />
+                  {phase === 'warning' && (
+                    <g className="diya-gust" fill="none" stroke="#A5B9B0" strokeLinecap="round" strokeWidth="2">
+                      <path d={`M ${diyaPos.x - 42} ${diyaPos.y - 17} q 16 -9 31 -2`} />
+                      <path d={`M ${diyaPos.x - 47} ${diyaPos.y - 6} q 18 -7 33 0`} />
+                      <path d={`M ${diyaPos.x - 38} ${diyaPos.y + 6} q 14 -5 26 1`} />
+                    </g>
+                  )}
 
-                  {/* Diya lamp */}
-                  <g transform={`translate(${diyaPos.x}, ${diyaPos.y})`}>
-                    {phase !== 'out' && (
-                      <>
-                        <circle r="22" fill="#F6C873" opacity="0.28" />
-                        <path
-                          d="M0 -18 C5 -10, 6 -4, 0 -1 C-6 -4, -5 -10, 0 -18 Z"
-                          fill={speedRatio > 0.75 ? '#D96B43' : '#F2A93B'}
-                        />
-                        <path d="M0 -13 C2 -9, 2.5 -5, 0 -3 C-2.5 -5, -2 -9, 0 -13 Z" fill="#FFF3C4" />
-                      </>
-                    )}
-                    <ellipse cx="0" cy="4" rx="13" ry="6" fill="#8C5332" />
-                    <ellipse cx="0" cy="2" rx="11" ry="3.5" fill="#B56E45" />
+                  {hasFailed && outReason === 'fast' && (
+                    <g key={smokeKey} className="diya-smoke-puff" transform={`translate(${diyaPos.x}, ${diyaPos.y - 17})`}>
+                      <circle cx="-5" cy="0" r="4" fill="#AEB8B1" />
+                      <circle cx="1" cy="-4" r="5" fill="#C5CCC5" />
+                      <circle cx="7" cy="0" r="4" fill="#AEB8B1" />
+                    </g>
+                  )}
+
+                  {hasFailed && outReason === 'off' && (
+                    <g className="diya-oil-spill" transform={`translate(${diyaPos.x}, ${diyaPos.y + 7})`}>
+                      <path d="M -22 0 Q -13 -8 -4 -3 Q 5 -11 14 -3 Q 23 -1 19 5 Q 11 11 2 7 Q -8 13 -19 6 Z" fill="#E6B34D" stroke="#B9892C" strokeWidth="1.5" />
+                      <circle cx="-17" cy="-7" r="3" fill="#E6B34D" />
+                      <circle cx="22" cy="-5" r="2.5" fill="#E6B34D" />
+                    </g>
+                  )}
+
+                  <g
+                    transform={`translate(${diyaPos.x}, ${diyaPos.y})`}
+                  >
+                    <g className={phase === 'warning' ? 'diya-warning-shake' : ''}>
+                      {phase !== 'failed' && phase !== 'pause' && (
+                        <circle r="24" fill="#F6C873" opacity={0.24 + speedRatio * 0.12} />
+                      )}
+                      {phase !== 'failed' && phase !== 'pause' && (
+                        <g transform={`rotate(${flameTilt} 0 -3)`}>
+                          <g
+                            className="diya-flame"
+                            style={{ animationDuration: flameDuration }}
+                          >
+                            <path
+                              d="M0 -19 C5 -11 7 -5 0 -2 C-7 -5 -5 -12 0 -19Z"
+                              fill={phase === 'warning' || speedRatio > 0.75 ? '#D96B43' : '#F2A93B'}
+                            />
+                            <path d="M0 -14 C2.5 -9 3 -5 0 -4 C-3 -5 -2.5 -9 0 -14Z" fill="#FFF3C4" />
+                          </g>
+                        </g>
+                      )}
+                      <ellipse cx="0" cy="4" rx="14" ry="7" fill="#87502F" />
+                      <ellipse cx="0" cy="2" rx="12" ry="4" fill="#B56E45" />
+                      <ellipse cx="0" cy="1" rx="7" ry="2" fill="#D9A36B" />
+                    </g>
                   </g>
                 </svg>
               </div>
 
-              {phase === 'out' && (
-                <p role="status" className="mt-3 rounded-xl bg-[#FDF0F0] px-3 py-2 text-center text-sm font-medium text-[#8B2E2E]">
-                  {outReason === 'fast' ? t('diya.tooFast') : t('diya.offPath')}
-                </p>
-              )}
-
               {phase === 'roundDone' && (
-                <div className="mt-4 flex flex-col items-center gap-3 text-center">
+                <div className="mt-3 flex flex-col items-center gap-2 text-center">
                   <p className="text-sm font-semibold text-[#5E725F]">{t('diya.levelClear')}</p>
                   <button
                     type="button"
                     onClick={() => {
-                      setLevelIdx((i) => i + 1)
+                      setLevelIdx((index) => index + 1)
                       setPhase('ready')
                     }}
                     className="np-btn np-btn-primary px-6 py-2.5"
                   >
                     {t('common.next')}
                   </button>
+                </div>
+              )}
+
+              {phase === 'failed' && (
+                <div className="mt-3 rounded-2xl border border-[#E8D6B2] bg-[#FFF9ED] p-3 text-center sm:p-4">
+                  <h2 className="text-lg font-bold text-[#7B4C18]">
+                    {t(outReason === 'fast' ? 'diya.tooFast' : 'diya.spilled')}
+                  </h2>
+                  <p className="mt-1 text-xs text-[#56585D]">
+                    {saveState === 'saving'
+                      ? t('common.savingResult')
+                      : saveState === 'saved'
+                        ? t('common.resultSaved')
+                        : saveState === 'error'
+                          ? t('common.couldNotSave')
+                          : ''}
+                  </p>
+                  <ReflectionQuestion sessionId={sessionId} />
+                  <div className="mt-3 flex flex-wrap justify-center gap-2">
+                    <button
+                      type="button"
+                      disabled={saveState === 'saving'}
+                      onClick={() => restartAttempt(false)}
+                      className="np-btn np-btn-primary px-5 py-2 disabled:opacity-60"
+                    >
+                      {t('common.tryAgain')}
+                    </button>
+                    <button
+                      type="button"
+                      disabled={saveState === 'saving'}
+                      onClick={() => restartAttempt(true)}
+                      className="np-btn px-5 py-2 disabled:opacity-60"
+                    >
+                      {t('diya.newPath')}
+                    </button>
+                  </div>
+                </div>
+              )}
+
+              {phase === 'finish' && (
+                <div className="mt-3 rounded-2xl border border-[#D8C49C] bg-[#FFF9ED] p-3 text-center sm:p-4">
+                  <p className="text-3xl" aria-hidden="true">🪔</p>
+                  <h2 className="mt-1 text-xl font-bold">{t('diya.finishTitle')}</h2>
+                  <p className="mt-0.5 text-xs text-[#56585D]">{t('diya.finishHint')}</p>
+                  <div className="mt-3 grid grid-cols-3 gap-2">
+                    <div className="np-inset p-2">
+                      <p className="text-[11px] text-[#56585D]">{t('common.accuracy')}</p>
+                      <p className="text-lg font-bold text-[#6F5B7E]">{finalAccuracy}%</p>
+                    </div>
+                    <div className="np-inset p-2">
+                      <p className="text-[11px] text-[#56585D]">{t('common.bestLevel')}</p>
+                      <p className="text-lg font-bold text-[#5E725F]">{levels.length}</p>
+                    </div>
+                    <div className="np-inset p-2">
+                      <p className="text-[11px] text-[#56585D]">{t('common.pauses')}</p>
+                      <p className="text-lg font-bold text-[#2F3033]">{pauses}</p>
+                    </div>
+                  </div>
+                  <p className="mt-2 text-xs text-[#56585D]">
+                    {saveState === 'saving'
+                      ? t('common.savingResult')
+                      : saveState === 'saved'
+                        ? t('common.resultSaved')
+                        : saveState === 'error'
+                          ? t('common.couldNotSave')
+                          : ''}
+                  </p>
+                  <ReflectionQuestion sessionId={sessionId} />
+                  <div className="mt-3 flex flex-wrap justify-center gap-2">
+                    <button
+                      type="button"
+                      disabled={saveState === 'saving'}
+                      onClick={() => restartAttempt(false)}
+                      className="np-btn np-btn-primary px-5 py-2 disabled:opacity-60"
+                    >
+                      {t('common.tryAgain')}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => navigate('/home')}
+                      className="np-btn px-5 py-2"
+                    >
+                      {t('common.backToHome')}
+                    </button>
+                  </div>
                 </div>
               )}
             </>
