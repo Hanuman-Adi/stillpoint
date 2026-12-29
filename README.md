@@ -16,35 +16,33 @@
 
 ## Screenshots
 
-Captured locally with `tools/screenshots.mjs` using a generated demo account.
+Captured locally with `tools/screenshots.mjs` and a newly registered demo account. Game images show an active board after a move; Dashboard uses its built-in sample data.
 
-| Front | Home | Dashboard |
-|---|---|---|
-| <img src="docs/screenshots/front.png" alt="Front page" width="320"> | <img src="docs/screenshots/home.png" alt="Home page" width="320"> | <img src="docs/screenshots/dashboard.png" alt="Dashboard" width="320"> |
+| Front (logged out) | Home | Breathing | Share |
+|---|---|---|---|
+| <img src="docs/screenshots/front.png" alt="Logged-out front page" width="240"> | <img src="docs/screenshots/home.png" alt="Logged-in home page" width="240"> | <img src="docs/screenshots/breathing.png" alt="Guided breathing page" width="240"> | <img src="docs/screenshots/share.png" alt="Share your heart page" width="240"> |
 
-| Red Disk | Reverse Arrow | Calm Math Sprint |
-|---|---|---|
-| <img src="docs/screenshots/red-disk.png" alt="Red Disk game" width="320"> | <img src="docs/screenshots/reverse-arrow.png" alt="Reverse Arrow game" width="320"> | <img src="docs/screenshots/calm-math.png" alt="Calm Math Sprint game" width="320"> |
+| Dashboard | Red Disk | Reverse Arrow | Calm Math Sprint |
+|---|---|---|---|
+| <img src="docs/screenshots/dashboard.png" alt="Dashboard with sample progress" width="240"> | <img src="docs/screenshots/red-disk.png" alt="Red Disk active board" width="240"> | <img src="docs/screenshots/reverse-arrow.png" alt="Reverse Arrow active board" width="240"> | <img src="docs/screenshots/calm-math.png" alt="Calm Math Sprint active board" width="240"> |
 
-| Steady Diya | Mirror Path | Market Bag |
-|---|---|---|
-| <img src="docs/screenshots/steady-diya.png" alt="Steady Diya game" width="320"> | <img src="docs/screenshots/mirror-path.png" alt="Mirror Path game" width="320"> | <img src="docs/screenshots/market-bag.png" alt="Market Bag game" width="320"> |
+| Steady Diya | Mirror Path | Market Bag | Colour Focus |
+|---|---|---|---|
+| <img src="docs/screenshots/steady-diya.png" alt="Steady Diya active path" width="240"> | <img src="docs/screenshots/mirror-path.png" alt="Mirror Path active board" width="240"> | <img src="docs/screenshots/market-bag.png" alt="Market Bag active board" width="240"> | <img src="docs/screenshots/colour-focus.png" alt="Colour Focus active board" width="240"> |
 
-| Colour Focus | Tower Streams | Breathing |
-|---|---|---|
-| <img src="docs/screenshots/colour-focus.png" alt="Colour Focus game" width="320"> | <img src="docs/screenshots/tower-streams.png" alt="Tower Streams game" width="320"> | <img src="docs/screenshots/breathing.png" alt="Breathing page" width="320"> |
-
-| Share |
+| Tower Streams |
 |---|
-| <img src="docs/screenshots/share.png" alt="Share your heart page" width="320"> |
+| <img src="docs/screenshots/tower-streams.png" alt="Tower Streams live match" width="320"> |
 
 ## Features
 
-- Four skill groups: Focus, Patience, Memory, and Flexibility.
-- Eight short games, plus before/after self-ratings and post-game reflections.
-- Breathing pause, mood check-ins, favorites, streaks, badges, and a progress dashboard.
-- English and Marathi interface text.
-- `/share`, a local rule-based helper whose conversation stays in page memory.
+- Eight short games across Focus, Patience, Memory, and Flexibility.
+- Registration, login, before/after self-ratings, saved game results, and a progress dashboard with streaks and badges.
+- A shared breathing recovery pause in applicable games, plus a guided breathing page.
+- Steady Diya uses varied winding paths, slow pointer or keyboard movement, and retry options.
+- A local rule-based Share helper; conversation text stays in page memory and is not sent to an external service.
+- English and Marathi interface text, local game assets, and no external API dependency.
+- Click confetti on non-game pages and shared answer sounds; selected timed games show crystal feedback.
 
 ## Architecture
 
@@ -89,9 +87,9 @@ Requirements: Node.js with built-in `node:sqlite` support.
    npm --prefix client run dev
    ```
 
-4. Open `http://localhost:5173`. Vite forwards `/api` requests to the server on port 5000.
+4. Open `http://localhost:5173`. Vite forwards `/api` requests to the local server on port 5000.
 
-## Checks
+## Checks and screenshots
 
 ```sh
 node client/src/games/mirrorPathLogic.test.js
@@ -99,7 +97,7 @@ node client/src/shareLogic.test.js
 npm --prefix client run build
 ```
 
-Generate or refresh the screenshot set with `npm --prefix tools install` followed by `node tools/screenshots.mjs`. The script uses installed Microsoft Edge and saves PNGs in `docs/screenshots/`.
+Refresh the local screenshots with `npm --prefix tools install` followed by `node tools/screenshots.mjs`. It clears existing PNGs, registers a fresh demo account, starts each game and makes a move before capture. Any page still showing a dialog is skipped and reported.
 
 ## Layout sketches
 
@@ -118,4 +116,4 @@ These are labelled layout sketches, not screenshots:
 
 ## Documentation and limits
 
-See [DOCUMENTATION.md](DOCUMENTATION.md) for the Track 2 framing, implementation decisions, testing notes, limits, and AI coding assistance. The app is not presented as a clinical service and makes no brain-improvement claim.
+See [DOCUMENTATION.md](DOCUMENTATION.md) for the Track 2 framing, implementation decisions, screenshot workflow, testing notes, and limits. Stillpoint is not a clinical service and makes no medical or brain-improvement claim.

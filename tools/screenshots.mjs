@@ -1,6 +1,6 @@
 import { spawn } from 'node:child_process'
 import { randomBytes } from 'node:crypto'
-import { access, mkdir } from 'node:fs/promises'
+import { access, mkdir, readdir, unlink } from 'node:fs/promises'
 import { dirname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { chromium } from 'playwright-core'
@@ -10,10 +10,17 @@ const screenshotsDir = resolve(root, 'docs', 'screenshots')
 const baseUrl = process.env.STILLPOINT_URL || 'http://127.0.0.1:5173'
 const apiUrl = process.env.STILLPOINT_API_URL || 'http://127.0.0.1:5000'
 const children = []
+const savedPages = []
+const skippedPages = []
 
-const pages = [
-  { name: 'front', route: '/' },
+const staticPages = [
   { name: 'home', route: '/home' },
+  { name: 'share', route: '/share' },
+  { name: 'breathing', route: '/breathing' },
+  { name: 'dashboard', route: '/dashboard' },
+]
+
+const gamePages = [
   { name: 'red-disk', route: '/games/red-disk' },
   { name: 'reverse-arrow', route: '/games/reverse-arrow' },
   { name: 'calm-math', route: '/games/calm-math' },
@@ -22,9 +29,6 @@ const pages = [
   { name: 'market-bag', route: '/games/market-bag' },
   { name: 'colour-focus', route: '/games/colour-focus' },
   { name: 'tower-streams', route: '/games/tower-streams' },
-  { name: 'breathing', route: '/breathing' },
-  { name: 'share', route: '/share' },
-  { name: 'dashboard', route: '/dashboard' },
 ]
 
 async function responds(url) {
@@ -131,9 +135,23 @@ async function registerDemoUser(page) {
   }
 }
 
-async function capture(page, name, route) {
-  await page.goto(`${baseUrl}${route}`, { waitUntil: 'domcontentloaded' })
-  await page.locator('main').waitFor({ state: 'visible', timeout: 15000 })
+async function saveScreenshot(page, name) {
+  const openDialog = page.locator('[role="dialog"]:visible').first()
+  if (await openDialog.count()) {
+    const title = await openDialog.innerText().catch(() => 'dialog')
+    skippedPages.push(`${name} (dialog still open: ${title.split('\n')[0]})`)
+    return false
+  }
+
+  if (name === 'tower-streams') {
+    const frame = page.frameLocator('iframe[title="Tower Streams"]')
+    const panels = frame.locator('.panel.show')
+    if (await panels.count()) {
+      skippedPages.push(`${name} (Tower Streams panel still open)`)
+      return false
+    }
+  }
+
   await page.evaluate(async () => {
     await document.fonts.ready
   })
@@ -142,6 +160,116 @@ async function capture(page, name, route) {
     path: resolve(screenshotsDir, `${name}.png`),
     fullPage: true,
   })
+  savedPages.push(name)
+  return true
+}
+
+async function captureStatic(page, name, route) {
+  await page.goto(`${baseUrl}${route}`, { waitUntil: 'domcontentloaded' })
+  await page.locator('main').waitFor({ state: 'visible', timeout: 15000 })
+  if (name === 'dashboard') {
+    const demoButton = page.getByRole('button', { name: 'Load demo data', exact: true })
+    await demoButton.waitFor({ state: 'visible', timeout: 15000 })
+    await demoButton.click()
+    await page.getByText('DEMO ONLY', { exact: true }).first().waitFor({ state: 'visible' })
+  }
+  await saveScreenshot(page, name)
+}
+
+async function startGame(page, item) {
+  await page.goto(`${baseUrl}${item.route}`, { waitUntil: 'domcontentloaded' })
+  const dialog = page.locator('[role="dialog"]:visible').first()
+  await dialog.waitFor({ state: 'visible', timeout: 15000 })
+  await page.getByRole('button', { name: 'Start game', exact: true }).click()
+  await dialog.waitFor({ state: 'hidden', timeout: 10000 }).catch(() => {})
+
+  if (item.name === 'red-disk') {
+    await page.locator('main.tc-game-screen').getByText('3', { exact: true })
+      .waitFor({ state: 'visible', timeout: 5000 })
+    const balloon = page.locator('main.tc-game-screen button[aria-label$=" balloon"]')
+    await balloon.waitFor({ state: 'visible', timeout: 15000 })
+    await balloon.click()
+    await balloon.waitFor({ state: 'hidden', timeout: 3000 })
+    await balloon.waitFor({ state: 'visible', timeout: 5000 })
+  } else if (item.name === 'reverse-arrow') {
+    await page.locator('.ra-arrow-mark').waitFor({ state: 'visible', timeout: 15000 })
+    await page.locator('.ra-pad:not([disabled])').first().click()
+    await page.waitForTimeout(200)
+  } else if (item.name === 'calm-math' || item.name === 'colour-focus') {
+    const answer = page.locator('main.tc-game-screen section.np-card button:not([disabled])').first()
+    await answer.waitFor({ state: 'visible', timeout: 15000 })
+    await answer.click()
+    await page.waitForTimeout(200)
+  } else if (item.name === 'steady-diya') {
+    const board = page.locator('main.tc-game-screen svg[role="application"]')
+    await board.waitFor({ state: 'visible', timeout: 15000 })
+    const bounds = await board.boundingBox()
+    if (!bounds) throw new Error('Diya path board has no visible bounds.')
+    const startX = bounds.x + bounds.width * (36 / 360)
+    const startY = bounds.y + bounds.height * (110 / 220)
+    await page.mouse.move(startX, startY)
+    await page.mouse.down()
+    for (let step = 1; step <= 5; step += 1) {
+      await page.waitForTimeout(80)
+      await page.mouse.move(startX + bounds.width * ((36 + step * 4) / 360), startY)
+    }
+    await saveScreenshot(page, item.name)
+    await page.mouse.up()
+    return
+  } else if (item.name === 'mirror-path') {
+    const exitDot = page.getByRole('button', { name: /^Exit dot/ }).first()
+    await exitDot.waitFor({ state: 'visible', timeout: 15000 })
+    await exitDot.click()
+  } else if (item.name === 'market-bag') {
+    const hideButton = page.getByRole('button', { name: 'Hide & pick now', exact: true })
+    if (await hideButton.isVisible().catch(() => false)) await hideButton.click()
+    const shelfItem = page.locator('main.tc-game-screen section.np-card button').first()
+    await shelfItem.waitFor({ state: 'visible', timeout: 8000 })
+    await shelfItem.click()
+  } else if (item.name === 'tower-streams') {
+    const frame = page.frameLocator('iframe[title="Tower Streams"]')
+    await frame.locator('#mPlay').waitFor({ state: 'visible', timeout: 15000 })
+    await frame.locator('#mPlay').click()
+    const begin = frame.locator('#bStart')
+    if (await begin.waitFor({ state: 'visible', timeout: 10000 }).then(() => true).catch(() => false)) {
+      await begin.click()
+    }
+    await frame.locator('#hud').waitFor({ state: 'visible', timeout: 15000 })
+    await frame.locator('#cv').waitFor({ state: 'visible' })
+    const towerFrame = page.frames().find((candidate) => candidate.url().includes('/tower/index.html'))
+    if (!towerFrame) throw new Error('Tower Streams frame was not found.')
+    const move = await towerFrame.evaluate(() => {
+      const source = G.towers.find((tower) => tower.owner === 1)
+      const target = G.towers.find((tower) => tower.owner === 0)
+        || G.towers.find((tower) => tower.owner !== 1)
+      if (!source || !target) return null
+      const bounds = cv.getBoundingClientRect()
+      return {
+        startX: bounds.left + ox + source.x * sc,
+        startY: bounds.top + oy + source.y * sc,
+        endX: bounds.left + ox + target.x * sc,
+        endY: bounds.top + oy + target.y * sc,
+      }
+    })
+    if (!move) throw new Error('Tower Streams did not expose a source and target tower.')
+    await page.mouse.move(move.startX, move.startY)
+    await page.mouse.down()
+    await page.mouse.move(move.endX, move.endY, { steps: 8 })
+    await page.mouse.up()
+    await page.waitForTimeout(800)
+  }
+
+  await saveScreenshot(page, item.name)
+}
+
+async function clearOldScreenshots() {
+  await mkdir(screenshotsDir, { recursive: true })
+  const files = await readdir(screenshotsDir, { withFileTypes: true })
+  await Promise.all(
+    files
+      .filter((entry) => entry.isFile() && entry.name.toLowerCase().endsWith('.png'))
+      .map((entry) => unlink(resolve(screenshotsDir, entry.name))),
+  )
 }
 
 async function stopStartedServices() {
@@ -153,7 +281,7 @@ async function stopStartedServices() {
 async function main() {
   let browser
   try {
-    await mkdir(screenshotsDir, { recursive: true })
+    await clearOldScreenshots()
     await ensureServices()
     const edgePath = await findEdge()
     browser = await chromium.launch({
@@ -169,17 +297,26 @@ async function main() {
     })
     const page = await context.newPage()
 
-    await capture(page, 'front', '/')
+    await captureStatic(page, 'front', '/')
     await registerDemoUser(page)
-    await page.goto(`${baseUrl}/home`, { waitUntil: 'domcontentloaded' })
-    await page.getByText('Your personal space').waitFor({ state: 'visible', timeout: 15000 })
-
-    for (const item of pages.slice(1)) {
-      await capture(page, item.name, item.route)
+    for (const item of staticPages) {
+      try {
+        await captureStatic(page, item.name, item.route)
+      } catch (error) {
+        skippedPages.push(`${item.name} (capture failed: ${error.message})`)
+      }
+    }
+    for (const item of gamePages) {
+      try {
+        await startGame(page, item)
+      } catch (error) {
+        skippedPages.push(`${item.name} (could not reach an active board: ${error.message})`)
+      }
     }
 
     await context.close()
-    console.log(`Saved ${pages.length} screenshots to docs/screenshots.`)
+    console.log(`Saved ${savedPages.length} screenshots to docs/screenshots: ${savedPages.join(', ')}`)
+    if (skippedPages.length) console.warn(`Skipped pages:\n- ${skippedPages.join('\n- ')}`)
   } finally {
     if (browser) await browser.close()
     await stopStartedServices()
