@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom'
 import { clearToken } from '../api'
 import BreathingPause from '../components/BreathingPause'
 import { PatternRecallDemo } from '../components/GameDemos'
+import GameShell from '../components/GameShell'
 import HowToPlay from '../components/HowToPlay'
 import PixelSparkle from '../components/PixelSparkle'
 import ReflectionQuestion from '../components/ReflectionQuestion'
@@ -493,9 +494,17 @@ function PatternRecall() {
         : 0
 
   return (
-    <main className="tc-game-screen tc-bg-mirror-path min-h-dvh px-4 pb-4 pt-1 text-[var(--tc-charcoal)] sm:px-6 sm:pt-2">
-      <div className="mx-auto w-full max-w-md lg:max-w-2xl">
-
+    <GameShell
+      title="Mirror Path"
+      round={t('common.roundOf', {
+        current: Math.max(1, Math.min(state.round, TOTAL_ROUNDS)),
+        total: TOTAL_ROUNDS,
+      })}
+      score={state.wins}
+      roundLabel={t('revArrow.trial')}
+      scoreLabel={t('revArrow.score')}
+      className="tc-bg-mirror-path px-4 text-[var(--tc-charcoal)] sm:px-6"
+    >
         {state.phase === 'intro' && (
           <HowToPlay
             area="memory"
@@ -528,20 +537,7 @@ function PatternRecall() {
         )}
 
         {isPlaying && (
-          <section className="np-card tc-page-enter mt-4 p-4 sm:p-6">
-            <div className="flex items-end justify-between gap-4">
-              <div>
-                <p className="text-xl font-bold text-[var(--tc-plum)] sm:text-2xl">Mirror Path</p>
-                <h1 className="mt-1 text-2xl font-semibold text-[var(--tc-charcoal)]">
-                  {t('common.roundOf', { current: state.round, total: TOTAL_ROUNDS })}
-                </h1>
-              </div>
-              <div className="np-inset px-3.5 py-2 text-right">
-                <p className="text-xs text-[var(--tc-muted)]">{t('common.level')}</p>
-                <p className="text-xl font-semibold text-[var(--tc-plum)]">{state.level}</p>
-              </div>
-            </div>
-
+          <section className="np-card game-shell-content tc-page-enter p-4 sm:p-6">
             <div className="mt-4 flex gap-1.5" aria-hidden="true">
               {Array.from({ length: TOTAL_ROUNDS }, (_, index) => (
                 <span
@@ -552,6 +548,9 @@ function PatternRecall() {
                 />
               ))}
             </div>
+            <p className="mt-1 text-right text-xs text-[var(--tc-faint)]">
+              {t('common.level')} {state.level}
+            </p>
 
             <div
               role="status"
@@ -615,8 +614,7 @@ function PatternRecall() {
             </p>
           </section>
         )}
-      </div>
-    </main>
+    </GameShell>
   )
 }
 

@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import BreathingPause from '../components/BreathingPause'
+import GameShell from '../components/GameShell'
 import HowToPlay from '../components/HowToPlay'
 import ReflectionQuestion from '../components/ReflectionQuestion'
 import { saveGameResult } from '../gameSessions'
@@ -362,18 +363,16 @@ function ReverseArrow() {
   const isActive = phase === 'play' || phase === 'feedback'
 
   return (
-    <main className="tc-game-screen tc-bg-reverse-arrow tc-game-fit-screen px-3 pb-1 pt-1 text-[#2F3033] sm:px-6">
+    <GameShell
+      title={t('revArrow.title')}
+      round={t('common.roundOf', { current: Math.min(index + 1, TOTAL_TRIALS), total: TOTAL_TRIALS })}
+      score={correct}
+      roundLabel={t('revArrow.trial')}
+      scoreLabel={t('revArrow.score')}
+      className="tc-bg-reverse-arrow px-3 text-[#2F3033] sm:px-6"
+    >
       <style>{REVERSE_ARROW_CSS}</style>
-      <div className="tc-game-fit-content mx-auto w-full max-w-[900px]">
-
-        <section className={`np-card tc-page-enter ${isActive ? 'tc-game-fit-panel mt-0 p-3 sm:p-4' : 'mt-3 p-4 sm:mt-4 sm:p-5'}`}>
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <div>
-              <h1 className="text-2xl font-bold text-[#5E725F]">{t('revArrow.title')}</h1>
-              {phase === 'intro' && <p className="mt-1 text-sm text-[#56585D]">{t('revArrow.subtitle')}</p>}
-            </div>
-          </div>
-
+        <section className="np-card game-shell-content tc-page-enter p-3 sm:p-4">
           {phase === 'intro' && (
             <HowToPlay
               area="memory"
@@ -438,16 +437,8 @@ function ReverseArrow() {
                     </span>
                   </div>
                 </div>
-                <div className="ra-status-box">
-                  <span className="ra-status-label">{t('revArrow.trial')}</span>
-                  <strong className="ra-status-value">{index + 1}/{TOTAL_TRIALS}</strong>
-                </div>
-                <div className="ra-status-box">
-                  <span className="ra-status-label">{t('revArrow.score')}</span>
-                  <strong className="ra-status-value">{correct}</strong>
-                  <span className="ra-status-sub">🔥 {combo}× {t('revArrow.combo')}</span>
-                </div>
               </div>
+              {combo > 0 && <p className="text-center text-xs font-bold text-[#5E725F]">🔥 {combo}× {t('revArrow.combo')}</p>}
 
               <div
                 className="tc-reverse-stage relative flex w-full touch-none items-center justify-center overflow-hidden rounded-3xl border border-[#D5C39F] px-2 py-2 ra-board-stage"
@@ -589,8 +580,7 @@ function ReverseArrow() {
             </div>
           )}
         </section>
-      </div>
-    </main>
+    </GameShell>
   )
 }
 

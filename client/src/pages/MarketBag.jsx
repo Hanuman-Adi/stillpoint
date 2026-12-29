@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import BreathingPause from '../components/BreathingPause'
+import GameShell from '../components/GameShell'
 import HowToPlay from '../components/HowToPlay'
 import ReflectionQuestion from '../components/ReflectionQuestion'
 import { saveGameResult } from '../gameSessions'
@@ -144,19 +145,17 @@ function MarketBag() {
   const avgScore = Math.round(scores.reduce((a, b) => a + b, 0) / Math.max(1, scores.length))
 
   return (
-    <main className="tc-game-screen tc-bg-market-bag min-h-dvh px-4 pb-4 pt-1 text-[#2F3033] sm:px-6 sm:pt-2">
-      <div className="mx-auto w-full max-w-2xl">
+    <GameShell
+      title={t('market.title')}
+      round={t('common.roundOf', { current: roundNum, total: TOTAL_ROUNDS })}
+      score={`${avgScore}%`}
+      roundLabel={t('revArrow.trial')}
+      scoreLabel={t('revArrow.score')}
+      className="tc-bg-market-bag px-4 text-[#2F3033] sm:px-6"
+    >
+        <section className="np-card game-shell-content tc-page-enter p-5 sm:p-6">
 
-        <section className="np-card tc-page-enter mt-4 p-5 sm:p-6">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <div>
-              <h1 className="text-2xl font-bold">{t('market.title')}</h1>
-              <p className="mt-1 text-sm text-[#56585D]">{t('market.subtitle')}</p>
-            </div>
-            <span className="np-badge">
-              {t('common.roundOf', { current: roundNum, total: TOTAL_ROUNDS })}
-            </span>
-          </div>
+          <p className="mb-2 text-center text-sm text-[#56585D]">{t('market.subtitle')}</p>
 
           {phase === 'pause' && (
             <div className="mt-3">
@@ -365,8 +364,7 @@ function MarketBag() {
             </div>
           )}
         </section>
-      </div>
-    </main>
+    </GameShell>
   )
 }
 

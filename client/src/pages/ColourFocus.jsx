@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom'
 import { clearToken } from '../api'
 import BreathingPause from '../components/BreathingPause'
 import { ColourFocusDemo } from '../components/GameDemos'
+import GameShell from '../components/GameShell'
 import HowToPlay from '../components/HowToPlay'
 import PixelSparkle from '../components/PixelSparkle'
 import ReflectionQuestion from '../components/ReflectionQuestion'
@@ -291,21 +292,17 @@ function ColourFocus() {
   const timerPercent = (state.timeLeft / levelSeconds) * 100
 
   return (
-    <main
-      className={
-        isPlaying
-          ? 'tc-game-screen tc-bg-colour-focus flex min-h-dvh flex-col px-4 pb-4 pt-1 text-[var(--tc-charcoal)] sm:px-6 sm:pt-2'
-          : 'tc-game-screen tc-bg-colour-focus min-h-dvh px-4 pb-4 pt-1 text-[var(--tc-charcoal)] sm:px-6 sm:pt-2'
-      }
+    <GameShell
+      title="Colour Focus"
+      round={t('common.roundOf', {
+        current: Math.min(state.index + 1, TOTAL_ROUNDS),
+        total: TOTAL_ROUNDS,
+      })}
+      score={state.correct}
+      roundLabel={t('revArrow.trial')}
+      scoreLabel={t('revArrow.score')}
+      className="tc-bg-colour-focus px-4 text-[var(--tc-charcoal)] sm:px-6"
     >
-      <div
-        className={
-          isPlaying
-            ? 'mx-auto flex min-h-0 w-full max-w-md flex-1 flex-col lg:max-w-2xl'
-            : 'mx-auto w-full max-w-md lg:max-w-2xl'
-        }
-      >
-
         {state.phase === 'intro' && <Intro onStart={startGame} />}
 
         {state.phase === 'breathing' && (
@@ -327,24 +324,8 @@ function ColourFocus() {
         )}
 
         {isPlaying && state.round && (
-          <section className="np-card tc-page-enter mt-3 flex min-h-0 flex-1 flex-col p-4 sm:p-6">
+          <section className="np-card game-shell-content tc-page-enter flex min-h-0 flex-1 flex-col p-4 sm:p-6">
             <style>{BANNER_CSS}</style>
-            <div className="flex shrink-0 items-end justify-between gap-4">
-              <div>
-                <p className="text-xl font-bold text-[var(--tc-plum)] sm:text-2xl">Colour Focus</p>
-                <h1 className="mt-0.5 text-xl font-semibold text-[var(--tc-charcoal)] sm:mt-1 sm:text-2xl">
-                  {t('common.roundOf', {
-                    current: state.index + 1,
-                    total: TOTAL_ROUNDS,
-                  })}
-                </h1>
-              </div>
-              <div className="np-inset px-3 py-1.5 text-right sm:px-3.5 sm:py-2">
-                <p className="text-xs text-[var(--tc-muted)]">{t('common.level')}</p>
-                <p className="text-lg font-semibold text-[var(--tc-plum)] sm:text-xl">{state.level}</p>
-              </div>
-            </div>
-
             <div className="mt-3 shrink-0">
               <TimerCrystal
                 feedback={state.phase === 'feedback' ? state.feedback : null}
@@ -359,9 +340,10 @@ function ColourFocus() {
                 />
               </div>
             </div>
-            <p className="mt-1 shrink-0 text-right text-xs text-[var(--tc-faint)] sm:text-sm">
-              {t('colour.timeLeft', { seconds: state.timeLeft, level: levelSeconds })}
-            </p>
+            <div className="mt-1 flex shrink-0 justify-between text-xs text-[var(--tc-faint)] sm:text-sm">
+              <span>{t('common.level')} {state.level}</span>
+              <span>{t('colour.timeLeft', { seconds: state.timeLeft, level: levelSeconds })}</span>
+            </div>
 
             <div
               role="status"
@@ -435,8 +417,7 @@ function ColourFocus() {
             </div>
           </section>
         )}
-      </div>
-    </main>
+    </GameShell>
   )
 }
 

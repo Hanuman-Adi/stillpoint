@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import BreathingPause from '../components/BreathingPause'
+import GameShell from '../components/GameShell'
 import HowToPlay from '../components/HowToPlay'
 import ReflectionQuestion from '../components/ReflectionQuestion'
 import { saveGameResult } from '../gameSessions'
@@ -581,8 +582,14 @@ function SteadyDiya() {
   const flameDuration = `${Math.max(130, 520 - speedRatio * 260)}ms`
 
   return (
-    <main className="tc-game-screen tc-bg-steady-diya min-h-dvh px-4 pb-4 pt-1 text-[#2F3033] sm:px-6 sm:pt-2">
-      <div className="mx-auto w-full max-w-2xl">
+    <GameShell
+      title={t('diya.title')}
+      round={`${levelIdx + 1}/${levels.length}`}
+      score={`${finalAccuracy}%`}
+      roundLabel={t('revArrow.trial')}
+      scoreLabel={t('revArrow.score')}
+      className="tc-bg-steady-diya px-4 text-[#2F3033] sm:px-6"
+    >
         {phase === 'intro' && (
           <HowToPlay
             area="patience"
@@ -599,16 +606,10 @@ function SteadyDiya() {
           />
         )}
 
-        <section className="np-card tc-page-enter mt-2 p-3 sm:p-4">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <div>
-              <h1 className="text-xl font-bold sm:text-2xl">{t('diya.title')}</h1>
-              <p className="mt-0.5 text-xs text-[#56585D] sm:text-sm">{t('diya.subtitle')}</p>
-            </div>
-            <span className="np-badge">
-              {t('common.level')} {current.level}/{levels.length}
-            </span>
-          </div>
+        <section className="np-card game-shell-content tc-page-enter p-3 sm:p-4">
+          {phase !== 'intro' && (
+            <p className="mb-2 text-center text-xs text-[#56585D] sm:text-sm">{t('diya.subtitle')}</p>
+          )}
 
           {phase === 'pause' && (
             <div className="mt-5">
@@ -903,8 +904,7 @@ function SteadyDiya() {
             </>
           )}
         </section>
-      </div>
-    </main>
+    </GameShell>
   )
 }
 

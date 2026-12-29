@@ -12,6 +12,7 @@ const apiUrl = process.env.STILLPOINT_API_URL || 'http://127.0.0.1:5000'
 const children = []
 const savedPages = []
 const skippedPages = []
+const pageErrors = []
 
 const staticPages = [
   { name: 'home', route: '/home' },
@@ -156,10 +157,14 @@ async function saveScreenshot(page, name) {
     await document.fonts.ready
   })
   await page.waitForTimeout(350)
-  await page.screenshot({
-    path: resolve(screenshotsDir, `${name}.png`),
-    fullPage: true,
-  })
+  const screenshotPath = resolve(screenshotsDir, `${name}.png`)
+  if (gamePages.some((game) => game.name === name)) {
+    const gameCard = page.locator('.game-shell')
+    await gameCard.waitFor({ state: 'visible', timeout: 5000 })
+    await gameCard.screenshot({ path: screenshotPath })
+  } else {
+    await page.screenshot({ path: screenshotPath, fullPage: true })
+  }
   savedPages.push(name)
   return true
 }
@@ -179,7 +184,13 @@ async function captureStatic(page, name, route) {
 async function startGame(page, item) {
   await page.goto(`${baseUrl}${item.route}`, { waitUntil: 'domcontentloaded' })
   const dialog = page.locator('[role="dialog"]:visible').first()
-  await dialog.waitFor({ state: 'visible', timeout: 15000 })
+  try {
+    await dialog.waitFor({ state: 'visible', timeout: 15000 })
+  } catch {
+    const mainText = await page.locator('main').innerText().catch(() => '')
+    const runtimeErrors = pageErrors.length ? ` Runtime errors: ${pageErrors.join(' | ')}` : ''
+    throw new Error(`Start dialog did not appear at ${page.url()}. Main content: ${mainText.slice(0, 180)}.${runtimeErrors}`)
+  }
   await page.getByRole('button', { name: 'Start game', exact: true }).click()
   await dialog.waitFor({ state: 'hidden', timeout: 10000 }).catch(() => {})
 
@@ -295,6 +306,7 @@ async function main() {
       localStorage.setItem('stillpoint_language', 'en')
     })
     const page = await context.newPage()
+    page.on('pageerror', (error) => pageErrors.push(error.message))
 
     if (towerOnly) {
       await registerDemoUser(page)

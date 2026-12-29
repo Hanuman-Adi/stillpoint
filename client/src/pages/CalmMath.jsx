@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom'
 import { clearToken } from '../api'
 import BreathingPause from '../components/BreathingPause'
 import { CalmMathDemo } from '../components/GameDemos'
+import GameShell from '../components/GameShell'
 import HowToPlay from '../components/HowToPlay'
 import PixelSparkle from '../components/PixelSparkle'
 import ReflectionQuestion from '../components/ReflectionQuestion'
@@ -173,9 +174,17 @@ function CalmMath() {
   const timerPercent = (state.timeLeft / QUESTION_SECONDS) * 100
 
   return (
-    <main className="tc-game-screen tc-bg-calm-math min-h-dvh px-4 pb-4 pt-1 text-[var(--tc-charcoal)] sm:px-6 sm:pt-2">
-      <div className="mx-auto w-full max-w-md lg:max-w-2xl">
-
+    <GameShell
+      title="Calm Math Sprint"
+      round={t('common.questionOf', {
+        current: Math.min(state.index + 1, TOTAL_QUESTIONS),
+        total: TOTAL_QUESTIONS,
+      })}
+      score={state.correct}
+      roundLabel={t('revArrow.trial')}
+      scoreLabel={t('revArrow.score')}
+      className="tc-bg-calm-math px-4 text-[var(--tc-charcoal)] sm:px-6"
+    >
         {state.phase === 'intro' && <Intro onStart={startGame} />}
 
         {state.phase === 'breathing' && (
@@ -197,23 +206,7 @@ function CalmMath() {
         )}
 
         {isPlaying && (
-          <section className="np-card tc-page-enter mt-4 p-4 sm:p-6">
-            <div className="flex items-end justify-between gap-4">
-              <div>
-                <p className="text-xl font-bold text-[var(--tc-plum)] sm:text-2xl">Calm Math Sprint</p>
-                <h1 className="mt-1 text-2xl font-semibold text-[var(--tc-charcoal)]">
-                  {t('common.questionOf', {
-                    current: state.index + 1,
-                    total: TOTAL_QUESTIONS,
-                  })}
-                </h1>
-              </div>
-              <div className="np-inset px-3.5 py-2 text-right">
-                <p className="text-xs text-[var(--tc-muted)]">{t('common.level')}</p>
-                <p className="text-xl font-semibold text-[var(--tc-plum)]">{state.level}</p>
-              </div>
-            </div>
-
+          <section className="np-card game-shell-content tc-page-enter p-4 sm:p-6">
             <div className="mt-4">
               <TimerCrystal
                 feedback={state.phase === 'feedback' ? state.feedback : null}
@@ -228,9 +221,10 @@ function CalmMath() {
                 />
               </div>
             </div>
-            <p className="mt-1.5 text-right text-sm text-[var(--tc-faint)]">
-              {t('calmMath.timeLeft', { seconds: state.timeLeft })}
-            </p>
+            <div className="mt-1.5 flex justify-between text-sm text-[var(--tc-faint)]">
+              <span>{t('common.level')} {state.level}</span>
+              <span>{t('calmMath.timeLeft', { seconds: state.timeLeft })}</span>
+            </div>
 
             <div
               role="status"
@@ -294,8 +288,7 @@ function CalmMath() {
             </p>
           </section>
         )}
-      </div>
-    </main>
+    </GameShell>
   )
 }
 

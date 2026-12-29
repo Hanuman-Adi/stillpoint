@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import BreathingPause from '../components/BreathingPause'
+import GameShell from '../components/GameShell'
 import HowToPlay from '../components/HowToPlay'
 import ReflectionQuestion from '../components/ReflectionQuestion'
 import { saveGameResult } from '../gameSessions'
@@ -471,10 +472,17 @@ function RedDisk() {
   const diskMeta = current ? DISK_COLOURS[current.colour] : null
   const diskShade = current ? DISK_SHADE[current.colour] : null
 
-  return (
-    <main className="tc-game-screen tc-bg-red-disk tc-game-fit-screen px-3 pb-1 pt-1 text-[#2F3033] sm:px-6">
-      <div className="tc-game-fit-content mx-auto w-full max-w-[900px]">
+  const liveStats = scoreRedDisk(outcomesRef.current)
 
+  return (
+    <GameShell
+      title={t('redDisk.title')}
+      round={t('common.roundOf', { current: Math.min(index + 1, TOTAL_TRIALS), total: TOTAL_TRIALS })}
+      score={`${liveStats.accuracy}%`}
+      roundLabel={t('revArrow.trial')}
+      scoreLabel={t('revArrow.score')}
+      className="tc-bg-red-disk px-3 text-[#2F3033] sm:px-6"
+    >
         {phase === 'intro' && (
           <HowToPlay
             area="focus"
@@ -488,8 +496,7 @@ function RedDisk() {
         )}
 
         {phase === 'countdown' && (
-          <section className="np-card tc-page-enter mt-3 flex min-h-[260px] flex-col items-center justify-center p-6 text-center">
-            <p className="text-sm font-semibold text-[#56585D]">{t('redDisk.title')}</p>
+          <section className="np-card game-shell-content tc-page-enter flex min-h-0 flex-col items-center justify-center p-6 text-center">
             <p className="mt-3 text-8xl font-extrabold text-[#5E725F]">{countdown > 0 ? countdown : '!'}</p>
           </section>
         )}
@@ -511,17 +518,9 @@ function RedDisk() {
         )}
 
         {(phase === 'show' || phase === 'gap') && (
-          <section className="np-card tc-page-enter tc-game-fit-panel mt-0 flex min-h-0 flex-1 flex-col justify-center p-3 sm:p-4">
+          <section className="np-card game-shell-content tc-page-enter flex min-h-0 flex-1 flex-col justify-center p-3 sm:p-4">
             <style>{ARENA_CSS}</style>
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <h1 className="text-lg font-bold text-[#5E725F] sm:text-xl">{t('redDisk.title')}</h1>
-              <div className="flex items-center gap-2">
-                {combo > 0 && <span className="np-badge !py-0.5 text-xs">🔥 {combo}</span>}
-                <span className="np-badge !py-0.5 text-xs">
-                  {t('common.roundOf', { current: index + 1, total: TOTAL_TRIALS })}
-                </span>
-              </div>
-            </div>
+            {combo > 0 && <p className="text-center text-xs font-bold text-[#5E725F]">🔥 {combo}</p>}
 
             {/* Balloons stay above the launcher so every target remains easy to tap. */}
             <div
@@ -684,7 +683,7 @@ function RedDisk() {
         )}
 
         {phase === 'finish' && finalStats && (
-          <section className="np-card tc-page-enter mt-4 p-5 text-center sm:p-6">
+          <section className="np-card game-shell-content tc-page-enter p-5 text-center sm:p-6">
             <p className="text-4xl" aria-hidden="true">🎯</p>
             <h2 className="mt-2 text-2xl font-bold">{t('redDisk.finishTitle')}</h2>
 
@@ -735,8 +734,7 @@ function RedDisk() {
             </div>
           </section>
         )}
-      </div>
-    </main>
+    </GameShell>
   )
 }
 

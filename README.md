@@ -32,7 +32,7 @@ Captured locally with `tools/screenshots.mjs` and a newly registered demo accoun
 
 | Tower Streams |
 |---|
-| <img src="docs/screenshots/tower-streams.png" alt="Tower Streams live match" width="320"> |
+| <img src="docs/screenshots/tower-streams.png" alt="Tower Streams live match" width="240"> |
 
 ## Features
 

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import BreathingPause from '../components/BreathingPause'
+import GameShell from '../components/GameShell'
 import ReflectionQuestion from '../components/ReflectionQuestion'
 import { TowerStreamsDemo } from '../components/GameDemos'
 import HowToPlay from '../components/HowToPlay'
@@ -115,19 +116,22 @@ function TowerStreams() {
   }
 
   return (
-    <main className="tc-game-screen tc-bg-tower-streams flex min-h-dvh flex-col px-4 pb-4 pt-1 text-[#2F3033] sm:px-5 sm:pt-2">
-      <div className="mx-auto flex w-full max-w-md flex-1 flex-col lg:max-w-5xl">
-
+    <GameShell
+      title="Tower Streams"
+      round={started ? 'Live' : '—'}
+      score="—"
+      roundLabel={t('revArrow.trial')}
+      scoreLabel={t('revArrow.score')}
+      className="tc-bg-tower-streams px-4 text-[#2F3033] sm:px-5"
+    >
         {started ? (
-          <div className="flex flex-1 flex-col">
-            <div className="np-card mt-3 min-h-[500px] flex-none">
+          <div className="game-shell-content">
               <iframe
                 ref={frameRef}
                 src="/tower/index.html?embed=1"
                 title={t('tower.iframeTitle')}
                 className="tower-streams-frame"
               />
-            </div>
             {startError && (
               <div role="alert" className="np-card mt-3 p-4 text-center text-sm text-[#8B2E2E]">
                 <p>{startError}</p>
@@ -155,9 +159,8 @@ function TowerStreams() {
             onClose={() => navigate('/home')}
           />
         )}
-      </div>
       {pauseOpen && <BreathingPause seconds={20} recovery onDone={resumeTower} />}
-    </main>
+    </GameShell>
   )
 }
 
