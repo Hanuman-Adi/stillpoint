@@ -4,6 +4,8 @@ import BreathingPause from '../components/BreathingPause'
 import GameShell from '../components/GameShell'
 import HowToPlay from '../components/HowToPlay'
 import ReflectionQuestion from '../components/ReflectionQuestion'
+import ProgressGraph from '../components/ProgressGraph'
+import ResultCard from '../components/ResultCard'
 import { saveGameResult } from '../gameSessions'
 import { playSound } from '../sounds'
 import { useLanguage } from '../LanguageContext'
@@ -211,6 +213,8 @@ function ReverseArrow() {
       correct: finalCorrect,
       bestCombo: bestComboRef.current,
       avgReactionMs,
+      durationSec,
+      bestLevel: accuracy >= 80 ? 3 : accuracy >= 55 ? 2 : 1,
     })
     setPhase('finish')
     setSaveState('saving')
@@ -536,50 +540,16 @@ function ReverseArrow() {
           )}
 
           {phase === 'finish' && resultStats && (
-            <div className="mt-5 text-center">
-              <p className="text-4xl" aria-hidden="true">↕️</p>
-              <h2 className="mt-2 text-2xl font-bold">{t('revArrow.finishTitle')}</h2>
-              <div className="mt-4 grid grid-cols-2 gap-3">
-                <div className="np-inset p-3">
-                  <p className="text-xs text-[#56585D]">{t('common.accuracy')}</p>
-                  <p className="text-xl font-bold text-[#5E725F]">{accuracy}%</p>
-                </div>
-                <div className="np-inset p-3">
-                  <p className="text-xs text-[#56585D]">{t('revArrow.correct')}</p>
-                  <p className="text-xl font-bold text-[#6F5B7E]">{resultStats.correct}/{TOTAL_TRIALS}</p>
-                </div>
-                <div className="np-inset p-3">
-                  <p className="text-xs text-[#56585D]">{t('revArrow.bestCombo')}</p>
-                  <p className="text-xl font-bold text-[#6F5B7E]">{resultStats.bestCombo}</p>
-                </div>
-                <div className="np-inset p-3">
-                  <p className="text-xs text-[#56585D]">{t('revArrow.avgReaction')}</p>
-                  <p className="text-xl font-bold text-[#6F5B7E]">{resultStats.avgReactionMs ? `${resultStats.avgReactionMs} ms` : '—'}</p>
-                </div>
-                <div className="np-inset col-span-2 p-3">
-                  <p className="text-xs text-[#56585D]">{t('common.pauses')}</p>
-                  <p className="text-xl font-bold text-[#2F3033]">{pauses}</p>
-                </div>
-              </div>
-              <p className="mt-3 text-xs text-[#56585D]">
-                {saveState === 'saving'
-                  ? t('common.savingResult')
-                  : saveState === 'saved'
-                    ? t('common.resultSaved')
-                    : saveState === 'error'
-                      ? t('common.couldNotSave')
-                      : ''}
-              </p>
-              <ReflectionQuestion sessionId={sessionId} />
-              <div className="mt-5 flex flex-wrap justify-center gap-3">
-                <button type="button" onClick={start} className="np-btn np-btn-primary px-5 py-2.5">
-                  {t('common.tryAgain')}
-                </button>
-                <button type="button" onClick={() => navigate('/home')} className="np-btn px-5 py-2.5">
-                  {t('common.backToHome')}
-                </button>
-              </div>
-            </div>
+            <ResultCard
+              gameId="reverse-arrow"
+              score={accuracy}
+              level={resultStats.bestLevel}
+              durationSec={resultStats.durationSec}
+              pauses={pauses}
+              sessionId={sessionId}
+              saveStatus={saveState}
+              onPlayAgain={start}
+            />
           )}
         </section>
     </GameShell>

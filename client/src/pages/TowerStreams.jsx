@@ -3,6 +3,8 @@ import { useNavigate } from 'react-router-dom'
 import BreathingPause from '../components/BreathingPause'
 import GameShell from '../components/GameShell'
 import ReflectionQuestion from '../components/ReflectionQuestion'
+import ProgressGraph from '../components/ProgressGraph'
+import ResultCard from '../components/ResultCard'
 import { TowerStreamsDemo } from '../components/GameDemos'
 import HowToPlay from '../components/HowToPlay'
 import { fetchGameSessions } from '../gameSessions'
@@ -51,6 +53,7 @@ function TowerStreams() {
   const [pauseOpen, setPauseOpen] = useState(false)
   const [reflectionSessionId, setReflectionSessionId] = useState(null)
   const [startError, setStartError] = useState('')
+  const [towerResult, setTowerResult] = useState(null)
   const frameRef = useRef(null)
   const initialStartRequestedRef = useRef(false)
   const startRequestPendingRef = useRef(false)
@@ -60,6 +63,7 @@ function TowerStreams() {
     if (!frame || startRequestPendingRef.current) return
 
     startRequestPendingRef.current = true
+    setTowerResult(null)
     setStartError('')
     try {
       const { sessions } = await fetchGameSessions('tower-streams')
@@ -93,6 +97,16 @@ function TowerStreams() {
         setReflectionSessionId(event.data.sessionId)
       }
       if (event.data?.type === 'stillpoint:tower-reflection-reset') setReflectionSessionId(null)
+      if (event.data?.type === 'stillpoint:tower-result') {
+        setTowerResult({
+          sessionId: event.data.sessionId,
+          accuracy: event.data.accuracy,
+          bestLevel: event.data.bestLevel,
+          durationSec: event.data.durationSec,
+          pauses: event.data.pauses,
+        })
+        setReflectionSessionId(event.data.sessionId)
+      }
     }
 
     window.addEventListener('message', handleMessage)
@@ -128,12 +142,28 @@ function TowerStreams() {
     >
         {started ? (
           <div className="game-shell-content">
+            {towerResult ? (
+              <ResultCard
+                gameId="tower-streams"
+                score={towerResult.accuracy}
+                level={towerResult.bestLevel}
+                durationSec={towerResult.durationSec}
+                pauses={towerResult.pauses}
+                sessionId={towerResult.sessionId}
+                saveStatus="saved"
+                onPlayAgain={() => {
+                  setTowerResult(null)
+                  window.requestAnimationFrame(() => void sendNextMatch())
+                }}
+              />
+            ) : (
               <iframe
                 ref={frameRef}
                 src="/tower/index.html?embed=1"
                 title={t('tower.iframeTitle')}
                 className="tower-streams-frame"
               />
+            )}
             {startError && (
               <div role="alert" className="np-card mt-3 p-4 text-center text-sm text-[#8B2E2E]">
                 <p>{startError}</p>
@@ -141,12 +171,6 @@ function TowerStreams() {
                   Retry
                 </button>
               </div>
-            )}
-            {reflectionSessionId && (
-              <ReflectionQuestion
-                key={reflectionSessionId}
-                sessionId={reflectionSessionId}
-              />
             )}
           </div>
         ) : (

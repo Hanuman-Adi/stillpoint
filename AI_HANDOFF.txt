@@ -1,0 +1,411 @@
+Stillpoint - AI Project Handoff
+Repository: Hanuman-Adi/stillpoint
+Local project path: D:\think-calm
+Branch: master
+
+PROJECT SUMMARY
+Stillpoint is an offline-first calm wellness web app built for a hackathon.
+It combines account registration, skill selection, before/after self-assessments,
+eight short games, breathing pauses, streak tracking, badges, favorites,
+reminders, and a progress dashboard. English and Marathi interface text are
+included. It uses only local services and assets and no external API.
+
+PROJECT NAME
+The React app and UI are named "Stillpoint".
+The project folder and server documentation may contain older names such as
+"Think Calm", but this is one project and "Stillpoint" is the current name.
+
+TECH STACK
+- Frontend: React 19, React Router 7, Vite 8, Tailwind CSS 4
+- Backend: Node.js, Express 5
+- Database: SQLite using Node built-in node:sqlite
+- Authentication: bcrypt password hashing, JWT access tokens
+- Fonts: Baloo 2, Mukta, Press Start 2P
+- Testing: standalone Node assertion scripts
+- Screenshot tooling: Playwright Core plus local Microsoft Edge
+
+WORKING WINDOWS ENVIRONMENT
+- Operating system: Windows
+- Repository root: D:\think-calm
+- Client root: D:\think-calm\client
+- Server root: D:\think-calm\server
+- Default client URL: http://localhost:5173
+- Default API URL: http://localhost:5000
+- Vite proxies /api requests to http://localhost:5000
+
+RUN THE APP
+From D:\think-calm:
+
+1. Create server/.env if it does not exist.
+   Required variable:
+   JWT_SECRET=your-local-long-random-secret
+
+2. Install and start the API:
+   cd D:\think-calm\server
+   npm install
+   npm run dev
+
+3. In a second terminal, install and start the client:
+   cd D:\think-calm\client
+   npm install
+   npm run dev
+
+4. Open:
+   http://localhost:5173
+
+Alternative API production-style command:
+cd D:\think-calm\server
+npm start
+
+RUN CHECKS
+cd D:\think-calm
+npm --prefix client run build
+node client/src/games/mirrorPathLogic.test.js
+node client/src/shareLogic.test.js
+
+DEPENDENCY AND BUILD NOTES
+- Node.js must support built-in node:sqlite.
+- Do not add an external backend or API for core features.
+- The app is intended to run fully offline on the local machine.
+- The client package uses npm. The server package uses npm.
+- No Docker setup is required.
+
+CLIENT ENTRY AND STRUCTURE
+- client/src/main.jsx: React entry point
+- client/src/App.jsx: BrowserRouter and all application routes
+- client/src/pages/: route-level screens
+- client/src/components/: shared UI components
+- client/src/games/: standalone game logic modules
+- client/public/tower/: Tower Streams standalone HTML game
+- client/src/translations.js: English and Marathi translations
+- client/src/skills.js: four skills and skill quiz logic
+- client/src/assessmentQuestions.js: shared before/after questions
+- client/src/gamesList.js: games associated with skill groups
+- client/src/api.js: fetch wrapper and local JWT storage
+- client/src/index.css: Tailwind theme and shared visual classes
+
+MAIN APPLICATION ROUTES
+- /: Front page
+- /register: Create an account
+- /login: Sign in
+- /home: Logged-in personal dashboard and today's session
+- /choose-skill: Select a skill or use the skill quiz
+- /before-test/:skill: Five-question starting assessment
+- /after-test: Five-question final assessment
+- /dashboard: Progress, before/after comparison, streaks, badges
+- /breathing: Guided breathing page
+- /research: Offline project/research information
+- /share: Local phrase-based support text helper
+- /games/red-disk: Focus game
+- /games/reverse-arrow: Focus game
+- /games/calm-math: Patience game
+- /games/steady-diya: Patience game
+- /games/pattern-recall: Memory game
+- /games/market-bag: Memory game
+- /games/colour-focus: Flexibility game
+- /games/tower-streams: Flexibility game
+
+ROUTE PROTECTION
+- Account routes use ProtectedRoute in client/src/App.jsx.
+- ProtectedRoute reads the JWT from localStorage.
+- Missing or expired authentication redirects to /login.
+- The login page can restore a protected destination when it exists.
+- Registration saves the JWT and opens /home.
+- The Home page redirects to /choose-skill if no before assessment exists.
+- Before assessment saves and then redirects to /home.
+- After assessment saves and then redirects to /dashboard.
+
+SKILLS
+- Focus
+- Patience
+- Memory
+- Flexibility
+
+SKILL GAME MAPPING
+- Focus: Red Disk, Reverse Arrow
+- Patience: Calm Math Sprint, Steady Diya
+- Memory: Pattern Recall (Mirror Path), Market Bag
+- Flexibility: Colour Focus, Tower Streams
+
+FEATURES
+1. Authentication
+   - User registration and login
+   - bcrypt password hashes
+   - JWT tokens stored in browser localStorage
+   - Change password
+   - Reset progress
+   - Log out
+
+2. Onboarding
+   - Choose from four skills
+   - Optional skill quiz
+   - Before-test with five shared rating questions
+   - Finish saves the before assessment and opens Home
+
+3. Home and daily flow
+   - Personal welcome
+   - Current skill
+   - Recommended daily game
+   - Mood check-in
+   - Guided daily session
+   - Breathing step
+   - Game step
+   - Reflection step
+   - Session summary
+   - Favorites
+   - Skill game categories
+
+4. Games
+   - Eight working game routes
+   - Shared result saving
+   - Accuracy, best level, duration, pauses, mood, and timestamps
+   - Shared breathing recovery behavior where applicable
+   - Exit confirmation modal
+   - English and Marathi text support
+
+5. Assessment
+   - Before test: stored once per user
+   - After test: stored once per user
+   - Five dimensions:
+     - Focus
+     - Calmness
+     - Patience
+     - Emotional awareness
+     - Confidence
+
+6. Dashboard
+   - Before versus after comparison
+   - Current streak
+   - Total points
+   - Games played
+   - Average accuracy
+   - Six or more achievement badges
+   - Per-game progress
+   - Recently played sessions
+   - Labelled demo data option that does not affect saved user data
+
+7. Other features
+   - Breathing pause and guided breathing
+   - Daily reminders
+   - Local Share helper
+   - Local confetti and answer sounds
+   - Responsive glass UI theme
+   - Front, login, and register animated offline animals
+
+SERVER FILES
+- server/index.js: Express app and API routes
+- server/db.js: SQLite connection and schema migration setup
+- server/gameSessions.js: game-session validation and database helpers
+- server/data.db: local SQLite database
+- server/.env: local JWT secret; never commit real secrets
+- server/package.json: server dependencies and scripts
+
+DATABASE TABLES
+users
+- id
+- name
+- username (unique)
+- password_hash
+
+assessments
+- id
+- user_id
+- type (before or after)
+- skill (Focus, Patience, Memory, Flexibility)
+- answers (JSON text)
+- created_at
+- unique pair: user_id + type
+
+game_sessions
+- id
+- user_id
+- game
+- accuracy
+- best_level
+- duration_sec
+- pauses
+- mood
+- created_at
+
+DATABASE MIGRATION IMPORTANT NOTE
+The assessment skill constraint includes Flexibility.
+server/db.js migrates an older assessments table into the Flexibility-capable
+schema while preserving existing rows.
+Do not remove this migration when changing database setup.
+
+SERVER API ROUTES
+Health
+- GET /api/health
+
+Authentication
+- POST /api/register
+- POST /api/login
+- GET /api/me
+- POST /api/change-password
+- POST /api/reset-progress
+
+Assessments
+- POST /api/assessments
+- GET /api/assessments?type=before
+- GET /api/assessments?type=after
+- GET /api/assessments
+
+Game sessions
+- GET /api/game-sessions
+- POST /api/game-sessions
+- PATCH /api/game-sessions/:id/mood
+
+IMPLEMENTED GAME DETAILS
+1. Red Disk
+   - Focus go/no-go game
+   - Levels and repeated rounds
+
+2. Reverse Arrow
+   - Focus Stroop-style reverse arrow game
+   - Timed trials
+
+3. Calm Math Sprint
+   - Patience and arithmetic
+   - Levels for addition/subtraction and more complex expressions
+   - Generated integer questions
+   - Breathing pause after consecutive errors
+
+4. Steady Diya
+   - Patience
+   - Winding lamp path
+   - Slow and careful pointer or keyboard movement
+   - Retry and new-path choices
+
+5. Pattern Recall / Mirror Path
+   - Memory
+   - View a pattern and repeat it
+   - Round logic includes a countdown and replay behavior
+
+6. Market Bag
+   - Memory
+   - Memorize items and select the correct combination
+   - English and Marathi text
+
+7. Colour Focus
+   - Flexibility
+   - Stroop-style match the ink color rather than the printed word
+   - Timed rounds
+   - Breathing pause after consecutive errors
+
+8. Tower Streams
+   - Flexibility
+   - Standalone HTML game embedded at /games/tower-streams
+   - Static files in client/public/tower/
+   - Easy, Medium, and Hard modes
+   - Saves a game-session result on win or loss when signed in
+
+GAME RESULT CONTRACT
+POST /api/game-sessions expects:
+- game: game ID
+- accuracy: number
+- bestLevel: integer
+- durationSec: number
+- pauses: integer
+- mood: optional string
+
+ASSESSMENT CONTRACT
+POST /api/assessments expects:
+- type: "before" or "after"
+- skill: Focus, Patience, Memory, or Flexibility
+- answers: object with exactly these keys:
+  focus
+  calmness
+  patience
+  emotionalAwareness
+  confidence
+
+Each answer rating must be an integer from 1 to 5.
+Each user has only one before record and one after record.
+Duplicate submission returns HTTP 409.
+The frontend handles 409 by opening the expected destination.
+
+SHARE FEATURE
+- Route /share
+- Uses local phrase matching and preset responses
+- Conversation stays in browser React state
+- It does not call any external API
+- It is not a clinical or counselling service
+- It is intended only as a lightweight local demo
+
+LOCALIZATION
+- English and Marathi are available through translations.js
+- Use t(key) and t(key, values) for interface text
+- Keep new UI strings in translations.js instead of hardcoding where possible
+- Skill and quiz logic is in skills.js
+
+UI CONVENTIONS
+- Existing visual style uses frosted glass cards and soft pastel colors.
+- Shared Tailwind classes include np-card and tc-page-enter.
+- Use existing page components and patterns instead of rewriting working files.
+- Keep changes small and focused.
+- Follow existing route and API patterns.
+- Preserve offline behavior.
+
+GIT CURRENT STATE
+The Flexibility assessment fix was pushed as commit ff42a88.
+Commit message: "Fix Flexibility assessment completion"
+Pushed branch: master
+Remote: origin/master
+Repository: Hanuman-Adi/stillpoint
+
+RECENT FIX
+Before this fix, the UI allowed Flexibility, but the SQLite assessments table
+constraint only allowed Focus, Patience, and Memory.
+server/db.js now adds Flexibility to the schema and safely migrates existing
+SQLite databases while preserving old assessment rows.
+
+VERIFICATION COMPLETED
+- End-to-end browser test completed:
+  register
+  choose Flexibility
+  complete before test
+  open Home
+  complete after test
+  open Dashboard
+  log out or log in and return to Home
+- No role-alert errors were observed in the tested flow.
+- Temporary test account and test data were removed.
+- Client npm build passed.
+- Standalone migration test preserved old rows and accepted Flexibility.
+- Standalone logic tests in mirrorPathLogic and shareLogic were used previously.
+
+KNOWN LIMITATIONS
+- Share is a fixed phrase matcher, not a counsellor or clinical system.
+- The app does not prove any medical or brain-training outcome.
+- The database is local and not suitable for multi-device remote storage.
+- The app requires the local API for account-backed features.
+- Screenshot capture needs Playwright Core and a local Microsoft Edge executable.
+- Demo user accounts used by screenshot tools may remain in local data.db
+  unless the database is reset or cleaned intentionally.
+
+RECOMMENDED CHANGE RULES FOR FUTURE AI
+- Read AGENTS.md before editing.
+- Make one small task at a time.
+- Keep code simple.
+- Do not rewrite working files unnecessarily.
+- Use existing React components and server routes.
+- Update English and Marathi translations when adding visible text.
+- Add Flexibility to every skill list and skill constraint that is relevant.
+- Preserve data during SQLite migrations.
+- Run the smallest relevant test and the client build.
+- Do not add external API calls or third-party services.
+- Do not commit secrets or server/.env.
+- Verify complete user flows after authentication or assessment changes.
+
+FILES THAT SHOULD NOT BE DELETED
+- server/data.db
+- server/.env
+- client/public/tower/index.html
+- client/src/assessmentQuestions.js
+- client/src/skills.js
+- client/src/translations.js
+
+USER-FACING PROJECT PURPOSE
+Stillpoint helps users take short calming breaks, practice small focused
+skills, track progress, and reflect on how they feel.
+It is not a medical service and should not make clinical outcome claims.

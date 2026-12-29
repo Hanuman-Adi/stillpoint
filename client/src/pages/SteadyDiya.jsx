@@ -4,6 +4,8 @@ import BreathingPause from '../components/BreathingPause'
 import GameShell from '../components/GameShell'
 import HowToPlay from '../components/HowToPlay'
 import ReflectionQuestion from '../components/ReflectionQuestion'
+import ProgressGraph from '../components/ProgressGraph'
+import ResultCard from '../components/ResultCard'
 import { saveGameResult } from '../gameSessions'
 import { isSoundMuted, onSoundMuteChange, playSound } from '../sounds'
 import { useLanguage } from '../LanguageContext'
@@ -125,6 +127,7 @@ function SteadyDiya() {
   const [pauses, setPauses] = useState(0)
   const [saveState, setSaveState] = useState('idle')
   const [sessionId, setSessionId] = useState(null)
+  const [resultDuration, setResultDuration] = useState(1)
   const [muted, setMuted] = useState(() => isSoundMuted())
   const [smokeKey, setSmokeKey] = useState(0)
 
@@ -389,15 +392,17 @@ function SteadyDiya() {
     if (savedAttemptRef.current) return
     savedAttemptRef.current = true
     setSaveState('saving')
+    const durationSec = Math.max(
+      1,
+      Math.round((Date.now() - (startTimeRef.current || Date.now())) / 1000),
+    )
+    setResultDuration(durationSec)
     try {
       const saved = await saveGameResult({
         game: 'steady-diya',
         accuracy,
         bestLevel,
-        durationSec: Math.max(
-          1,
-          Math.round((Date.now() - (startTimeRef.current || Date.now())) / 1000),
-        ),
+        durationSec,
         pauses: attemptPauses,
       })
       setSessionId(saved?.session?.id ?? null)
@@ -868,6 +873,7 @@ function SteadyDiya() {
                           ? t('common.couldNotSave')
                           : ''}
                   </p>
+                  <ProgressGraph gameId="steady-diya" refreshKey={sessionId} />
                   <ReflectionQuestion sessionId={sessionId} />
                   <div className="mt-3 flex flex-wrap justify-center gap-2">
                     <button
@@ -891,52 +897,16 @@ function SteadyDiya() {
               )}
 
               {phase === 'finish' && (
-                <div className="mt-3 rounded-2xl border border-[#D8C49C] bg-[#FFF9ED] p-3 text-center sm:p-4">
-                  <p className="text-3xl" aria-hidden="true">🪔</p>
-                  <h2 className="mt-1 text-xl font-bold">{t('diya.finishTitle')}</h2>
-                  <p className="mt-0.5 text-xs text-[#56585D]">{t('diya.finishHint')}</p>
-                  <div className="mt-3 grid grid-cols-3 gap-2">
-                    <div className="np-inset p-2">
-                      <p className="text-[11px] text-[#56585D]">{t('common.accuracy')}</p>
-                      <p className="text-lg font-bold text-[#6F5B7E]">{finalAccuracy}%</p>
-                    </div>
-                    <div className="np-inset p-2">
-                      <p className="text-[11px] text-[#56585D]">{t('common.bestLevel')}</p>
-                      <p className="text-lg font-bold text-[#5E725F]">{levels.length}</p>
-                    </div>
-                    <div className="np-inset p-2">
-                      <p className="text-[11px] text-[#56585D]">{t('common.pauses')}</p>
-                      <p className="text-lg font-bold text-[#2F3033]">{pauses}</p>
-                    </div>
-                  </div>
-                  <p className="mt-2 text-xs text-[#56585D]">
-                    {saveState === 'saving'
-                      ? t('common.savingResult')
-                      : saveState === 'saved'
-                        ? t('common.resultSaved')
-                        : saveState === 'error'
-                          ? t('common.couldNotSave')
-                          : ''}
-                  </p>
-                  <ReflectionQuestion sessionId={sessionId} />
-                  <div className="mt-3 flex flex-wrap justify-center gap-2">
-                    <button
-                      type="button"
-                      disabled={saveState === 'saving'}
-                      onClick={() => restartAttempt(false)}
-                      className="np-btn np-btn-primary px-5 py-2 disabled:opacity-60"
-                    >
-                      {t('common.tryAgain')}
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => navigate('/home')}
-                      className="np-btn px-5 py-2"
-                    >
-                      {t('common.backToHome')}
-                    </button>
-                  </div>
-                </div>
+                <ResultCard
+                  gameId="steady-diya"
+                  score={finalAccuracy}
+                  level={levels.length}
+                  durationSec={resultDuration}
+                  pauses={pauses}
+                  sessionId={sessionId}
+                  saveStatus={saveState}
+                  onPlayAgain={() => restartAttempt(false)}
+                />
               )}
             </>
           )}

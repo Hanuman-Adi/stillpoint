@@ -1361,6 +1361,14 @@ function reportSession(win) {
       if (G !== gNow || !data || !data.session || !data.session.id) return;
       lastSavedSessionId = data.session.id;
       if (window.parent !== window) {
+        window.parent.postMessage({
+          type: 'stillpoint:tower-result',
+          sessionId: String(lastSavedSessionId),
+          accuracy: win ? 100 : 0,
+          bestLevel: G.stats.caps,
+          durationSec: Math.round(G.time),
+          pauses: G.stats.pauses
+        }, location.origin);
         window.parent.postMessage(
           { type: 'stillpoint:tower-reflection', sessionId: String(lastSavedSessionId) },
           location.origin,

@@ -4,6 +4,8 @@ import BreathingPause from '../components/BreathingPause'
 import GameShell from '../components/GameShell'
 import HowToPlay from '../components/HowToPlay'
 import ReflectionQuestion from '../components/ReflectionQuestion'
+import ProgressGraph from '../components/ProgressGraph'
+import ResultCard from '../components/ResultCard'
 import { saveGameResult } from '../gameSessions'
 import { isSoundMuted, onSoundMuteChange, playSound } from '../sounds'
 import {
@@ -241,6 +243,7 @@ function RedDisk() {
   const [saveState, setSaveState] = useState('idle')
   const [sessionId, setSessionId] = useState(null)
   const [finalStats, setFinalStats] = useState(null)
+  const [resultDuration, setResultDuration] = useState(1)
 
   const current = trials[index]
 
@@ -276,6 +279,7 @@ function RedDisk() {
     savedRef.current = true
     setSaveState('saving')
     const durationSec = Math.max(1, Math.round((Date.now() - startTimeRef.current) / 1000))
+    setResultDuration(durationSec)
     try {
       const res = await saveGameResult({
         game: GAME_ID,
@@ -687,56 +691,17 @@ function RedDisk() {
         )}
 
         {phase === 'finish' && finalStats && (
-          <section className="np-card game-shell-content tc-page-enter p-5 text-center sm:p-6">
-            <p className="text-4xl" aria-hidden="true">🎯</p>
-            <h2 className="mt-2 text-2xl font-bold">{t('redDisk.finishTitle')}</h2>
-
-            <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3">
-              <div className="np-inset p-3">
-                <p className="text-xs text-[#56585D]">{t('common.accuracy')}</p>
-                <p className="text-xl font-bold text-[#5E725F]">{finalStats.accuracy}%</p>
-              </div>
-              <div className="np-inset p-3">
-                <p className="text-xs text-[#56585D]">{t('redDisk.hits')}</p>
-                <p className="text-xl font-bold text-[#1F8A64]">{finalStats.hits}</p>
-              </div>
-              <div className="np-inset p-3">
-                <p className="text-xs text-[#56585D]">{t('redDisk.miss')}</p>
-                <p className="text-xl font-bold text-[#B54B4B]">{finalStats.misses}</p>
-              </div>
-              <div className="np-inset p-3">
-                <p className="text-xs text-[#56585D]">{t('redDisk.falseFire')}</p>
-                <p className="text-xl font-bold text-[#B54B4B]">{finalStats.falseTaps}</p>
-              </div>
-              <div className="np-inset col-span-2 p-3 sm:col-span-2">
-                <p className="text-xs text-[#56585D]">{t('redDisk.avgReaction')}</p>
-                <p className="text-xl font-bold text-[#6F5B7E]">
-                  {finalStats.avgReactionMs > 0 ? `${finalStats.avgReactionMs} ms` : '—'}
-                </p>
-              </div>
-            </div>
-
-            <p className="mt-3 text-xs text-[#56585D]">
-              {saveState === 'saving'
-                ? t('common.savingResult')
-                : saveState === 'saved'
-                  ? t('common.resultSaved')
-                  : saveState === 'error'
-                    ? t('common.couldNotSave')
-                    : ''}
-            </p>
-
-            <ReflectionQuestion sessionId={sessionId} />
-
-            <div className="mt-5 flex flex-wrap justify-center gap-3">
-              <button type="button" onClick={startGame} className="np-btn np-btn-primary px-5 py-2.5">
-                {t('common.tryAgain')}
-              </button>
-              <button type="button" onClick={() => navigate('/home')} className="np-btn px-5 py-2.5">
-                {t('common.backToHome')}
-              </button>
-            </div>
-          </section>
+          <ResultCard
+            gameId="red-disk"
+            score={finalStats.accuracy}
+            level={finalStats.bestLevel}
+            durationSec={resultDuration}
+            pauses={pauses}
+            sessionId={sessionId}
+            saveStatus={saveState}
+            onRetry={() => saveOnce(finalStats, pauses)}
+            onPlayAgain={startGame}
+          />
         )}
     </GameShell>
   )

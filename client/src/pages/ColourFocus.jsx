@@ -7,6 +7,8 @@ import GameShell from '../components/GameShell'
 import HowToPlay from '../components/HowToPlay'
 import PixelSparkle from '../components/PixelSparkle'
 import ReflectionQuestion from '../components/ReflectionQuestion'
+import ProgressGraph from '../components/ProgressGraph'
+import ResultCard from '../components/ResultCard'
 import TimerCrystal from '../components/TimerCrystal'
 import { saveGameResult } from '../gameSessions'
 import { playSound } from '../sounds'
@@ -135,66 +137,19 @@ function getKindMessage(accuracy, t) {
   return t('colour.kind.low')
 }
 
-function ResultScreen({ state, saveStatus, onRetry, sessionId }) {
-  const { t } = useLanguage()
-
+function ResultScreen({ state, saveStatus, onRetry, sessionId, onPlayAgain }) {
   return (
-    <section className="np-card mt-4 p-5 text-center sm:p-6">
-      <p className="flex items-center justify-center gap-2 text-sm font-semibold text-[var(--tc-plum)]"><PixelSparkle className="h-5 w-5" /> {t('game.complete.colour-focus')}</p>
-      <h1 className="mt-2 text-3xl font-semibold text-[var(--tc-charcoal)]">{t('game.result.title')}</h1>
-      <p className="mt-3 text-base leading-7 text-[var(--tc-muted)]">{getKindMessage(state.accuracy, t)}</p>
-
-      <div className="mt-6 grid grid-cols-2 gap-3">
-        <div className="rounded-xl border border-[var(--tc-border)] bg-[var(--tc-white)] p-4">
-          <p className="text-xs font-medium text-[var(--tc-muted)]">{t('common.accuracy')}</p>
-          <p className="mt-1 text-3xl font-semibold text-[var(--tc-plum)]">{state.accuracy}%</p>
-        </div>
-        <div className="rounded-xl border border-[var(--tc-border)] bg-[var(--tc-white)] p-4">
-          <p className="text-xs font-medium text-[var(--tc-muted)]">{t('common.bestLevel')}</p>
-          <p className="mt-1 text-3xl font-semibold text-[var(--tc-plum)]">{state.bestLevel}</p>
-        </div>
-        <div className="rounded-xl border border-[var(--tc-border)] bg-[var(--tc-white)] p-4">
-          <p className="text-xs font-medium text-[var(--tc-muted)]">{t('common.time')}</p>
-          <p className="mt-1 text-3xl font-semibold text-[var(--tc-plum)]">{state.durationSec}s</p>
-        </div>
-        <div className="rounded-xl border border-[var(--tc-border)] bg-[var(--tc-white)] p-4">
-          <p className="text-xs font-medium text-[var(--tc-muted)]">{t('common.pauses')}</p>
-          <p className="mt-1 text-3xl font-semibold text-[var(--tc-plum)]">{state.pauses}</p>
-        </div>
-      </div>
-
-      <div className="mt-4 min-h-6" aria-live="polite">
-        {saveStatus === 'saving' && (
-          <p className="text-sm text-[var(--tc-muted)]">{t('common.savingResult')}</p>
-        )}
-        {saveStatus === 'saved' && (
-          <p className="text-sm text-[var(--tc-plum)]">{t('common.resultSaved')}</p>
-        )}
-        {saveStatus === 'error' && (
-          <div className="space-y-2">
-            <p role="alert" className="text-sm text-[#8B2E2E]">
-              {t('common.couldNotSave')}
-            </p>
-            <button
-              type="button"
-              onClick={onRetry}
-              className="rounded-lg border border-[var(--tc-border)] bg-[var(--tc-cream)] px-4 py-2 text-sm font-medium text-[var(--tc-charcoal)] transition hover:border-[var(--tc-plum)] hover:bg-[var(--tc-lavender)]"
-            >
-              {t('common.tryAgain')}
-            </button>
-          </div>
-        )}
-      </div>
-
-      <ReflectionQuestion sessionId={sessionId} />
-
-      <Link
-        to="/home"
-        className="mt-6 block w-full rounded-xl bg-[var(--tc-plum)] px-4 py-4 text-center text-lg font-semibold text-white transition hover:bg-[var(--tc-plum-deep)]"
-      >
-        {t('common.backToHome')}
-      </Link>
-    </section>
+    <ResultCard
+      gameId="colour-focus"
+      score={state.accuracy}
+      level={state.bestLevel}
+      durationSec={state.durationSec}
+      pauses={state.pauses}
+      sessionId={sessionId}
+      saveStatus={saveStatus}
+      onRetry={onRetry}
+      onPlayAgain={onPlayAgain}
+    />
   )
 }
 
@@ -319,6 +274,7 @@ function ColourFocus() {
             saveStatus={saveStatus}
             onRetry={saveResult}
             sessionId={sessionId}
+            onPlayAgain={startGame}
           />
         )}
 

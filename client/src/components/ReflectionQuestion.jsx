@@ -3,7 +3,7 @@ import MoodDisplay from './MoodDisplay'
 import { saveGameMood } from '../gameSessions'
 import { useLanguage } from '../LanguageContext'
 
-function ReflectionQuestion({ sessionId, onSaved }) {
+function ReflectionQuestion({ sessionId, onSaved, compact = false }) {
   const { t } = useLanguage()
   const [mood, setMood] = useState(null)
   const [status, setStatus] = useState('idle')
@@ -26,19 +26,23 @@ function ReflectionQuestion({ sessionId, onSaved }) {
   }
 
   return (
-    <div className="mt-4 rounded-xl border border-[var(--tc-border)] bg-[var(--tc-white)] p-4 text-left">
-      <p className="text-sm font-semibold text-[var(--tc-charcoal)]">{t('reflection.question')}</p>
-      <p className="mt-0.5 text-xs text-[var(--tc-muted)]">{t('reflection.optional')}</p>
+    <div className={compact
+      ? 'rounded-xl border border-[var(--tc-border)] bg-[var(--tc-white)] px-2 py-1.5 text-left'
+      : 'mt-4 rounded-xl border border-[var(--tc-border)] bg-[var(--tc-white)] p-4 text-left'}>
+      <p className={compact ? 'text-xs font-semibold text-[var(--tc-charcoal)]' : 'text-sm font-semibold text-[var(--tc-charcoal)]'}>
+        {t('reflection.question')}
+      </p>
+      {!compact && <p className="mt-0.5 text-xs text-[var(--tc-muted)]">{t('reflection.optional')}</p>}
 
       <MoodDisplay
         variant="picker"
         value={mood}
         onSelect={chooseMood}
         disabled={!sessionId || status === 'saving'}
-        className="mt-3"
+        className={compact ? 'mt-1' : 'mt-3'}
       />
 
-      <div className="mt-2 min-h-4 text-xs" aria-live="polite">
+      <div className={compact ? 'mt-1 min-h-0 text-xs' : 'mt-2 min-h-4 text-xs'} aria-live="polite">
         {!sessionId && <p className="text-[var(--tc-faint)]">{t('reflection.unavailable')}</p>}
         {sessionId && status === 'saved' && (
           <p className="text-[var(--tc-plum)]">{t('reflection.saved')}</p>

@@ -36,7 +36,7 @@ function MoodDisplay({ variant = 'label', mood, value, onSelect, disabled = fals
   }
 
   return (
-    <div className={`grid grid-cols-1 gap-2 sm:grid-cols-3 ${className}`}>
+    <div className={`grid grid-cols-3 gap-1.5 ${className}`}>
       {MOOD_OPTIONS.map((option) => {
         const active = value === option.value
         const style = MOOD_STYLES[option.tone]

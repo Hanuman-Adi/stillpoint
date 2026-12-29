@@ -3,6 +3,8 @@ import { useNavigate } from 'react-router-dom'
 import { api, clearToken, getToken } from '../api'
 import MoodDisplay from '../components/MoodDisplay'
 import PixelBadge from '../components/PixelBadge'
+import ProgressGraph from '../components/ProgressGraph'
+import BeforeAfterBars from '../components/BeforeAfterBars'
 import {
   POINTS_PER_GAME,
   badges,
@@ -13,7 +15,7 @@ import {
   summary,
   totalPoints,
 } from '../dashboardLogic'
-import { filterCurrentSessions } from '../gamesList'
+import { GAMES, filterCurrentSessions } from '../gamesList'
 import { useLanguage } from '../LanguageContext'
 import { sampleData } from '../sampleData'
 
@@ -47,6 +49,7 @@ function Dashboard() {
   const [error, setError] = useState('')
   const [demo, setDemo] = useState(false)
   const [openGames, setOpenGames] = useState({})
+  const [selectedGame, setSelectedGame] = useState(GAMES[0].id)
 
   useEffect(() => {
     let cancelled = false
@@ -236,27 +239,43 @@ function Dashboard() {
 
                 {/* Detailed comparable ratings when After Test exists */}
                 {activeAfter && (
-                  <div className="mt-4 grid grid-cols-1 gap-2 border-t border-[#E4D9FC]/60 pt-4 sm:grid-cols-2 lg:grid-cols-5">
-                    {Object.entries(QUESTION_LABELS).map(([key, labelKey]) => {
-                      const beforeVal = activeBefore?.answers?.[key]
-                      const afterVal = activeAfter?.answers?.[key]
-                      const delta = beforeVal ? afterVal - beforeVal : 0
-                      return (
-                        <div key={key} className="rounded-xl bg-[#F8F5FC] px-3 py-2 text-center">
-                          <p className="text-[11px] font-semibold text-[#746F80]">{t(labelKey)}</p>
-                          <p className="mt-0.5 text-sm font-bold text-[#30283D]">
-                            {beforeVal ?? '–'} → {afterVal}
-                          </p>
-                          {delta !== 0 && (
-                            <p className={`text-xs font-bold ${delta > 0 ? 'text-[#3F7A52]' : 'text-[#B77D5F]'}`}>
-                              {delta > 0 ? `+${delta}` : delta}
-                            </p>
-                          )}
-                        </div>
-                      )
-                    })}
+                  <div className="mt-4 overflow-x-auto border-t border-[#E4D9FC]/60 pt-4">
+                    <BeforeAfterBars before={activeBefore} after={activeAfter} />
                   </div>
                 )}
+                {!activeAfter && activeBefore && (
+                  <div className="mt-4 overflow-x-auto border-t border-[#E4D9FC]/60 pt-4">
+                    <BeforeAfterBars before={activeBefore} after={null} />
+                  </div>
+                )}
+              </section>
+
+              <section
+                aria-label={t('progress.dashboardTitle')}
+                className="rounded-[24px] border border-[#E4D9FC]/70 bg-[#FFFDF9] p-5"
+                style={{ boxShadow: '0 8px 30px rgba(58, 35, 130, 0.05)' }}
+              >
+                <div className="flex flex-wrap items-end justify-between gap-3">
+                  <div>
+                    <h2 className="text-lg font-bold text-[#30283D]">{t('progress.dashboardTitle')}</h2>
+                    <p className="mt-0.5 text-xs text-[#746F80]">{t('progress.dashboardHint')}</p>
+                  </div>
+                  <label className="text-xs font-bold text-[#746F80]">
+                    <span className="sr-only">{t('progress.dashboardTitle')}</span>
+                    <select
+                      value={selectedGame}
+                      onChange={(event) => setSelectedGame(event.target.value)}
+                      className="mt-1 min-h-[40px] rounded-xl border border-[#E4D9FC] bg-[#FFFDF9] px-3 py-2 text-sm font-bold text-[#30283D]"
+                    >
+                      {GAMES.map((game) => (
+                        <option key={game.id} value={game.id}>{t(game.label)}</option>
+                      ))}
+                    </select>
+                  </label>
+                </div>
+                <div className={`mt-3 tc-bg-${selectedGame}`}>
+                  <ProgressGraph gameId={selectedGame} sessions={activeSessions} />
+                </div>
               </section>
 
               {/* 2. Summary Statistics — Four Compact Cards in One Row */}
