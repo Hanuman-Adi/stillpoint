@@ -228,17 +228,15 @@ async function startGame(page, item) {
     await shelfItem.click()
   } else if (item.name === 'tower-streams') {
     const frame = page.frameLocator('iframe[title="Tower Streams"]')
-    await frame.locator('#mPlay').waitFor({ state: 'visible', timeout: 15000 })
-    await frame.locator('#mPlay').click()
-    const begin = frame.locator('#bStart')
-    if (await begin.waitFor({ state: 'visible', timeout: 10000 }).then(() => true).catch(() => false)) {
-      await begin.click()
-    }
     await frame.locator('#hud').waitFor({ state: 'visible', timeout: 15000 })
     await frame.locator('#cv').waitFor({ state: 'visible' })
+    if (await frame.locator('.panel.show').count()) {
+      throw new Error('Tower Streams is still showing a menu or dialog.')
+    }
     const towerFrame = page.frames().find((candidate) => candidate.url().includes('/tower/index.html'))
     if (!towerFrame) throw new Error('Tower Streams frame was not found.')
     const move = await towerFrame.evaluate(() => {
+      if (!G || !running || G.over) return null
       const source = G.towers.find((tower) => tower.owner === 1)
       const target = G.towers.find((tower) => tower.owner === 0)
         || G.towers.find((tower) => tower.owner !== 1)
@@ -281,7 +279,8 @@ async function stopStartedServices() {
 async function main() {
   let browser
   try {
-    await clearOldScreenshots()
+    const towerOnly = process.argv.includes('--tower-only')
+    if (!towerOnly) await clearOldScreenshots()
     await ensureServices()
     const edgePath = await findEdge()
     browser = await chromium.launch({
@@ -297,20 +296,26 @@ async function main() {
     })
     const page = await context.newPage()
 
-    await captureStatic(page, 'front', '/')
-    await registerDemoUser(page)
-    for (const item of staticPages) {
-      try {
-        await captureStatic(page, item.name, item.route)
-      } catch (error) {
-        skippedPages.push(`${item.name} (capture failed: ${error.message})`)
+    if (towerOnly) {
+      await registerDemoUser(page)
+      const towerPage = gamePages.find((item) => item.name === 'tower-streams')
+      await startGame(page, towerPage)
+    } else {
+      await captureStatic(page, 'front', '/')
+      await registerDemoUser(page)
+      for (const item of staticPages) {
+        try {
+          await captureStatic(page, item.name, item.route)
+        } catch (error) {
+          skippedPages.push(`${item.name} (capture failed: ${error.message})`)
+        }
       }
-    }
-    for (const item of gamePages) {
-      try {
-        await startGame(page, item)
-      } catch (error) {
-        skippedPages.push(`${item.name} (could not reach an active board: ${error.message})`)
+      for (const item of gamePages) {
+        try {
+          await startGame(page, item)
+        } catch (error) {
+          skippedPages.push(`${item.name} (could not reach an active board: ${error.message})`)
+        }
       }
     }
 
