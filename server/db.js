@@ -16,7 +16,7 @@ db.exec(`
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     user_id INTEGER NOT NULL,
     type TEXT NOT NULL CHECK (type IN ('before', 'after')),
-    skill TEXT NOT NULL CHECK (skill IN ('Focus', 'Patience', 'Memory')),
+    skill TEXT NOT NULL CHECK (skill IN ('Focus', 'Patience', 'Memory', 'Flexibility')),
     answers TEXT NOT NULL,
     created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
     UNIQUE (user_id, type),
@@ -36,6 +36,30 @@ db.exec(`
     FOREIGN KEY (user_id) REFERENCES users(id)
   );
 `)
+
+const assessmentTable = db
+  .prepare("SELECT sql FROM sqlite_master WHERE type = 'table' AND name = 'assessments'")
+  .get()
+if (!assessmentTable.sql.includes("'Flexibility'")) {
+  db.exec(`
+    BEGIN;
+    ALTER TABLE assessments RENAME TO assessments_old;
+    CREATE TABLE assessments (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      user_id INTEGER NOT NULL,
+      type TEXT NOT NULL CHECK (type IN ('before', 'after')),
+      skill TEXT NOT NULL CHECK (skill IN ('Focus', 'Patience', 'Memory', 'Flexibility')),
+      answers TEXT NOT NULL,
+      created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+      UNIQUE (user_id, type),
+      FOREIGN KEY (user_id) REFERENCES users(id)
+    );
+    INSERT INTO assessments (id, user_id, type, skill, answers, created_at)
+    SELECT id, user_id, type, skill, answers, created_at FROM assessments_old;
+    DROP TABLE assessments_old;
+    COMMIT;
+  `)
+}
 
 // Keep existing databases and data: add the optional reflection column if missing.
 const sessionColumns = db.prepare('PRAGMA table_info(game_sessions)').all()
