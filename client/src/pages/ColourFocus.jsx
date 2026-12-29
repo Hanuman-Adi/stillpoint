@@ -1,7 +1,6 @@
 import { useEffect, useReducer, useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { clearToken } from '../api'
-import AppHeader from '../components/AppHeader'
 import BreathingPause from '../components/BreathingPause'
 import { ColourFocusDemo } from '../components/GameDemos'
 import HowToPlay from '../components/HowToPlay'
@@ -299,7 +298,6 @@ function ColourFocus() {
             : 'mx-auto w-full max-w-md lg:max-w-2xl'
         }
       >
-        <AppHeader researchId="colour-focus" onInfoOpenChange={setInfoOpen} />
 
         {state.phase === 'intro' && <Intro onStart={startGame} />}
 

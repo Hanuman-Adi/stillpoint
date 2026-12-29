@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import AppHeader from '../components/AppHeader'
 import BreathingPause from '../components/BreathingPause'
 import HowToPlay from '../components/HowToPlay'
 import ReflectionQuestion from '../components/ReflectionQuestion'
@@ -535,7 +534,6 @@ function RedDisk() {
   return (
     <main className="tc-game-screen tc-bg-red-disk tc-game-fit-screen px-3 pb-1 pt-1 text-[#2F3033] sm:px-6">
       <div className="tc-game-fit-content mx-auto w-full max-w-[900px]">
-        <AppHeader onInfoOpenChange={setInfoOpen} />
 
         {phase === 'intro' && (
           <HowToPlay

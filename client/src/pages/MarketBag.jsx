@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import AppHeader from '../components/AppHeader'
 import BreathingPause from '../components/BreathingPause'
 import HowToPlay from '../components/HowToPlay'
 import ReflectionQuestion from '../components/ReflectionQuestion'
@@ -139,7 +138,6 @@ function MarketBag() {
   return (
     <main className="tc-game-screen tc-bg-market-bag min-h-dvh px-4 pb-4 pt-1 text-[#2F3033] sm:px-6 sm:pt-2">
       <div className="mx-auto w-full max-w-2xl">
-        <AppHeader />
 
         <section className="np-card tc-page-enter mt-4 p-5 sm:p-6">
           <div className="flex flex-wrap items-center justify-between gap-2">

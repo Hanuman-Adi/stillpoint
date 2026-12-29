@@ -1,7 +1,6 @@
 import { useEffect, useReducer, useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { clearToken } from '../api'
-import AppHeader from '../components/AppHeader'
 import BreathingPause from '../components/BreathingPause'
 import { CalmMathDemo } from '../components/GameDemos'
 import HowToPlay from '../components/HowToPlay'
@@ -169,7 +168,6 @@ function CalmMath() {
   return (
     <main className="tc-game-screen tc-bg-calm-math min-h-dvh px-4 pb-4 pt-1 text-[var(--tc-charcoal)] sm:px-6 sm:pt-2">
       <div className="mx-auto w-full max-w-md lg:max-w-2xl">
-        <AppHeader researchId="calm-math" onInfoOpenChange={setInfoOpen} />
 
         {state.phase === 'intro' && <Intro onStart={startGame} />}
 

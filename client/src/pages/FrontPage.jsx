@@ -1,6 +1,5 @@
 import { Link } from 'react-router-dom'
 import { getToken } from '../api'
-import AppHeader from '../components/AppHeader'
 import Logo from '../components/Logo'
 import { useLanguage } from '../LanguageContext'
 
@@ -67,7 +66,6 @@ function FrontPage() {
   return (
     <main className="min-h-dvh px-4 pb-12 pt-2 text-[#2F3033] sm:px-8">
       <div className="mx-auto w-full max-w-5xl">
-        <AppHeader />
 
         <section className="tc-page-enter mt-6 grid grid-cols-1 items-center gap-8 py-4 sm:mt-8 lg:grid-cols-2 lg:gap-12 lg:py-10">
           <div className="text-center lg:text-left">
@@ -153,6 +151,35 @@ function FrontPage() {
               </article>
             ))}
           </div>
+          <article className="np-card mt-5 flex flex-col gap-4 bg-white/90 p-5 backdrop-blur-sm sm:flex-row sm:items-center sm:justify-between sm:p-6">
+            <div className="min-w-0">
+              <h2 className="text-xl font-bold text-[#3A2382]">
+                {t('front.card.share.title')}
+              </h2>
+              <p className="mt-1 max-w-2xl text-sm leading-6 text-[#56585D]">
+                {t('front.card.share.description')}
+              </p>
+              <p className="mt-2 text-xs leading-5 text-[#6F5B7E]">
+                {t('front.card.share.helpNow')}
+              </p>
+            </div>
+            <div className="flex shrink-0 flex-wrap gap-2 sm:justify-end">
+              <Link
+                to="/share"
+                className="np-btn np-btn-primary px-4 py-2.5 text-sm"
+              >
+                {loggedIn ? t('front.card.share.open') : t('front.card.share.login')}
+              </Link>
+              {!loggedIn && (
+                <Link
+                  to="/register"
+                  className="np-btn np-btn-secondary px-4 py-2.5 text-sm"
+                >
+                  {t('nav.register')}
+                </Link>
+              )}
+            </div>
+          </article>
         </section>
       </div>
     </main>

@@ -1,7 +1,6 @@
 import { useState } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { api, saveToken } from '../api'
-import AppHeader from '../components/AppHeader'
 import PlayfulAnimals from '../components/PlayfulAnimals'
 import { useLanguage } from '../LanguageContext'
 
@@ -10,6 +9,7 @@ const inputClass =
 
 function Login() {
   const navigate = useNavigate()
+  const location = useLocation()
   const { t } = useLanguage()
   const [form, setForm] = useState({ username: '', password: '' })
   const [error, setError] = useState('')
@@ -26,7 +26,11 @@ function Login() {
         body: JSON.stringify(form),
       })
       saveToken(data.token)
-      navigate('/home', { replace: true })
+      const from = location.state?.from
+      const destination = from?.pathname
+        ? `${from.pathname}${from.search || ''}${from.hash || ''}`
+        : '/home'
+      navigate(destination, { replace: true })
     } catch (err) {
       setError(err.message)
     } finally {
@@ -37,7 +41,6 @@ function Login() {
   return (
     <main className="min-h-dvh px-4 pb-12 pt-2 text-[#2F3033] sm:px-8">
       <div className="mx-auto w-full max-w-5xl">
-        <AppHeader />
 
         <div className="mx-auto mb-14 mt-14 flex min-h-[58vh] w-full max-w-[420px] items-center justify-center sm:mb-8 sm:mt-10">
           <div className="relative w-full">

@@ -1,7 +1,6 @@
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { api, saveToken } from '../api'
-import AppHeader from '../components/AppHeader'
 import PlayfulAnimals from '../components/PlayfulAnimals'
 import { useLanguage } from '../LanguageContext'
 
@@ -37,7 +36,6 @@ function Register() {
   return (
     <main className="min-h-dvh px-4 pb-12 pt-2 text-[#2F3033] sm:px-8">
       <div className="mx-auto w-full max-w-5xl">
-        <AppHeader />
 
         <div className="mx-auto mb-14 mt-14 flex min-h-[58vh] w-full max-w-[420px] items-center justify-center sm:mb-8 sm:mt-10">
           <div className="relative w-full">

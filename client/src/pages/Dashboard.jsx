@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { api, clearToken, getToken } from '../api'
-import AppHeader from '../components/AppHeader'
 import MoodDisplay from '../components/MoodDisplay'
 import PixelBadge from '../components/PixelBadge'
 import {
@@ -107,7 +106,6 @@ function Dashboard() {
   return (
     <main className="min-h-dvh px-4 pb-12 pt-1 text-[#30283D] sm:px-6">
       <div className="mx-auto w-full max-w-[1140px]">
-        <AppHeader />
 
         <div className="tc-page-enter mt-5 space-y-5">
           {/* Compact Page Heading */}

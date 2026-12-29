@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import AppHeader from '../components/AppHeader'
 import BreathingPause from '../components/BreathingPause'
 import ReflectionQuestion from '../components/ReflectionQuestion'
 import { TowerStreamsDemo } from '../components/GameDemos'
@@ -41,7 +40,6 @@ function TowerStreams() {
   return (
     <main className="tc-game-screen tc-bg-tower-streams flex min-h-dvh flex-col px-4 pb-4 pt-1 text-[#2F3033] sm:px-5 sm:pt-2">
       <div className="mx-auto flex w-full max-w-md flex-1 flex-col lg:max-w-5xl">
-        <AppHeader researchId="tower-streams" />
 
         {started ? (
           <div className="flex flex-1 flex-col">

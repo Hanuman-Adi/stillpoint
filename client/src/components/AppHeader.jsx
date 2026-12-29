@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { api, clearToken, getToken } from '../api'
 import { loadFavorites } from '../favorites'
@@ -22,7 +22,6 @@ const LOGGED_OUT_LINKS = [
   { to: '/', key: 'nav.home' },
   { to: '/login', key: 'front.logIn' },
   { to: '/register', key: 'nav.register' },
-  { to: '/share', key: 'nav.share' },
 ]
 
 function RunningExitIcon({ className = 'h-5 w-5' }) {
@@ -55,10 +54,37 @@ function AppHeader() {
   const [pwForm, setPwForm] = useState({ currentPassword: '', newPassword: '' })
   const [pwError, setPwError] = useState('')
   const [toast, setToast] = useState('')
+  const userMenuRef = useRef(null)
+  const userMenuButtonRef = useRef(null)
+  const suppressUserMenuFocusRef = useRef(false)
   const loggedIn = Boolean(getToken())
   const isGame = pathname.startsWith('/games/')
 
   useEffect(() => onSoundMuteChange(setMuted), [])
+
+  useEffect(() => {
+    if (!userMenuOpen) return undefined
+
+    function handlePointerDown(event) {
+      if (!userMenuRef.current?.contains(event.target)) setUserMenuOpen(false)
+    }
+
+    function handleKeyDown(event) {
+      if (event.key !== 'Escape') return
+      setUserMenuOpen(false)
+      if (document.activeElement !== userMenuButtonRef.current) {
+        suppressUserMenuFocusRef.current = true
+        userMenuButtonRef.current?.focus()
+      }
+    }
+
+    document.addEventListener('pointerdown', handlePointerDown)
+    document.addEventListener('keydown', handleKeyDown)
+    return () => {
+      document.removeEventListener('pointerdown', handlePointerDown)
+      document.removeEventListener('keydown', handleKeyDown)
+    }
+  }, [userMenuOpen])
 
   useEffect(() => {
     const updateScrollState = () => setScrolled(window.scrollY > 8)
@@ -91,7 +117,7 @@ function AppHeader() {
     return () => {
       cancelled = true
     }
-  }, [loggedIn, pathname])
+  }, [loggedIn])
 
   function scrollToTop() {
     window.scrollTo({ top: 0, behavior: 'smooth' })
@@ -151,7 +177,7 @@ function AppHeader() {
         setMenuOpen(false)
         scrollToTop()
       }}
-      className="inline-flex min-h-[44px] items-center gap-2.5 text-lg font-bold text-[#3A2382]"
+      className="np-header-brand inline-flex min-h-[44px] items-center gap-2 text-lg font-bold text-[#3A2382]"
     >
       <Logo className="h-9 w-9 shrink-0" />
       <span>{t('app.name')}</span>
@@ -160,8 +186,8 @@ function AppHeader() {
 
   const navLinkClass = (active) =>
     active
-      ? 'inline-flex min-h-[40px] min-w-[4.75rem] items-center justify-center whitespace-nowrap rounded-xl bg-[#EAE1FF] px-3.5 py-1.5 text-sm font-semibold text-[#3A2382] transition-colors duration-200'
-      : 'inline-flex min-h-[40px] min-w-[4.75rem] items-center justify-center whitespace-nowrap rounded-xl px-3.5 py-1.5 text-sm font-medium text-[#3A2382] transition-colors duration-200 hover:bg-[#F0EAFE] hover:text-[#3A2382]'
+      ? 'inline-flex h-[40px] min-h-[40px] items-center justify-center whitespace-nowrap rounded-xl bg-[#EAE1FF] px-3.5 py-2 text-sm font-semibold text-[#3A2382] transition-colors duration-200'
+      : 'inline-flex h-[40px] min-h-[40px] items-center justify-center whitespace-nowrap rounded-xl px-3.5 py-2 text-sm font-medium text-[#3A2382] transition-colors duration-200 hover:bg-[#F0EAFE] hover:text-[#3A2382]'
 
   const initial = user?.name ? user.name.trim().charAt(0).toUpperCase() : 'U'
 
@@ -169,8 +195,8 @@ function AppHeader() {
   if (isGame) {
     return (
       <>
-        <header className={`np-header game-header mb-3 px-4 py-2 ${scrolled ? 'np-header-scrolled' : ''}`}>
-          <div className="flex items-center justify-between gap-2">
+        <header className={`np-header game-header mb-3 ${scrolled ? 'np-header-scrolled' : ''}`}>
+          <div className="np-header-inner game-header-inner">
             <button
               type="button"
               onClick={() => setConfirmExit(true)}
@@ -213,13 +239,198 @@ function AppHeader() {
   }
 
   const links = loggedIn ? LOGGED_IN_LINKS : LOGGED_OUT_LINKS
+  const renderHeaderControls = (placement) => (
+    <div className={`np-header-actions np-header-actions-${placement}`}>
+      {loggedIn && (
+        <div
+          className="np-header-favorites relative"
+          onMouseEnter={() => setFavOpen(true)}
+          onMouseLeave={() => setFavOpen(false)}
+        >
+          <button
+            type="button"
+            aria-expanded={favOpen}
+            aria-label={t('home.favorites')}
+            onClick={() => setFavOpen((prev) => !prev)}
+            className="np-header-square-control rounded-xl border border-[#E4D9FC] bg-[#FFFDF9] text-sm font-semibold text-[#3A2382] transition hover:bg-[#F0EAFE]"
+          >
+            <span className="text-[#D45D49]" aria-hidden="true">♥</span>
+            {favorites.length > 0 && <span className="text-[10px] font-bold">{favorites.length}</span>}
+          </button>
+
+          {favOpen && (
+            <div className="absolute right-0 top-full z-50 w-52 pt-1.5">
+              <div className="np-card bg-white/95 p-2 text-left text-[#2F3033] shadow-xl">
+                <p className="px-2 py-1 text-xs font-bold text-[#B54B4B]">
+                  ♥ {t('home.favorites')}
+                </p>
+                {favorites.length === 0 ? (
+                  <p className="px-2 py-2 text-xs text-[#56585D]">{t('home.favEmpty')}</p>
+                ) : (
+                  <div className="mt-1 space-y-1">
+                    {favorites.map((id) => {
+                      const game = GAMES.find((item) => item.id === id)
+                      if (!game) return null
+                      return (
+                        <button
+                          key={id}
+                          type="button"
+                          onClick={() => {
+                            setFavOpen(false)
+                            setMenuOpen(false)
+                            scrollToTop()
+                            navigate(game.to)
+                          }}
+                          className="flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-left text-sm font-semibold hover:bg-[#EEE8F2]"
+                        >
+                          <span aria-hidden="true">▶</span>
+                          <span className="truncate">{t(game.label)}</span>
+                        </button>
+                      )
+                    })}
+                  </div>
+                )}
+              </div>
+            </div>
+          )}
+        </div>
+      )}
+
+      {!loggedIn && (
+        <>
+          <button
+            type="button"
+            data-mute-toggle="true"
+            onClick={() => toggleSoundMuted()}
+            aria-label={muted ? 'Unmute sounds' : 'Mute sounds'}
+            aria-pressed={muted}
+            className="np-header-square-control rounded-xl border border-[#E4D9FC] bg-[#FFFDF9] text-base text-[#3A2382] transition hover:bg-[#F0EAFE]"
+          >
+            {muted ? '🔇' : '🔊'}
+          </button>
+          <div className="np-header-language">
+            <LanguageToggle />
+          </div>
+        </>
+      )}
+
+      {loggedIn && (
+        <div className="np-header-user-controls">
+          <div
+            ref={userMenuRef}
+            className="relative"
+            onMouseEnter={() => setUserMenuOpen(true)}
+            onMouseLeave={(event) => {
+              if (!event.currentTarget.contains(document.activeElement)) {
+                setUserMenuOpen(false)
+              }
+            }}
+            onFocusCapture={() => {
+              if (suppressUserMenuFocusRef.current) {
+                suppressUserMenuFocusRef.current = false
+                return
+              }
+              setUserMenuOpen(true)
+            }}
+            onBlurCapture={(event) => {
+              if (!event.currentTarget.contains(event.relatedTarget)) {
+                setUserMenuOpen(false)
+              }
+            }}
+          >
+            <button
+              ref={userMenuButtonRef}
+              type="button"
+              aria-expanded={userMenuOpen}
+              aria-haspopup="true"
+              aria-controls="np-profile-menu"
+              onClick={() => setUserMenuOpen((prev) => !prev)}
+              className="np-header-user-button rounded-xl border border-[#E4D9FC] bg-[#FFFDF9] text-sm font-semibold text-[#30283D] transition hover:bg-[#F0EAFE]"
+            >
+              <span className="np-header-avatar">{initial}</span>
+              <span className="max-w-[96px] truncate">{user?.name || '...'}</span>
+            </button>
+
+            {userMenuOpen && (
+              <div className="absolute right-0 top-full z-50 w-52 pt-1.5">
+                <div id="np-profile-menu" className="np-card bg-white/95 p-1.5 text-left text-[#2F3033] shadow-xl">
+                  <p className="truncate px-3 py-1.5 text-xs font-medium text-[#56585D]">
+                    @{user?.username}
+                  </p>
+                  <div className="my-1 border-y border-[#E8E2ED] py-1">
+                    <div className="flex min-h-[44px] items-center justify-between gap-2 rounded-lg px-2">
+                      <span className="text-sm font-semibold">Sound</span>
+                      <button
+                        type="button"
+                        data-mute-toggle="true"
+                        onClick={() => toggleSoundMuted()}
+                        aria-label={muted ? 'Unmute sounds' : 'Mute sounds'}
+                        aria-pressed={muted}
+                        className="inline-flex h-10 w-10 items-center justify-center rounded-lg border border-[#E4D9FC] bg-[#FFFDF9] text-base text-[#3A2382] hover:bg-[#F0EAFE]"
+                      >
+                        {muted ? '🔇' : '🔊'}
+                      </button>
+                    </div>
+                    <div className="flex min-h-[44px] items-center justify-between gap-2 rounded-lg px-2">
+                      <span className="text-sm font-semibold">Language</span>
+                      <LanguageToggle />
+                    </div>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setUserMenuOpen(false)
+                      setPwError('')
+                      setPwOpen(true)
+                    }}
+                    className="w-full rounded-lg px-3 py-2 text-left text-sm font-semibold hover:bg-[#EEE8F2]"
+                  >
+                    {t('account.changePassword')}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setUserMenuOpen(false)
+                      setConfirmReset(true)
+                    }}
+                    className="w-full rounded-lg px-3 py-2 text-left text-sm font-semibold text-[#8B2E2E] hover:bg-[#FDF0F0]"
+                  >
+                    {t('account.resetProgress')}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setUserMenuOpen(false)
+                      setConfirmLogout(true)
+                    }}
+                    className="w-full rounded-lg px-3 py-2 text-left text-sm font-semibold text-[#5E725F] hover:bg-[#E6EEE7]"
+                  >
+                    {t('header.logout')}
+                  </button>
+                </div>
+              </div>
+            )}
+          </div>
+          <button
+            type="button"
+            title={t('header.logout')}
+            aria-label={t('header.logout')}
+            onClick={() => setConfirmLogout(true)}
+            className="np-header-square-control rounded-xl border border-[#E4D9FC] bg-[#EEF3E9] text-[#3F7A52] transition hover:bg-[#DFE9D9]"
+          >
+            <RunningExitIcon className="h-5 w-5" />
+          </button>
+        </div>
+      )}
+    </div>
+  )
 
   return (
     <>
-      <header className={`np-header px-4 py-2 ${scrolled ? 'np-header-scrolled' : ''}`}>
-        <div className="hidden items-center justify-between gap-3 lg:flex">
+      <header className={`np-header ${scrolled ? 'np-header-scrolled' : ''}`}>
+        <div className="np-header-inner">
           {brand}
-          <nav aria-label={t('app.name')} className="flex items-center gap-1">
+          <nav aria-label={t('app.name')} className="np-header-links">
             {links.map((link) => {
               const active = isActive(link.to)
               return (
@@ -235,167 +446,16 @@ function AppHeader() {
               )
             })}
           </nav>
-
-          <div className="flex items-center gap-2">
-            {loggedIn && (
-              <div
-                className="relative"
-                onMouseEnter={() => setFavOpen(true)}
-                onMouseLeave={() => setFavOpen(false)}
-              >
-                <button
-                  type="button"
-                  aria-expanded={favOpen}
-                  aria-label={t('home.favorites')}
-                  onClick={() => setFavOpen((prev) => !prev)}
-                  className="inline-flex min-h-[40px] items-center gap-1 rounded-xl border border-[#E4D9FC] bg-[#FFFDF9] px-2.5 py-1 text-sm font-semibold text-[#3A2382] transition hover:bg-[#F0EAFE]"
-                >
-                  <span className="text-[#D45D49]" aria-hidden="true">♥</span>
-                  {favorites.length > 0 && (
-                    <span className="text-xs font-bold">{favorites.length}</span>
-                  )}
-                </button>
-
-                {favOpen && (
-                  <div className="absolute right-0 top-full z-50 w-52 pt-1.5">
-                    <div className="np-card bg-white/95 p-2 text-left text-[#2F3033] shadow-xl">
-                      <p className="px-2 py-1 text-xs font-bold text-[#B54B4B]">
-                        ♥ {t('home.favorites')}
-                      </p>
-                      {favorites.length === 0 ? (
-                        <p className="px-2 py-2 text-xs text-[#56585D]">
-                          {t('home.favEmpty')}
-                        </p>
-                      ) : (
-                        <div className="mt-1 space-y-1">
-                          {favorites.map((id) => {
-                            const g = GAMES.find((item) => item.id === id)
-                            if (!g) return null
-                            return (
-                              <button
-                                key={id}
-                                type="button"
-                                onClick={() => {
-                                  setFavOpen(false)
-                                  scrollToTop()
-                                  navigate(g.to)
-                                }}
-                                className="flex w-full items-center gap-2 rounded-lg px-2.5 py-2 text-left text-sm font-semibold hover:bg-[#EEE8F2]"
-                              >
-                                <span aria-hidden="true">▶</span>
-                                <span className="truncate">{t(g.label)}</span>
-                              </button>
-                            )
-                          })}
-                        </div>
-                      )}
-                    </div>
-                  </div>
-                )}
-              </div>
-            )}
-            <button
-              type="button"
-              data-mute-toggle="true"
-              onClick={() => toggleSoundMuted()}
-              aria-label={muted ? 'Unmute sounds' : 'Mute sounds'}
-              aria-pressed={muted}
-              className="inline-flex h-[40px] w-[40px] items-center justify-center rounded-xl border border-[#E4D9FC] bg-[#FFFDF9] text-base text-[#3A2382] transition hover:bg-[#F0EAFE]"
-            >
-              {muted ? '🔇' : '🔊'}
-            </button>
-            <LanguageToggle />
-            {loggedIn && (
-              <div className="flex items-center gap-1.5">
-                <div
-                  className="relative"
-                  onMouseEnter={() => setUserMenuOpen(true)}
-                  onMouseLeave={() => setUserMenuOpen(false)}
-                >
-                  <button
-                    type="button"
-                    aria-expanded={userMenuOpen}
-                    onClick={() => setUserMenuOpen((prev) => !prev)}
-                    className="inline-flex min-h-[40px] items-center gap-2 rounded-xl border border-[#E4D9FC] bg-[#FFFDF9] px-2.5 py-1 text-sm font-semibold text-[#30283D] transition hover:bg-[#F0EAFE]"
-                  >
-                    <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[#F0EAFE] text-xs font-bold text-[#3A2382]">
-                      {initial}
-                    </span>
-                    <span className="max-w-[96px] truncate">{user?.name || '...'}</span>
-                  </button>
-
-                  {userMenuOpen && (
-                    <div className="absolute right-0 top-full z-50 w-52 pt-1.5">
-                      <div className="np-card bg-white/95 p-1.5 text-left text-[#2F3033] shadow-xl">
-                        <p className="truncate px-3 py-1.5 text-xs font-medium text-[#56585D]">
-                          @{user?.username}
-                        </p>
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setUserMenuOpen(false)
-                            setPwError('')
-                            setPwOpen(true)
-                          }}
-                          className="w-full rounded-lg px-3 py-2 text-left text-sm font-semibold hover:bg-[#EEE8F2]"
-                        >
-                          {t('account.changePassword')}
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setUserMenuOpen(false)
-                            setConfirmReset(true)
-                          }}
-                          className="w-full rounded-lg px-3 py-2 text-left text-sm font-semibold text-[#8B2E2E] hover:bg-[#FDF0F0]"
-                        >
-                          {t('account.resetProgress')}
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => {
-                            setUserMenuOpen(false)
-                            setConfirmLogout(true)
-                          }}
-                          className="w-full rounded-lg px-3 py-2 text-left text-sm font-semibold text-[#5E725F] hover:bg-[#E6EEE7]"
-                        >
-                          {t('header.logout')}
-                        </button>
-                      </div>
-                    </div>
-                  )}
-                </div>
-
-                <button
-                  type="button"
-                  title={t('header.logout')}
-                  aria-label={t('header.logout')}
-                  onClick={() => setConfirmLogout(true)}
-                  className="inline-flex h-[40px] w-[40px] items-center justify-center rounded-xl border border-[#E4D9FC] bg-[#EEF3E9] text-[#3F7A52] transition hover:bg-[#DFE9D9]"
-                >
-                  <RunningExitIcon className="h-5 w-5" />
-                </button>
-              </div>
-            )}
-          </div>
-        </div>
-
-        <div className="lg:hidden">
-          <div className="flex items-center justify-between gap-2">
-            {brand}
-            <div className="flex items-center gap-2">
-              <LanguageToggle />
-              <button
-                type="button"
-                aria-expanded={menuOpen}
-                aria-label="Toggle menu"
-                onClick={() => setMenuOpen((prev) => !prev)}
-                className="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-xl border border-[#E4D9FC] bg-[#FFFDF9] text-base font-bold text-[#3A2382]"
-              >
-                {menuOpen ? '✕' : '☰'}
-              </button>
-            </div>
-          </div>
+          <button
+            type="button"
+            aria-expanded={menuOpen}
+            aria-label="Toggle menu"
+            onClick={() => setMenuOpen((prev) => !prev)}
+            className="np-header-menu-toggle rounded-xl border border-[#E4D9FC] bg-[#FFFDF9] text-base font-bold text-[#3A2382]"
+          >
+            {menuOpen ? '✕' : '☰'}
+          </button>
+          {renderHeaderControls('top')}
 
           {menuOpen && (
             <nav
@@ -419,41 +479,7 @@ function AppHeader() {
                   </Link>
                 )
               })}
-              {loggedIn && (
-                <>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setMenuOpen(false)
-                      setPwOpen(true)
-                    }}
-                    className="inline-flex min-h-[44px] w-full items-center justify-start rounded-xl bg-[#F0EAFE] px-4 py-2 text-sm font-semibold text-[#3A2382]"
-                  >
-                    {t('account.changePassword')}
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setMenuOpen(false)
-                      setConfirmReset(true)
-                    }}
-                    className="inline-flex min-h-[44px] w-full items-center justify-start rounded-xl bg-white/10 px-4 py-2 text-sm font-semibold text-[#FFD7D7]"
-                  >
-                    {t('account.resetProgress')}
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setMenuOpen(false)
-                      setConfirmLogout(true)
-                    }}
-                    className="mt-1 inline-flex min-h-[44px] w-full items-center gap-2 rounded-xl bg-[#3F7A52] px-4 py-2 text-sm font-semibold text-white"
-                  >
-                    <RunningExitIcon className="h-4 w-4" />
-                    {t('header.logout')}
-                  </button>
-                </>
-              )}
+                {renderHeaderControls('menu')}
             </nav>
           )}
         </div>

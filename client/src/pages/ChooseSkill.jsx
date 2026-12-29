@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { api, clearToken, getToken } from '../api'
-import AppHeader from '../components/AppHeader'
 import { useLanguage } from '../LanguageContext'
 import {
   QUIZ_OPTIONS,
@@ -116,7 +115,6 @@ function ChooseSkill() {
   return (
     <main className="min-h-dvh px-4 pb-10 pt-2 text-[#2F3033] sm:px-8">
       <div className="mx-auto w-full max-w-4xl">
-        <AppHeader />
 
         <section className="np-card tc-page-enter mt-4 p-5 sm:p-7">
           <p className="text-sm font-semibold text-[var(--tc-plum)]">{t('choose.eyebrow')}</p>

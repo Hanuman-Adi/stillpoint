@@ -1,6 +1,5 @@
 import { useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
-import AppHeader from '../components/AppHeader'
 import BreathingPause from '../components/BreathingPause'
 import { nextGameAfterBreathing } from '../dailyChallenge'
 import { useLanguage } from '../LanguageContext'
@@ -17,7 +16,6 @@ function Breathing() {
   return (
     <main className="min-h-dvh px-4 pb-8 pt-1 text-[#30283D] sm:px-6">
       <div className="mx-auto w-full max-w-[1140px]">
-        <AppHeader onInfoOpenChange={setInfoOpen} />
 
         <div className="tc-page-enter mx-auto mt-4 flex w-full max-w-[540px] flex-col">
           <div className="mb-3 text-center">

@@ -1,6 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
-import AppHeader from '../components/AppHeader'
 import { useLanguage } from '../LanguageContext'
 import { MOOD_OPTIONS } from '../moods'
 import { classifyShareMessage } from '../shareLogic'
@@ -67,7 +66,6 @@ function Share() {
   return (
     <main className="tc-home-background relative z-10 min-h-dvh px-4 pb-8 pt-1 text-[var(--tc-charcoal)] sm:px-6">
       <div className="mx-auto w-full max-w-[1140px]">
-        <AppHeader />
         <section className="mx-auto mt-4 w-full max-w-3xl">
           <header className="flex flex-wrap items-start justify-between gap-3">
             <div>

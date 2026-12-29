@@ -2,7 +2,6 @@ import { useEffect, useRef, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { api, clearToken, getToken } from '../api'
 import { AreaBand, CornerAccent, FloatingShapes, AREA_COLORS } from '../components/Accents'
-import AppHeader from '../components/AppHeader'
 import BreathingPause from '../components/BreathingPause'
 import MoodDisplay from '../components/MoodDisplay'
 import PixelSparkle from '../components/PixelSparkle'
@@ -434,7 +433,6 @@ function Home() {
   return (
     <main className="tc-home-background min-h-dvh px-4 pb-12 pt-1 text-[#30283D] sm:px-6">
       <div className="mx-auto w-full max-w-[1140px]">
-        <AppHeader />
 
         {error ? (
           <p role="alert" className="mt-5 rounded-2xl border border-[#F2C1B8] bg-[#FFF2E9] px-4 py-3 text-sm text-[#8A3122]">

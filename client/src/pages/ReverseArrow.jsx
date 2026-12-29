@@ -1,6 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
-import AppHeader from '../components/AppHeader'
 import BreathingPause from '../components/BreathingPause'
 import HowToPlay from '../components/HowToPlay'
 import ReflectionQuestion from '../components/ReflectionQuestion'
@@ -354,7 +353,6 @@ function ReverseArrow() {
     <main className="tc-game-screen tc-bg-reverse-arrow tc-game-fit-screen px-3 pb-1 pt-1 text-[#2F3033] sm:px-6">
       <style>{REVERSE_ARROW_CSS}</style>
       <div className="tc-game-fit-content mx-auto w-full max-w-[900px]">
-        <AppHeader />
 
         <section className={`np-card tc-page-enter ${isActive ? 'tc-game-fit-panel mt-0 p-3 sm:p-4' : 'mt-3 p-4 sm:mt-4 sm:p-5'}`}>
           <div className="flex flex-wrap items-center justify-between gap-2">

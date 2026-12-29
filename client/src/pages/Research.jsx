@@ -1,4 +1,3 @@
-import AppHeader from '../components/AppHeader'
 import { useLanguage } from '../LanguageContext'
 import { RESEARCH_DISCLAIMER_KEY, RESEARCH_SECTIONS } from '../researchContent'
 
@@ -31,7 +30,6 @@ function Research() {
   return (
     <main className="min-h-dvh px-4 pb-10 pt-2 text-[#2F3033] sm:px-8">
       <div className="mx-auto w-full max-w-5xl">
-        <AppHeader />
 
         <section className="np-card tc-page-enter mt-3 p-4 sm:p-6">
           <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">

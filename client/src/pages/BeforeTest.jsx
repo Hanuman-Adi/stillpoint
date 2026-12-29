@@ -1,7 +1,6 @@
 import { useState } from 'react'
 import { Navigate, useNavigate, useParams } from 'react-router-dom'
 import { api, clearToken, getToken } from '../api'
-import AppHeader from '../components/AppHeader'
 import { QUESTIONS, RATINGS } from '../assessmentQuestions'
 import { useLanguage } from '../LanguageContext'
 import { SKILLS } from '../skills'
@@ -83,7 +82,6 @@ function BeforeTest() {
   return (
     <main className="min-h-dvh px-4 pb-10 pt-2 text-[#2F3033] sm:px-8">
       <div className="mx-auto flex w-full max-w-4xl flex-col">
-        <AppHeader />
 
         <section className="np-card tc-page-enter mt-4 flex flex-col p-5 sm:p-7">
           <div className="flex items-center justify-between gap-3 text-sm text-[var(--tc-muted)]">
