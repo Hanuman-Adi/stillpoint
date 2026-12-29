@@ -1,9 +1,11 @@
+import { useState } from 'react'
 import { BrowserRouter, Navigate, Outlet, Route, Routes, useLocation } from 'react-router-dom'
 import { getToken } from './api'
 import { FloatingShapes } from './components/Accents'
 import AppHeader from './components/AppHeader'
 import ClickConfetti from './components/ClickConfetti'
 import ReminderWatcher from './components/ReminderWatcher'
+import GameHeaderContext from './GameHeaderContext'
 import AfterTest from './pages/AfterTest'
 import BeforeTest from './pages/BeforeTest'
 import Breathing from './pages/Breathing'
@@ -42,14 +44,31 @@ function ProtectedRoute({ children, preserveDestination = false }) {
 function AppLayout() {
   const location = useLocation()
   const isGame = location.pathname.startsWith('/games/')
+  const [gameHeader, setGameHeader] = useState(null)
+  const gameTheme = {
+    '/games/red-disk': 'red-disk',
+    '/games/reverse-arrow': 'reverse-arrow',
+    '/games/calm-math': 'calm-math',
+    '/games/steady-diya': 'steady-diya',
+    '/games/pattern-recall': 'mirror-path',
+    '/games/market-bag': 'market-bag',
+    '/games/colour-focus': 'colour-focus',
+    '/games/tower-streams': 'tower-streams',
+  }[location.pathname]
 
   return (
-    <div className="app-layout" data-game={isGame ? 'true' : 'false'}>
-      <AppHeader />
-      <div key={location.pathname} className="app-route-content">
-        <Outlet />
+    <GameHeaderContext.Provider value={{ gameHeader, setGameHeader }}>
+      <div
+        className="app-layout"
+        data-game={isGame ? 'true' : 'false'}
+        data-game-theme={gameTheme || ''}
+      >
+        <AppHeader gameHeader={gameHeader} />
+        <div key={location.pathname} className="app-route-content">
+          <Outlet />
+        </div>
       </div>
-    </div>
+    </GameHeaderContext.Provider>
   )
 }
 

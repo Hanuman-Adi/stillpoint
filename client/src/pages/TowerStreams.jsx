@@ -123,6 +123,8 @@ function TowerStreams() {
       roundLabel={t('revArrow.trial')}
       scoreLabel={t('revArrow.score')}
       className="tc-bg-tower-streams px-4 text-[#2F3033] sm:px-5"
+      animal="squirrel"
+      animalPaused={started || pauseOpen}
     >
         {started ? (
           <div className="game-shell-content">

@@ -107,6 +107,9 @@ function SteadyDiya() {
   const savedAttemptRef = useRef(false)
   const completedLevelRef = useRef(null)
   const pointerModeRef = useRef(false)
+  const pointerMovedRef = useRef(false)
+  const pointerOriginRef = useRef(null)
+  const tapArmedRef = useRef(false)
   const windDirectionRef = useRef(1)
   const heldArrowKeysRef = useRef(new Set())
   const audioBusRef = useRef(null)
@@ -342,10 +345,15 @@ function SteadyDiya() {
   function toSvgPoint(event) {
     const svg = svgRef.current
     if (!svg) return null
-    const rect = svg.getBoundingClientRect()
+    const matrix = svg.getScreenCTM()
+    if (!matrix) return null
+    const point = svg.createSVGPoint()
+    point.x = event.clientX
+    point.y = event.clientY
+    const svgPoint = point.matrixTransform(matrix.inverse())
     return {
-      x: ((event.clientX - rect.left) / rect.width) * VIEW_WIDTH,
-      y: ((event.clientY - rect.top) / rect.height) * VIEW_HEIGHT,
+      x: svgPoint.x,
+      y: svgPoint.y,
     }
   }
 
@@ -366,6 +374,8 @@ function SteadyDiya() {
     if (!startTimeRef.current) startTimeRef.current = Date.now()
     const start = current.start
     pointerModeRef.current = fromPointer
+    pointerMovedRef.current = false
+    tapArmedRef.current = false
     targetPosRef.current = start
     lampPosRef.current = start
     setDiyaPos(start)
@@ -421,6 +431,8 @@ function SteadyDiya() {
     if (failureStartedRef.current) return
     failureStartedRef.current = true
     pointerModeRef.current = false
+    pointerOriginRef.current = null
+    tapArmedRef.current = false
     lastMoveRef.current = null
     stopWind()
     setOutReason(reason)
@@ -438,6 +450,8 @@ function SteadyDiya() {
     if (completedLevelRef.current === levelIdx) return
     completedLevelRef.current = levelIdx
     pointerModeRef.current = false
+    pointerOriginRef.current = null
+    tapArmedRef.current = false
     lastMoveRef.current = null
     setSpeedRatio(0)
     stopWind()
@@ -480,9 +494,11 @@ function SteadyDiya() {
   }
 
   function handlePointerDown(event) {
-    if (phase !== 'ready') return
+    if (phase !== 'ready' && !(phase === 'carrying' && tapArmedRef.current && !pointerModeRef.current)) return
     const point = toSvgPoint(event)
     if (!point || dist(point, current.start) > 44) return
+    event.preventDefault()
+    pointerOriginRef.current = point
     event.currentTarget.focus()
     event.currentTarget.setPointerCapture?.(event.pointerId)
     beginCarry(true)
@@ -492,6 +508,9 @@ function SteadyDiya() {
     if (phase !== 'carrying' || !pointerModeRef.current) return
     const point = toSvgPoint(event)
     if (!point) return
+    if (pointerOriginRef.current && dist(point, pointerOriginRef.current) > 8) {
+      pointerMovedRef.current = true
+    }
 
     const now = performance.now()
     const previous = lastMoveRef.current
@@ -503,8 +522,20 @@ function SteadyDiya() {
   function handlePointerUp() {
     if (!pointerModeRef.current) return
     pointerModeRef.current = false
+    pointerOriginRef.current = null
     stopWind()
     if (phase === 'carrying') {
+      if (!pointerMovedRef.current) {
+        targetPosRef.current = current.start
+        lampPosRef.current = current.start
+        setDiyaPos(current.start)
+        setSpeedRatio(0)
+        lastMoveRef.current = null
+        tapArmedRef.current = true
+        return
+      }
+      pointerMovedRef.current = false
+      tapArmedRef.current = false
       targetPosRef.current = current.start
       lampPosRef.current = current.start
       setDiyaPos(current.start)
@@ -524,6 +555,7 @@ function SteadyDiya() {
     const delta = directions[event.key]
     if (!delta || (phase !== 'ready' && phase !== 'carrying')) return
     event.preventDefault()
+    tapArmedRef.current = false
     heldArrowKeysRef.current.add(event.key)
     if (phase === 'ready') beginCarry(false)
 
@@ -547,6 +579,9 @@ function SteadyDiya() {
     savedAttemptRef.current = false
     completedLevelRef.current = null
     pointerModeRef.current = false
+    pointerMovedRef.current = false
+    pointerOriginRef.current = null
+    tapArmedRef.current = false
     heldArrowKeysRef.current.clear()
     startTimeRef.current = null
     const nextLevels = newPath ? buildLevels() : levels
@@ -589,6 +624,8 @@ function SteadyDiya() {
       roundLabel={t('revArrow.trial')}
       scoreLabel={t('revArrow.score')}
       className="tc-bg-steady-diya px-4 text-[#2F3033] sm:px-6"
+      animal="turtle"
+      animalPaused={['ready', 'carrying', 'warning', 'roundDone', 'pause'].includes(phase)}
     >
         {phase === 'intro' && (
           <HowToPlay
@@ -623,7 +660,7 @@ function SteadyDiya() {
 
           {phase !== 'pause' && phase !== 'intro' && (
             <>
-              <div className="mt-2">
+              <div className="mt-1">
                 <div className="mb-1 flex items-center justify-between text-xs font-medium text-[#56585D]">
                   <span>{t('diya.pace')}</span>
                   <span>
@@ -646,12 +683,12 @@ function SteadyDiya() {
                 </div>
               </div>
 
-              <div className="mt-2 overflow-hidden rounded-2xl border border-[#35475A] bg-[#101A2D] touch-none select-none">
+              <div className="diya-stage-frame mt-1 overflow-hidden rounded-2xl border touch-none select-none">
                 <svg
                   ref={svgRef}
                   viewBox={`0 0 ${VIEW_WIDTH} ${VIEW_HEIGHT}`}
                   className={`block w-full cursor-pointer ${phase === 'failed' || phase === 'finish' ? 'cursor-default' : ''}`}
-                  style={{ maxHeight: 'min(36dvh, 360px)' }}
+                  style={{ maxHeight: 'min(46dvh, 420px)' }}
                   tabIndex={0}
                   role="application"
                   aria-label={t('diya.subtitle')}
@@ -663,12 +700,12 @@ function SteadyDiya() {
                   onKeyUp={handleKeyUp}
                 >
                   <defs>
-                    <linearGradient id="diya-night-sky" x1="0" x2="0" y1="0" y2="1">
-                      <stop offset="0%" stopColor="#111B31" />
-                      <stop offset="100%" stopColor="#314456" />
+                    <linearGradient id="diya-soft-pink-sky" x1="0" x2="0" y1="0" y2="1">
+                      <stop offset="0%" stopColor="#F9E7EF" />
+                      <stop offset="100%" stopColor="#F0D4E1" />
                     </linearGradient>
                   </defs>
-                  <rect width={VIEW_WIDTH} height={VIEW_HEIGHT} fill="url(#diya-night-sky)" />
+                  <rect width={VIEW_WIDTH} height={VIEW_HEIGHT} fill="url(#diya-soft-pink-sky)" />
                   {current.stars.map((star, index) => (
                     <circle
                       key={`star-${index}`}

@@ -477,11 +477,15 @@ function RedDisk() {
   return (
     <GameShell
       title={t('redDisk.title')}
-      round={t('common.roundOf', { current: Math.min(index + 1, TOTAL_TRIALS), total: TOTAL_TRIALS })}
+      round={`${Math.min(index + 1, TOTAL_TRIALS)}/${TOTAL_TRIALS}`}
       score={`${liveStats.accuracy}%`}
       roundLabel={t('revArrow.trial')}
       scoreLabel={t('revArrow.score')}
       className="tc-bg-red-disk px-3 text-[#2F3033] sm:px-6"
+      animal="monkey"
+      animalPaused={
+        phase === 'countdown' || phase === 'show' || phase === 'gap' || phase === 'breathing' || infoOpen
+      }
     >
         {phase === 'intro' && (
           <HowToPlay

@@ -496,14 +496,13 @@ function PatternRecall() {
   return (
     <GameShell
       title="Mirror Path"
-      round={t('common.roundOf', {
-        current: Math.max(1, Math.min(state.round, TOTAL_ROUNDS)),
-        total: TOTAL_ROUNDS,
-      })}
+      round={`${Math.max(1, Math.min(state.round, TOTAL_ROUNDS))}/${TOTAL_ROUNDS}`}
       score={state.wins}
       roundLabel={t('revArrow.trial')}
       scoreLabel={t('revArrow.score')}
       className="tc-bg-mirror-path px-4 text-[var(--tc-charcoal)] sm:px-6"
+      animal="peacock"
+      animalPaused={isPlaying || state.phase === 'breathing' || infoOpen}
     >
         {state.phase === 'intro' && (
           <HowToPlay

@@ -36,7 +36,7 @@ function RunningExitIcon({ className = 'h-5 w-5' }) {
   )
 }
 
-function AppHeader() {
+function AppHeader({ gameHeader }) {
   const navigate = useNavigate()
   const { t } = useLanguage()
   const { pathname } = useLocation()
@@ -205,18 +205,33 @@ function AppHeader() {
               <span className="flex h-5 w-5 items-center justify-center rounded-full text-lg leading-none" aria-hidden="true">×</span>
               <span>{t('game.exit')}</span>
             </button>
-            <div className="flex items-center gap-2">
+            <div className="game-header-meta">
+              <span className="game-header-title">{gameHeader?.title || t('app.name')}</span>
+              <div className="game-header-stats">
+                <div className="game-header-stat">
+                  <span>{gameHeader?.roundLabel || t('revArrow.trial')}</span>
+                  <strong>{gameHeader?.round ?? '—'}</strong>
+                </div>
+                <div className="game-header-stat">
+                  <span>{gameHeader?.scoreLabel || t('revArrow.score')}</span>
+                  <strong>{gameHeader?.score ?? '—'}</strong>
+                </div>
+              </div>
+            </div>
+            <div className="game-header-controls">
               <button
                 type="button"
                 data-mute-toggle="true"
                 onClick={() => toggleSoundMuted()}
                 aria-label={muted ? 'Unmute sounds' : 'Mute sounds'}
                 aria-pressed={muted}
-                className="inline-flex h-[40px] w-[40px] items-center justify-center rounded-xl border border-[#E4D9FC] bg-[#FFFDF9] text-base text-[#3A2382] transition hover:bg-[#F0EAFE]"
+                className="game-header-sound inline-flex h-[40px] w-[40px] items-center justify-center rounded-xl border text-base transition"
               >
                 {muted ? '🔇' : '🔊'}
               </button>
-              <LanguageToggle />
+              <div className="game-header-language">
+                <LanguageToggle />
+              </div>
             </div>
           </div>
         </header>

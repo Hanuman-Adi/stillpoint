@@ -147,11 +147,13 @@ function MarketBag() {
   return (
     <GameShell
       title={t('market.title')}
-      round={t('common.roundOf', { current: roundNum, total: TOTAL_ROUNDS })}
+      round={`${roundNum}/${TOTAL_ROUNDS}`}
       score={`${avgScore}%`}
       roundLabel={t('revArrow.trial')}
       scoreLabel={t('revArrow.score')}
       className="tc-bg-market-bag px-4 text-[#2F3033] sm:px-6"
+      animal="elephant"
+      animalPaused={phase === 'show' || phase === 'pick' || phase === 'feedback' || phase === 'pause'}
     >
         <section className="np-card game-shell-content tc-page-enter p-5 sm:p-6">
 

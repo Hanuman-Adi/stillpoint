@@ -365,11 +365,13 @@ function ReverseArrow() {
   return (
     <GameShell
       title={t('revArrow.title')}
-      round={t('common.roundOf', { current: Math.min(index + 1, TOTAL_TRIALS), total: TOTAL_TRIALS })}
+      round={`${Math.min(index + 1, TOTAL_TRIALS)}/${TOTAL_TRIALS}`}
       score={correct}
       roundLabel={t('revArrow.trial')}
       scoreLabel={t('revArrow.score')}
       className="tc-bg-reverse-arrow px-3 text-[#2F3033] sm:px-6"
+      animal="crab"
+      animalPaused={isActive || phase === 'pause'}
     >
       <style>{REVERSE_ARROW_CSS}</style>
         <section className="np-card game-shell-content tc-page-enter p-3 sm:p-4">

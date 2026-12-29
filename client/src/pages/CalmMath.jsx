@@ -176,14 +176,13 @@ function CalmMath() {
   return (
     <GameShell
       title="Calm Math Sprint"
-      round={t('common.questionOf', {
-        current: Math.min(state.index + 1, TOTAL_QUESTIONS),
-        total: TOTAL_QUESTIONS,
-      })}
+      round={`${Math.min(state.index + 1, TOTAL_QUESTIONS)}/${TOTAL_QUESTIONS}`}
       score={state.correct}
       roundLabel={t('revArrow.trial')}
       scoreLabel={t('revArrow.score')}
       className="tc-bg-calm-math px-4 text-[var(--tc-charcoal)] sm:px-6"
+      animal="owl"
+      animalPaused={isPlaying || state.phase === 'breathing' || infoOpen}
     >
         {state.phase === 'intro' && <Intro onStart={startGame} />}
 

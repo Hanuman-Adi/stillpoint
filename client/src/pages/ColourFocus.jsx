@@ -294,14 +294,13 @@ function ColourFocus() {
   return (
     <GameShell
       title="Colour Focus"
-      round={t('common.roundOf', {
-        current: Math.min(state.index + 1, TOTAL_ROUNDS),
-        total: TOTAL_ROUNDS,
-      })}
+      round={`${Math.min(state.index + 1, TOTAL_ROUNDS)}/${TOTAL_ROUNDS}`}
       score={state.correct}
       roundLabel={t('revArrow.trial')}
       scoreLabel={t('revArrow.score')}
       className="tc-bg-colour-focus px-4 text-[var(--tc-charcoal)] sm:px-6"
+      animal="chameleon"
+      animalPaused={isPlaying || state.phase === 'breathing' || infoOpen}
     >
         {state.phase === 'intro' && <Intro onStart={startGame} />}
 
