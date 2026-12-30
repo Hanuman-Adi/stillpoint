@@ -62,6 +62,9 @@ export default function ResultCard({
           : t('tryNext.otherGame')
   const playAgainPrimary =
     numericScore >= 50 && numericScore < 80 && mood !== 'Frustrated'
+  const showTryNext =
+    suggestion.type === 'breathing' ||
+    (suggestion.type === 'game' && suggestion.gameId !== gameId && Boolean(suggestion.to))
 
   return (
     <section className={`shared-result-card np-card text-center ${className}`}>
@@ -85,7 +88,7 @@ export default function ResultCard({
       </div>
 
       <div className="shared-result-graph">
-        <ProgressGraph gameId={gameId} refreshKey={sessionId} />
+        <ProgressGraph gameId={gameId} refreshKey={sessionId} variant="result" />
       </div>
 
       <ReflectionQuestion
@@ -94,9 +97,11 @@ export default function ResultCard({
         onSaved={(selectedMood) => setMood(selectedMood)}
       />
 
-      <p className="shared-result-reason">
-        <span>{t('tryNext.label')}</span> {t(suggestion.reasonKey)}
-      </p>
+      {showTryNext && (
+        <p className="shared-result-reason">
+          <span>{t('tryNext.label')}</span> {t(suggestion.reasonKey)}
+        </p>
+      )}
 
       <div className="shared-result-actions">
         <button
@@ -107,17 +112,13 @@ export default function ResultCard({
         >
           {t('result.playAgain')}
         </button>
-        {suggestion.to ? (
+        {showTryNext && suggestion.to && (
           <Link
             to={suggestion.to}
             className={`np-btn shared-result-next ${playAgainPrimary ? '' : 'np-btn-primary'}`}
           >
             {t('tryNext.tryNext')}: {suggestionLabel}
           </Link>
-        ) : (
-          <button type="button" disabled={saveStatus === 'saving'} onClick={onPlayAgain} className="np-btn shared-result-next">
-            {t('tryNext.tryNext')}: {suggestionLabel}
-          </button>
         )}
         <Link to="/home" className="np-btn">{t('result.home')}</Link>
       </div>
