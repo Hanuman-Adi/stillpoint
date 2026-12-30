@@ -4,6 +4,7 @@
 import { formatDay } from './dashboardLogic'
 import { localToday } from './dailyChallenge'
 import { filterCurrentSessions } from './gamesList'
+import { loadUserStorage, saveUserStorage } from './userStorage'
 
 export const GUIDE_STEPS = ['Mood', 'Breathe', 'Play', 'Reflect', 'Summary']
 
@@ -36,7 +37,7 @@ const SKILL_MISSIONS = {
 
 export function loadGuide(today = localToday()) {
   try {
-    const saved = JSON.parse(localStorage.getItem(GUIDE_KEY) || 'null')
+    const saved = JSON.parse(loadUserStorage(GUIDE_KEY) || 'null')
     if (saved && saved.day === today) {
       return { ...EMPTY_GUIDE, ...saved, day: today }
     }
@@ -47,11 +48,7 @@ export function loadGuide(today = localToday()) {
 }
 
 export function saveGuide(guide, today = localToday()) {
-  try {
-    localStorage.setItem(GUIDE_KEY, JSON.stringify({ ...guide, day: today }))
-  } catch {
-    // ignore storage errors
-  }
+  saveUserStorage(GUIDE_KEY, JSON.stringify({ ...guide, day: today }))
 }
 
 export function guideStep({ mood, guide, todaySession }) {

@@ -505,8 +505,24 @@ const cv = $('cv'); let ctx = cv.getContext('2d'); let gcache = {};
 const IS_EMBEDDED = new URLSearchParams(window.location.search).get('embed') === '1';
 let G = null, running = false, curLevel = 0, embeddedStarted = false;
 let dpr = 1, dprCap = 2, cw = 0, ch = 0, sc = 1, ox = 0, oy = 0;
+const TOWER_SAVE_KEY = 'towerStreams.v4';
+function towerStorageKey() {
+  try {
+    const token = localStorage.getItem('think_calm_token');
+    if (!token) return null;
+    const part = token.split('.')[1];
+    if (!part) return null;
+    const b64 = part.replace(/-/g, '+').replace(/_/g, '/');
+    const payload = JSON.parse(atob(b64 + '='.repeat((4 - (b64.length % 4)) % 4)));
+    return payload && payload.userId != null ? TOWER_SAVE_KEY + ':' + String(payload.userId) : null;
+  } catch (e) { return null; }
+}
 let save = { unlocked: 1 };
-try { const s = JSON.parse(localStorage.getItem('towerStreams.v4')); if (s && s.unlocked) save = s; } catch (e) { }
+try {
+  const key = towerStorageKey();
+  const s = key ? JSON.parse(localStorage.getItem(key)) : null;
+  if (s && s.unlocked) save = s;
+} catch (e) { }
 if (IS_EMBEDDED) save.diff = 'easy';
 else {
   if (save.diff === 'normal') save.diff = 'medium';   // older saves said "normal"
@@ -514,7 +530,12 @@ else {
 }
 if (!save.skin) save.skin = 'stone';
 if (!save.stars) save.stars = {};
-function persist() { try { localStorage.setItem('towerStreams.v4', JSON.stringify(save)); } catch (e) { } }
+function persist() {
+  try {
+    const key = towerStorageKey();
+    if (key) localStorage.setItem(key, JSON.stringify(save));
+  } catch (e) { }
+}
 
 const slotsOf = lv => lv >= 20 ? 3 : lv >= 10 ? 2 : 1;      // paths a tower may have (= its visual tier)
 const maxOf = t => t.type === 'f' ? FORT_MAX : MAX_LEVEL;

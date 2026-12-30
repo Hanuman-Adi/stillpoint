@@ -4,6 +4,7 @@ import { getToken } from '../api'
 import { currentStreak } from '../dashboardLogic'
 import { localToday } from '../dailyChallenge'
 import { fetchGameSessions } from '../gameSessions'
+import { getCurrentUserId } from '../userStorage'
 import {
   REMINDERS_CHANGED_EVENT,
   hasPlayedToday,
@@ -27,12 +28,14 @@ function ReminderWatcher() {
     async function checkReminder() {
       const now = new Date()
       const today = localToday(now)
+      const userId = getCurrentUserId()
       const settings = loadReminderSettings()
 
+      if (!userId) return
       if (!settings.enabled) return
       if (notificationPermission() !== 'granted') return
       if (!reminderIsDue(settings, now)) return
-      if (verifiedDoneDay.current === today) return
+      if (verifiedDoneDay.current === `${userId}:${today}`) return
       if (Date.now() - failedAt.current < 60000) return
       if (!getToken()) return
 
@@ -47,7 +50,7 @@ function ReminderWatcher() {
 
         const sessions = data.sessions ?? []
         if (hasPlayedToday(sessions, today)) {
-          verifiedDoneDay.current = today
+          verifiedDoneDay.current = `${userId}:${today}`
           return
         }
 

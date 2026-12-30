@@ -4,6 +4,7 @@
 import { formatDay } from './dashboardLogic'
 import { isCurrentGame } from './gamesList'
 import { MOODS } from './moods'
+import { loadUserStorage, saveUserStorage } from './userStorage'
 
 export { MOODS }
 
@@ -105,7 +106,7 @@ export function isDailyChallengeDone(sessions, gameId, today = localToday()) {
 
 export function loadTodayMood() {
   try {
-    const saved = JSON.parse(localStorage.getItem(MOOD_CHECK_KEY) || 'null')
+    const saved = JSON.parse(loadUserStorage(MOOD_CHECK_KEY) || 'null')
     if (saved && saved.day === localToday() && MOODS.includes(saved.mood)) {
       return saved.mood
     }
@@ -116,9 +117,5 @@ export function loadTodayMood() {
 }
 
 export function saveTodayMood(mood) {
-  try {
-    localStorage.setItem(MOOD_CHECK_KEY, JSON.stringify({ day: localToday(), mood }))
-  } catch {
-    // ignore storage errors
-  }
+  saveUserStorage(MOOD_CHECK_KEY, JSON.stringify({ day: localToday(), mood }))
 }

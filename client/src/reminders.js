@@ -5,6 +5,7 @@ import { formatDay } from './dashboardLogic'
 import { localToday } from './dailyChallenge'
 import { isCurrentGame } from './gamesList'
 import { getLanguage, translate } from './translations'
+import { loadUserStorage, saveUserStorage } from './userStorage'
 
 const REMINDERS_KEY = 'think_calm_reminders'
 export const DEFAULT_REMINDER_TIME = '19:00'
@@ -40,7 +41,7 @@ export function normalizeReminderTime(value) {
 
 export function loadReminderSettings() {
   try {
-    const saved = JSON.parse(localStorage.getItem(REMINDERS_KEY) || 'null')
+    const saved = JSON.parse(loadUserStorage(REMINDERS_KEY) || 'null')
     if (saved && typeof saved === 'object') {
       return {
         enabled: Boolean(saved.enabled),
@@ -64,11 +65,7 @@ export function saveReminderSettings(settings) {
       typeof settings?.lastNotifiedDay === 'string' ? settings.lastNotifiedDay : null,
     lastMessageIndex: normalizeMessageIndex(settings?.lastMessageIndex),
   }
-  try {
-    localStorage.setItem(REMINDERS_KEY, JSON.stringify(next))
-  } catch {
-    // ignore storage errors
-  }
+  saveUserStorage(REMINDERS_KEY, JSON.stringify(next))
   return next
 }
 

@@ -3,6 +3,7 @@ import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { api, saveToken } from '../api'
 import PlayfulAnimals from '../components/PlayfulAnimals'
 import { useLanguage } from '../LanguageContext'
+import { clearLegacyUserStorage } from '../userStorage'
 
 const inputClass =
   'mt-1.5 min-h-[44px] w-full px-3.5 py-2.5 text-base outline-none focus:border-[#6F5B7E]'
@@ -25,6 +26,7 @@ function Login() {
         method: 'POST',
         body: JSON.stringify(form),
       })
+      clearLegacyUserStorage()
       saveToken(data.token)
       const from = location.state?.from
       const destination = from?.pathname

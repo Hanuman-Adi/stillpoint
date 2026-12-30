@@ -1,10 +1,13 @@
 // Browser-local favorite game IDs for quick access on /home.
+// Stored per user id so accounts on the same browser stay isolated.
+
+import { loadUserStorage, removeUserStorage, saveUserStorage } from './userStorage'
 
 const FAV_KEY = 'stillpoint_favorites'
 
 export function loadFavorites() {
   try {
-    const raw = localStorage.getItem(FAV_KEY)
+    const raw = loadUserStorage(FAV_KEY)
     const parsed = raw ? JSON.parse(raw) : []
     return Array.isArray(parsed) ? parsed : []
   } catch {
@@ -13,12 +16,13 @@ export function loadFavorites() {
 }
 
 export function saveFavorites(list) {
-  try {
-    localStorage.setItem(FAV_KEY, JSON.stringify(list))
-  } catch {
-    // ignore storage errors
-  }
+  saveUserStorage(FAV_KEY, JSON.stringify(list))
   return list
+}
+
+export function clearFavorites() {
+  removeUserStorage(FAV_KEY)
+  return []
 }
 
 export function toggleFavorite(current, gameId) {

@@ -1,10 +1,11 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import { api, clearToken, getToken } from '../api'
-import { loadFavorites } from '../favorites'
+import { clearFavorites, loadFavorites } from '../favorites'
 import { GAMES } from '../gamesList'
 import { useLanguage } from '../LanguageContext'
 import { isSoundMuted, onSoundMuteChange, toggleSoundMuted } from '../sounds'
+import { getCurrentUserId, migrateLegacyUserStorage } from '../userStorage'
 import ConfirmModal from './ConfirmModal'
 import LanguageToggle from './LanguageToggle'
 import Logo from './Logo'
@@ -58,9 +59,26 @@ function AppHeader({ gameHeader }) {
   const userMenuButtonRef = useRef(null)
   const suppressUserMenuFocusRef = useRef(false)
   const loggedIn = Boolean(getToken())
+  const userId = loggedIn ? getCurrentUserId() : null
   const isGame = pathname.startsWith('/games/')
 
   useEffect(() => onSoundMuteChange(setMuted), [])
+
+  // Reset all account-scoped UI state before paint whenever the signed-in account changes.
+  useLayoutEffect(() => {
+    setFavorites(userId ? loadFavorites() : [])
+    setUser(null)
+    setUserMenuOpen(false)
+    setFavOpen(false)
+    setMenuOpen(false)
+    setConfirmExit(false)
+    setConfirmLogout(false)
+    setConfirmReset(false)
+    setPwOpen(false)
+    setPwForm({ currentPassword: '', newPassword: '' })
+    setPwError('')
+    setToast('')
+  }, [userId])
 
   useEffect(() => {
     if (!userMenuOpen) return undefined
@@ -104,7 +122,7 @@ function AppHeader({ gameHeader }) {
   }, [])
 
   useEffect(() => {
-    if (!loggedIn) {
+    if (!loggedIn || !userId) {
       setUser(null)
       return undefined
     }
@@ -117,17 +135,27 @@ function AppHeader({ gameHeader }) {
     return () => {
       cancelled = true
     }
-  }, [loggedIn])
+  }, [loggedIn, userId])
 
   function scrollToTop() {
     window.scrollTo({ top: 0, behavior: 'smooth' })
   }
 
   function doLogout() {
+    migrateLegacyUserStorage()
     clearToken()
-    setConfirmLogout(false)
-    setMenuOpen(false)
+    setUser(null)
+    setFavorites([])
     setUserMenuOpen(false)
+    setFavOpen(false)
+    setMenuOpen(false)
+    setConfirmExit(false)
+    setConfirmLogout(false)
+    setConfirmReset(false)
+    setPwOpen(false)
+    setPwForm({ currentPassword: '', newPassword: '' })
+    setPwError('')
+    setToast('')
     scrollToTop()
     navigate('/', { replace: true })
   }
@@ -140,7 +168,9 @@ function AppHeader({ gameHeader }) {
         method: 'POST',
         headers: { Authorization: `Bearer ${getToken()}` },
       })
-      localStorage.removeItem('stillpoint_favorites')
+      clearFavorites()
+      setFavorites([])
+      window.dispatchEvent(new Event('stillpoint-favorites-changed'))
       setToast(t('account.resetDone'))
       navigate('/choose-skill', { replace: true })
     } catch (err) {
@@ -189,7 +219,8 @@ function AppHeader({ gameHeader }) {
       ? 'inline-flex h-[40px] min-h-[40px] items-center justify-center whitespace-nowrap rounded-xl bg-[#EAE1FF] px-3.5 py-2 text-sm font-semibold text-[#3A2382] transition-colors duration-200'
       : 'inline-flex h-[40px] min-h-[40px] items-center justify-center whitespace-nowrap rounded-xl px-3.5 py-2 text-sm font-medium text-[#3A2382] transition-colors duration-200 hover:bg-[#F0EAFE] hover:text-[#3A2382]'
 
-  const initial = user?.name ? user.name.trim().charAt(0).toUpperCase() : 'U'
+  const activeUser = user && String(user.id) === String(userId) ? user : null
+  const initial = activeUser?.name ? activeUser.name.trim().charAt(0).toUpperCase() : 'U'
 
   // Inside games: Exit (with confirmation modal) and म/EN
   if (isGame) {
@@ -363,14 +394,14 @@ function AppHeader({ gameHeader }) {
               className="np-header-user-button rounded-xl border border-[#E4D9FC] bg-[#FFFDF9] text-sm font-semibold text-[#30283D] transition hover:bg-[#F0EAFE]"
             >
               <span className="np-header-avatar">{initial}</span>
-              <span className="max-w-[96px] truncate">{user?.name || '...'}</span>
+              <span className="max-w-[96px] truncate">{activeUser?.name || '...'}</span>
             </button>
 
             {userMenuOpen && (
               <div className="absolute right-0 top-full z-50 w-52 pt-1.5">
                 <div id="np-profile-menu" className="np-card bg-white/95 p-1.5 text-left text-[#2F3033] shadow-xl">
                   <p className="truncate px-3 py-1.5 text-xs font-medium text-[#56585D]">
-                    @{user?.username}
+                    @{activeUser?.username}
                   </p>
                   <div className="my-1 border-y border-[#E8E2ED] py-1">
                     <div className="flex min-h-[44px] items-center justify-between gap-2 rounded-lg px-2">
